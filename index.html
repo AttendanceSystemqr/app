@@ -37,6 +37,9 @@
     .b-card.skj .badge-lock{background:rgba(250,204,21,.15);color:#fef08a}.badge-open{background:#dcfce7;color:#166534}
     .banner{background:var(--d);color:var(--ond);border-bottom:4px solid var(--a)}
     #qrReader{width:100%;min-height:220px;background:#0f172a;border-radius:12px;overflow:hidden;margin-top:8px}
+    .live-selfie-wrap{margin-top:10px;padding:12px;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc}
+    #selfieVideo{width:100%;max-height:320px;border-radius:10px;background:#0f172a;object-fit:cover;transform:scaleX(-1);display:block}
+    #canvasPreview{width:100%;max-height:320px;margin-top:8px;border-radius:10px;object-fit:contain;background:#020617;display:none}
     .box{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:13px;background:var(--soft);border:1px solid var(--border)}
     .ok{background:#dcfce7;color:#166534;border-color:#86efac}.err{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
     .tbl-wrap{overflow-x:auto;margin-top:12px;border-radius:10px;border:1px solid var(--border)}
@@ -65,6 +68,18 @@
     .foto-box img{width:100%;max-height:76vh;object-fit:contain;border-radius:10px;display:block;background:#020617}
     .foto-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:999px;border:none;background:#dc2626;color:#fff;font-size:20px;font-weight:700;cursor:pointer}
     .foto-caption{color:#e2e8f0;font-size:12px;margin-top:8px;text-align:center}
+
+    /* Halaman Notifikasi Sukses Absen */
+    .sukses-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:120;align-items:center;justify-content:center;padding:16px}
+    .sukses-modal.open{display:flex}
+    .sukses-card{background:#fff;border-radius:20px;padding:24px 20px;max-width:390px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:popIn .32s cubic-bezier(.22,1,.36,1)}
+    .check-ring{width:76px;height:76px;border-radius:999px;margin:0 auto 14px;background:#dcfce7;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;animation:pulseRing 1.4s ease-in-out infinite}
+    .check-icon{display:inline-block;animation:bounceCheck .45s ease-out}
+    .sukses-meta{margin:14px 0;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid var(--border);text-align:left;font-size:13px;line-height:1.6}
+    @keyframes popIn{from{opacity:0;transform:scale(.88) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    @keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.35)}50%{box-shadow:0 0 0 14px rgba(22,163,74,0)}}
+    @keyframes bounceCheck{0%{transform:scale(.3) rotate(-20deg)}70%{transform:scale(1.15) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+
     @media print{.no-print,.topbar,.subbar{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
   </style>
 </head>
@@ -86,7 +101,7 @@
     <div class="card">
       <div class="capsup">Pilih Unit Kerja</div>
       <h2 style="margin:2px 0 4px;font-size:20px">QR Code Attendance System</h2>
-      <div style="font-size:13px;color:var(--muted)">Scan QR Code &amp; Foto Selfie</div>
+      <div style="font-size:13px;color:var(--muted)">Scan QR Code &amp; Foto Selfie Live</div>
     </div>
     <div class="grid-3">
       <div class="b-card" onclick="klikCabang('MMBC-BGR','MMBC Bogor')">
@@ -134,10 +149,10 @@
 
       <div id="p-Scan" class="panel active">
         <div class="grid-2">
-          <div class="card">
+          <div class="card" id="panelScannerCard">
             <div class="capsup" id="capsupGerbang">Scanner QR Absensi</div>
             <h3 style="margin:2px 0 6px">Scan QR Staf untuk Absensi</h3>
-            <div style="font-size:13px;color:var(--muted)">Arahkan kamera ke QR ID staf untuk absen masuk atau pulang.</div>
+            <div style="font-size:13px;color:var(--muted)">Arahkan kamera ke QR ID staf. Setelah terverifikasi, halaman selfie kamera langsung terbuka.</div>
             <div class="flex-row" style="margin-top:10px">
               <button id="btnBukaKamera" class="btn btn-p" onclick="bukaKamera()">Buka Kamera Scan</button>
               <button id="btnTutupKamera" class="btn btn-m" disabled onclick="tutupKamera()">Matikan Kamera</button>
@@ -146,19 +161,28 @@
             <div id="gerbangMsg" class="box">Arahkan kamera ke QR ID staf cabang.</div>
           </div>
 
-          <div class="card">
-            <div class="capsup" id="capsupFormAbsen">Form &amp; Respon Absensi</div>
+          <div class="card" id="panelSelfieCard">
+            <div class="capsup" id="capsupFormAbsen">Halaman Selfie Kamera &amp; Validasi</div>
             <div class="box">Staf Terverifikasi: <strong id="qrTerbaca">Belum scan QR</strong></div>
             <label>Lokasi / Keterangan</label>
-            <input id="lokasiInput" value="Kantor" oninput="renderWatermark()" />
-            <div id="selfieBox" style="display:none;margin-top:10px;padding:12px;border:1px dashed #94a3b8;border-radius:10px">
-              <strong>Selfie Absen Masuk</strong>
-              <input id="fotoInput" type="file" accept="image/*" capture="user" onchange="renderWatermark()" />
-              <canvas id="canvasPreview" style="display:none;max-width:100%;margin-top:8px;border-radius:8px"></canvas>
-              <button class="btn btn-g full" onclick="kirimMasuk()">Kirim Absen Masuk + Selfie</button>
+            <input id="lokasiInput" value="Kantor" oninput="updateLiveOverlay()" />
+
+            <div id="selfieBox" class="live-selfie-wrap" style="display:none">
+              <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+                <strong>Selfie Kamera Live (Wajib Foto Langsung)</strong>
+                <button type="button" class="btn" style="padding:4px 9px;font-size:11px" onclick="mulaiKameraSelfie()">Ulang Kamera</button>
+              </div>
+              <video id="selfieVideo" autoplay playsinline muted></video>
+              <canvas id="canvasPreview"></canvas>
+              <div class="flex-row" style="margin-top:8px">
+                <button id="btnAmbilSelfie" type="button" class="btn btn-p" style="flex:1;justify-content:center" onclick="ambilFotoLive()">📸 Ambil Foto Selfie</button>
+                <button id="btnUlangFoto" type="button" class="btn btn-m" style="display:none" onclick="ulangFotoLive()">Foto Ulang</button>
+              </div>
+              <button id="btnAbsenSelesai" type="button" class="btn btn-g full" onclick="kirimMasuk()">Absen Selesai (Kirim Selfie)</button>
             </div>
-            <button class="btn full" style="margin-top:10px" onclick="prosesAbsenDariSesi()">Proses Absen Masuk / Pulang</button>
-            <div id="notifBox" class="box">Scan QR staf terlebih dahulu untuk memproses absensi.</div>
+
+            <button id="btnProsesPulang" class="btn full" style="margin-top:10px" onclick="prosesAbsenDariSesi()">Proses Absen Pulang / Cek Status</button>
+            <div id="notifBox" class="box">Scan QR staf terlebih dahulu untuk membuka kamera selfie.</div>
             <div id="detailBox" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
           </div>
         </div>
@@ -188,6 +212,19 @@
           <div class="tbl-wrap"><table><thead id="thGridStaf"></thead><tbody id="tbGridStaf"></tbody></table></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Halaman / Modal Notifikasi Sukses Absensi -->
+  <div id="modalSuksesAbsen" class="sukses-modal">
+    <div class="sukses-card">
+      <div class="capsup" id="suksesCabangLabel">Absensi Berhasil</div>
+      <div class="check-ring"><span class="check-icon">✓</span></div>
+      <h2 id="suksesJudul" style="margin:0 0 6px;font-size:21px;color:#166534">Absen Berhasil!</h2>
+      <div id="suksesPesan" style="font-size:13px;color:var(--muted)">Data kehadiran sudah tercatat. Silakan cek di Log Harian.</div>
+      <div id="suksesMeta" class="sukses-meta"></div>
+      <button type="button" class="btn btn-g full" onclick="keLogHarianDariNotif()">Cek di Log Harian</button>
+      <button type="button" class="btn full" onclick="tutupNotifSukses()">Selesai</button>
     </div>
   </div>
 
@@ -403,6 +440,7 @@
     const hPost = { ...hGet, "Content-Type": "application/json" };
 
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
+    let selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, gridAdminCache={branch:"MMBC-BGR",ym:"",staff:[],sched:{},telat:{}}, editTarget=null;
     let cabangStatusCache={cabang:"",ym:"",labelBulan:"",stafList:[],absenMap:{},jadwalMap:{},selectedId:"",mode:"single"};
     let skjCache={listStaf:[],labelBln:"",ym:"",tarif:0,selectedId:"",mode:"single"};
@@ -416,6 +454,50 @@
     const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
     const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
+
+    function bunyiSukses() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx ||= new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const notes = [587.33, 880]; // D5 -> A5
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + idx * 0.12 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.12 + 0.26);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.12);
+          osc.stop(audioCtx.currentTime + idx * 0.12 + 0.28);
+        });
+      } catch {}
+    }
+
+    function tampilkanNotifSukses(jenis, pesanServer) {
+      bunyiSukses();
+      $("suksesCabangLabel").textContent = CAPSUP_CABANG[cabang] || labelCabang || cabang;
+      $("suksesJudul").textContent = jenis === "pulang" ? "Absen Pulang Berhasil!" : "Absen Masuk Berhasil!";
+      $("suksesPesan").textContent = pesanServer || "Absensi sudah tercatat. Silakan cek di Log Harian.";
+      $("suksesMeta").innerHTML = `
+        <div><b>Staf:</b> ${escAttr(namaStafAktif || qrKode)} (${escAttr(qrKode)})</div>
+        <div><b>Cabang:</b> ${escAttr(labelCabang || cabang)}</div>
+        <div><b>Lokasi:</b> ${escAttr($("lokasiInput").value || "Kantor")}</div>
+        <div><b>Waktu:</b> ${escAttr(new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }))} WIB</div>
+      `;
+      $("modalSuksesAbsen").classList.add("open");
+    }
+    function tutupNotifSukses() {
+      $("modalSuksesAbsen").classList.remove("open");
+    }
+    function keLogHarianDariNotif() {
+      tutupNotifSukses();
+      tabStaf("Rekap");
+    }
 
     function namaBulanYm(ym) {
       const [y, m] = String(ym || ymWib()).split("-").map(Number);
@@ -526,8 +608,9 @@
       localStorage.setItem(`cab_auth_${bCode}`, JSON.stringify({ ok:true, user:username, exp:Date.now()+jam*3600*1000 }));
       perbaruiBadgeCabang();
     }
-    function kunciCabangAktif() {
+    async function kunciCabangAktif() {
       if (!cabang) return;
+      await hentikanKameraSelfie();
       localStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`abs_cache_${cabang}`);
       perbaruiBadgeCabang(); keBeranda();
     }
@@ -563,7 +646,7 @@
       $("fotoBesarImg").src = url; $("fotoCaption").textContent = caption || "Foto Selfie Absensi"; $("modalFoto").classList.add("open");
     }
     const tutupFoto = () => { $("modalFoto").classList.remove("open"); $("fotoBesarImg").src = ""; };
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { tutupFoto(); tutupLogin(); tutupLoginCabang(); tutupEditAbsen(); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { tutupFoto(); tutupLogin(); tutupLoginCabang(); tutupEditAbsen(); tutupNotifSukses(); } });
 
     const qrMilikCabang = (code, b) => (PREFIX_CABANG[b]||[]).some(p => String(code||"").trim().toUpperCase().startsWith(p));
     function cocokCabang(row, code) {
@@ -581,12 +664,15 @@
         return obj;
       } catch { return null; }
     }
-    function resetSesiCabang() {
+    async function resetSesiCabang() {
+      await hentikanKameraSelfie();
       if (cabang) localStorage.removeItem(`abs_cache_${cabang}`);
-      qrKode=""; namaStafAktif=""; blobFoto=null;
-      $("stafAktifBadge").style.display="none"; $("qrTerbaca").textContent="Belum scan QR"; $("selfieBox").style.display="none";
+      qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
+      $("stafAktifBadge").style.display="none"; $("qrTerbaca").textContent="Belum scan QR";
+      $("selfieBox").style.display="none"; $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
       setBox("gerbangMsg","QR staf direset. Silakan scan QR staf cabang ini.");
-      setBox("notifBox","Scan QR staf terlebih dahulu untuk memproses absensi."); bukaKamera();
+      setBox("notifBox","Scan QR staf terlebih dahulu untuk membuka kamera selfie.");
+      bukaKamera();
     }
     function setTema(code) {
       const skj = String(code).toUpperCase() === "SKJ";
@@ -602,12 +688,16 @@
       $("navAdmin").style.display = id !== "scrAdmin" ? "inline-block" : "none";
       $("btnLogout").style.display = (id === "scrAdmin" && isAdmin) ? "inline-block" : "none";
     }
-    async function keBeranda() { await tutupKamera(); cabang=""; qrKode=""; namaStafAktif=""; setTema(""); showScr("scrCabang"); perbaruiBadgeCabang(); muatCabang(); }
+    async function keBeranda() {
+      await tutupKamera(); await hentikanKameraSelfie();
+      cabang=""; qrKode=""; namaStafAktif=""; setTema(""); showScr("scrCabang"); perbaruiBadgeCabang(); muatCabang();
+    }
     const tutupLogin = () => $("modalLogin").classList.remove("open");
     function logoutAdmin() { isAdmin=false; sessionStorage.removeItem("adm_ok"); keBeranda(); }
     async function keAdmin() {
       if (!isAdmin) { $("inUser").value=""; $("inPass").value=""; $("loginErr").style.display="none"; $("modalLogin").classList.add("open"); return; }
-      await tutupKamera(); setTema("MMBC-BGR"); showScr("scrAdmin");
+      await tutupKamera(); await hentikanKameraSelfie();
+      setTema("MMBC-BGR"); showScr("scrAdmin");
       $("fBulan").value ||= ymWib(); $("blnAdmin").value ||= ymWib(); $("wifiIp").value = ipPublik;
       isiFormKredensialCabang(); renderTabelKredensialCabang();
       await muatCabang(); muatGridAdmin(); buatQrCabang(); muatRekapAdmin();
@@ -644,11 +734,12 @@
 
     async function bukaHalamanCabang(code, label) {
       if (!punyaAksesCabang(code)) return klikCabang(code, label);
-      cabang=code; labelCabang=label; blobFoto=null; setTema(code); showScr("scrStaf");
+      cabang=code; labelCabang=label; blobFoto=null; fotoSudahDiambil=false; setTema(code); showScr("scrStaf");
       const cap = CAPSUP_CABANG[code] || label;
       ["capsupCabang","capsupGerbang","capsupFormAbsen","capsupRekapStaf","capsupJadwalStaf"].forEach(id => $(id).textContent = cap);
       $("judulCabang").textContent = label; $("subCabang").textContent = cap;
-      $("selfieBox").style.display = "none"; $("blnStaf").value ||= ymWib();
+      $("selfieBox").style.display = "none"; $("canvasPreview").style.display = "none"; $("btnUlangFoto").style.display = "none";
+      $("blnStaf").value ||= ymWib();
 
       const cached = bacaCacheCabang(code);
       if (cached) {
@@ -658,16 +749,20 @@
       } else {
         qrKode=""; namaStafAktif=""; $("stafAktifBadge").style.display="none"; $("qrTerbaca").textContent="Belum scan QR";
         setBox("gerbangMsg",`Menu Scanner, Log Harian, dan Grid Jadwal Bulanan ${label} sudah terbuka.`);
-        setBox("notifBox","Scan QR staf terlebih dahulu untuk memproses absensi.");
+        setBox("notifBox","Scan QR staf terlebih dahulu untuk membuka kamera selfie.");
       }
       tabStaf("Scan"); muatRekapStaf(); muatGridStaf();
     }
-    function tabStaf(t) {
+    async function tabStaf(t) {
       ["Scan","Rekap","Jadwal"].forEach(k => { $("st-"+k).classList.toggle("active", k===t); $("p-"+k).classList.toggle("active", k===t); });
+      if (t !== "Scan") {
+        await tutupKamera();
+        await hentikanKameraSelfie();
+      }
       if (t==="Rekap") muatRekapStaf();
       if (t==="Jadwal") muatGridStaf();
     }
-    function tabAdmin(t) {
+    async function tabAdmin(t) {
       ["Jaringan","Akses","Jadwal","Qr","Rekap"].forEach(k => { $("ad-"+k).classList.toggle("active", k===t); $("a-"+k).classList.toggle("active", k===t); });
       if (t==="Jaringan"||t==="Akses") setTema("MMBC-BGR");
       if (t==="Akses") { isiFormKredensialCabang(); renderTabelKredensialCabang(); }
@@ -678,65 +773,244 @@
 
     async function bukaKamera() {
       if (scanning || !window.Html5Qrcode) return;
+      await hentikanKameraSelfie();
       scanner ||= new Html5Qrcode("qrReader"); scanning = true;
       $("btnBukaKamera").disabled = true; $("btnTutupKamera").disabled = false;
-      await scanner.start({ facingMode:"environment" }, { fps:10, qrbox:210 }, async txt => {
-        const k = String(txt||"").trim().toUpperCase(); if (!k) return;
-        await tutupKamera(); await verifikasiQrCabang(k);
-      }, () => {});
+      try {
+        await scanner.start({ facingMode:"environment" }, { fps:10, qrbox:210 }, async txt => {
+          const k = String(txt||"").trim().toUpperCase(); if (!k) return;
+          await tutupKamera(); await verifikasiQrCabang(k);
+        }, () => {});
+      } catch (err) {
+        scanning = false;
+        $("btnBukaKamera").disabled = false; $("btnTutupKamera").disabled = true;
+        setBox("gerbangMsg", `Kamera scan gagal dibuka: ${err?.message || "izin kamera ditolak atau tidak tersedia"}.`, "err");
+      }
     }
     async function tutupKamera() {
       if (scanner && scanning) { try { await scanner.stop(); } catch {} }
       scanning = false; $("btnBukaKamera").disabled = false; $("btnTutupKamera").disabled = true;
     }
-    async function verifikasiQrCabang(code) {
-      if (!qrMilikCabang(code, cabang)) { setBox("gerbangMsg",`QR ${code} bukan milik ${labelCabang}.`,"err"); await bukaKamera(); return; }
-      if (!ipPublik) await ambilIp();
-      setBox("gerbangMsg",`Memvalidasi ${code}...`);
-      const d = await (await api("rpc/cek_status_absensi", { method:"POST", body:JSON.stringify({p_branch_code:cabang,p_staff_code:code,p_client_ip:ipPublik}) })).json();
-      if (!d?.status) { setBox("gerbangMsg",d?.pesan||"QR tidak valid atau jaringan belum sesuai.","err"); await bukaKamera(); return; }
-      qrKode=code; namaStafAktif=d.nama||code;
-      localStorage.setItem(`abs_cache_${cabang}`, JSON.stringify({ qrKode, nama:namaStafAktif, exp:Date.now()+DURASI_CACHE_JAM*3600*1000 }));
-      $("stafAktifBadge").style.display="block"; $("lblStafAktif").textContent=`${namaStafAktif} (${qrKode})`; $("qrTerbaca").textContent=`${namaStafAktif} (${qrKode})`;
-      setBox("gerbangMsg",`QR ${namaStafAktif} (${qrKode}) terverifikasi.`,"ok");
-      setBox("notifBox",`Terverifikasi: ${namaStafAktif} (${qrKode}) di ${CAPSUP_CABANG[cabang]||labelCabang}.`,"ok");
-      $("detailBox").textContent = `Jaringan: ${d.wifi||ipPublik||"-"} · Tipe berikutnya: ${d.tipe||"masuk"}`;
-      if (d.tipe === "masuk") $("selfieBox").style.display = "block";
-      muatRekapStaf();
+
+    async function mulaiKameraSelfie() {
+      await hentikanKameraSelfie();
+      fotoSudahDiambil = false;
+      blobFoto = null;
+      $("canvasPreview").style.display = "none";
+      $("btnUlangFoto").style.display = "none";
+      $("btnAmbilSelfie").style.display = "inline-flex";
+      const vid = $("selfieVideo");
+      vid.style.display = "block";
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error("Browser tidak mendukung kamera live.");
+        selfieStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 } },
+          audio: false
+        });
+        vid.srcObject = selfieStream;
+        await vid.play();
+        setBox("notifBox", "Kamera selfie live aktif. Arahkan wajah lalu klik Ambil Foto Selfie.", "ok");
+      } catch (err) {
+        setBox("notifBox", `Gagal membuka kamera selfie: ${err?.message || "izinkan akses kamera depan di browser"}.`, "err");
+      }
     }
-    async function prosesAbsenDariSesi() {
-      if (!qrKode) return setBox("notifBox","Scan QR staf dulu.","err");
+
+    async function hentikanKameraSelfie() {
+      if (selfieStream) {
+        selfieStream.getTracks().forEach(tr => tr.stop());
+        selfieStream = null;
+      }
+      const vid = $("selfieVideo");
+      if (vid) {
+        vid.pause();
+        vid.srcObject = null;
+      }
+    }
+
+    function gambarWatermarkKeCanvas(sumberEl, isMirrored=true) {
+      const vw = sumberEl.videoWidth || sumberEl.naturalWidth || 640;
+      const vh = sumberEl.videoHeight || sumberEl.naturalHeight || 480;
+      const c = $("canvasPreview");
+      const w = Math.min(800, vw);
+      const h = Math.round(vh * (w / vw));
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.save();
+      if (isMirrored) {
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(sumberEl, 0, 0, w, h);
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(15,23,42,.85)";
+      ctx.fillRect(0, h - 56, w, 56);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 13px Arial";
+      ctx.fillText(`${CAPSUP_CABANG[cabang] || labelCabang} | ${qrKode} | ${$("lokasiInput").value || "Kantor"}`, 12, h - 32);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText(new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB", 12, h - 12);
+      return c;
+    }
+
+    function updateLiveOverlay() {
+      if (fotoSudahDiambil) {
+        const c = $("canvasPreview");
+        if (c.style.display !== "none") {
+          gambarWatermarkKeCanvas(c, false);
+          c.toBlob(b => { if (b) blobFoto = b; }, "image/jpeg", 0.82);
+        }
+      }
+    }
+
+    async function ambilFotoLive() {
+      const vid = $("selfieVideo");
+      if (!selfieStream || !vid.videoWidth) {
+        return setBox("notifBox", "Kamera belum siap. Klik Ulang Kamera terlebih dahulu.", "err");
+      }
+      const c = gambarWatermarkKeCanvas(vid, true);
+      c.style.display = "block";
+      vid.style.display = "none";
+      fotoSudahDiambil = true;
+      blobFoto = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
+      $("btnAmbilSelfie").style.display = "none";
+      $("btnUlangFoto").style.display = "inline-flex";
+      setBox("notifBox", "Foto selfie live sudah terambil. Klik tombol Absen Selesai untuk mengirim.", "ok");
+    }
+
+    async function ulangFotoLive() {
+      fotoSudahDiambil = false;
+      blobFoto = null;
+      await mulaiKameraSelfie();
+    }
+
+    async function verifikasiQrCabang(code) {
+      if (!qrMilikCabang(code, cabang)) {
+        setBox("gerbangMsg", `QR ${code} bukan milik ${labelCabang}.`, "err");
+        await bukaKamera();
+        return;
+      }
       if (!ipPublik) await ambilIp();
-      const d = await (await api("rpc/cek_status_absensi", { method:"POST", body:JSON.stringify({p_branch_code:cabang,p_staff_code:qrKode,p_client_ip:ipPublik}) })).json();
-      if (!d?.status) return setBox("notifBox",d?.pesan||"Gagal cek status.","err");
+      setBox("gerbangMsg", `Memvalidasi ${code}...`);
+      const d = await (await api("rpc/cek_status_absensi", {
+        method: "POST",
+        body: JSON.stringify({ p_branch_code: cabang, p_staff_code: code, p_client_ip: ipPublik })
+      })).json();
+
+      if (!d?.status) {
+        setBox("gerbangMsg", d?.pesan || "QR tidak valid atau jaringan belum sesuai.", "err");
+        await bukaKamera();
+        return;
+      }
+
+      qrKode = code;
+      namaStafAktif = d.nama || code;
+      localStorage.setItem(`abs_cache_${cabang}`, JSON.stringify({
+        qrKode, nama: namaStafAktif, exp: Date.now() + DURASI_CACHE_JAM * 3600 * 1000
+      }));
+      $("stafAktifBadge").style.display = "block";
+      $("lblStafAktif").textContent = `${namaStafAktif} (${qrKode})`;
+      $("qrTerbaca").textContent = `${namaStafAktif} (${qrKode})`;
+      setBox("gerbangMsg", `QR ${namaStafAktif} (${qrKode}) terverifikasi. Membuka kamera selfie...`, "ok");
+      $("detailBox").textContent = `Jaringan: ${d.wifi || ipPublik || "-"} · Tipe berikutnya: ${d.tipe || "masuk"}`;
+
       if (d.tipe === "pulang") {
         $("selfieBox").style.display = "none";
-        const pj = await (await api("rpc/proses_absen_pulang", { method:"POST", body:JSON.stringify({p_branch_code:cabang,p_staff_code:qrKode,p_client_ip:ipPublik}) })).json();
-        setBox("notifBox", pj?.pesan||"Absen pulang diproses.", pj?.status?"ok":"err");
-        if (pj?.status) muatRekapStaf();
-      } else { $("selfieBox").style.display = "block"; setBox("notifBox","Ambil foto selfie lalu klik Kirim Absen Masuk + Selfie.","ok"); }
+        await prosesAbsenPulangLangsung();
+      } else {
+        $("selfieBox").style.display = "block";
+        await mulaiKameraSelfie();
+        $("panelSelfieCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
-    async function renderWatermark() {
-      const f = $("fotoInput").files[0]; if (!f) return;
-      const img = new Image(); img.src = URL.createObjectURL(f); await new Promise(r => img.onload = r);
-      const c = $("canvasPreview"), w = Math.min(800, img.width), h = Math.round(img.height*(w/img.width));
-      c.width=w; c.height=h; c.style.display="block";
-      const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, w, h);
-      ctx.fillStyle="rgba(15,23,42,.85)"; ctx.fillRect(0, h-56, w, 56);
-      ctx.fillStyle="#fff"; ctx.font="bold 13px Arial"; ctx.fillText(`${CAPSUP_CABANG[cabang]||labelCabang} | ${qrKode} | ${$("lokasiInput").value||"Kantor"}`, 12, h-32);
-      ctx.fillStyle="#38bdf8"; ctx.fillText(new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB", 12, h-12);
-      blobFoto = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+
+    async function prosesAbsenPulangLangsung() {
+      if (!ipPublik) await ambilIp();
+      const pj = await (await api("rpc/proses_absen_pulang", {
+        method: "POST",
+        body: JSON.stringify({ p_branch_code: cabang, p_staff_code: qrKode, p_client_ip: ipPublik })
+      })).json();
+      if (pj?.status) {
+        setBox("notifBox", pj?.pesan || "Absen pulang berhasil.", "ok");
+        muatRekapStaf();
+        tampilkanNotifSukses("pulang", pj?.pesan || "Absen pulang berhasil dicatat.");
+      } else {
+        setBox("notifBox", pj?.pesan || "Gagal memproses absen pulang.", "err");
+      }
     }
+
+    async function prosesAbsenDariSesi() {
+      if (!qrKode) return setBox("notifBox", "Scan QR staf dulu.", "err");
+      if (!ipPublik) await ambilIp();
+      const d = await (await api("rpc/cek_status_absensi", {
+        method: "POST",
+        body: JSON.stringify({ p_branch_code: cabang, p_staff_code: qrKode, p_client_ip: ipPublik })
+      })).json();
+      if (!d?.status) return setBox("notifBox", d?.pesan || "Gagal cek status.", "err");
+      if (d.tipe === "pulang") {
+        $("selfieBox").style.display = "none";
+        await hentikanKameraSelfie();
+        await prosesAbsenPulangLangsung();
+      } else {
+        $("selfieBox").style.display = "block";
+        await mulaiKameraSelfie();
+      }
+    }
+
     async function kirimMasuk() {
-      if (!qrKode || !qrMilikCabang(qrKode, cabang)) return setBox("notifBox","Scan QR staf cabang yang sesuai dulu.","err");
-      await renderWatermark(); if (!blobFoto) return setBox("notifBox","Foto selfie wajib dipilih.","err");
-      const path = `${tglWib()}/${qrKode}_${Date.now()}.jpg`;
-      const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method:"POST", headers:{...hGet,"Content-Type":"image/jpeg","x-upsert":"true"}, body:blobFoto });
-      if (!up.ok) return setBox("notifBox","Gagal upload selfie.","err");
-      const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
-      const j = await (await api("rpc/proses_absen_masuk", { method:"POST", body:JSON.stringify({p_branch_code:cabang,p_staff_code:qrKode,p_location_note:$("lokasiInput").value||"Kantor",p_selfie_url:url,p_client_ip:ipPublik}) })).json();
-      setBox("notifBox", j?.pesan||"Absen masuk diproses.", j?.status?"ok":"err");
-      if (j?.status) { blobFoto=null; $("selfieBox").style.display="none"; muatRekapStaf(); }
+      if (!qrKode || !qrMilikCabang(qrKode, cabang)) {
+        return setBox("notifBox", "Scan QR staf cabang yang sesuai dulu.", "err");
+      }
+      if (!fotoSudahDiambil || !blobFoto) {
+        return setBox("notifBox", "Ambil foto selfie live terlebih dahulu sebelum klik Absen Selesai.", "err");
+      }
+      if (!ipPublik) await ambilIp();
+
+      const btn = $("btnAbsenSelesai");
+      btn.disabled = true;
+      btn.textContent = "Mengirim Absensi...";
+      try {
+        const path = `${tglWib()}/${qrKode}_${Date.now()}.jpg`;
+        const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+          method: "POST",
+          headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "true" },
+          body: blobFoto
+        });
+        if (!up.ok) {
+          setBox("notifBox", "Gagal upload foto selfie ke penyimpanan.", "err");
+          return;
+        }
+        const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+        const j = await (await api("rpc/proses_absen_masuk", {
+          method: "POST",
+          body: JSON.stringify({
+            p_branch_code: cabang,
+            p_staff_code: qrKode,
+            p_location_note: $("lokasiInput").value || "Kantor",
+            p_selfie_url: url,
+            p_client_ip: ipPublik
+          })
+        })).json();
+
+        if (j?.status) {
+          await hentikanKameraSelfie();
+          blobFoto = null;
+          fotoSudahDiambil = false;
+          $("selfieBox").style.display = "none";
+          $("canvasPreview").style.display = "none";
+          setBox("notifBox", j?.pesan || "Absen masuk berhasil.", "ok");
+          muatRekapStaf();
+          tampilkanNotifSukses("masuk", j?.pesan || "Absen masuk + selfie live berhasil dicatat.");
+        } else {
+          setBox("notifBox", j?.pesan || "Absen masuk gagal diproses.", "err");
+        }
+      } catch (err) {
+        setBox("notifBox", `Terjadi kesalahan jaringan: ${err?.message || "coba lagi"}.`, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Absen Selesai (Kirim Selfie)";
+      }
     }
 
     async function muatRekapStaf() {
