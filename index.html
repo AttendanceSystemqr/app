@@ -511,16 +511,21 @@
       <h3 id="judulEditAbsen" style="margin:2px 0 6px">Edit Absensi</h3>
       <div id="infoEditAbsen" style="font-size:12px;color:var(--muted)"></div>
 
+      <label>Status Kehadiran</label>
+      <select id="editStatusPilihan">
+        <option value="tidak_terlambat">Tidak Terlambat</option>
+        <option value="asli">Sesuai Log Sistem</option>
+        <option value="hadir">Hadir</option>
+      </select>
+
       <div id="wrapEditRehat" style="display:none">
         <label>Rehat (Menit)</label>
         <input id="editRehatMenit" type="number" min="0" max="600" step="5" value="0" />
       </div>
 
-      <div id="wrapEditKeterangan">
-        <label>Keterangan</label>
-        <input id="editKeterangan" type="text" maxlength="160" placeholder="Contoh: Izin ke bank / Dispensasi lapangan" />
-        <div id="catatanKunciJam" class="ket-note">Jam masuk dan jam pulang dikunci (tidak dapat diedit).</div>
-      </div>
+      <label>Keterangan</label>
+      <input id="editKeterangan" type="text" maxlength="160" placeholder="Contoh: Ke bank" />
+      <div class="ket-note">Jam masuk dan jam pulang dikunci (tidak dapat diedit).</div>
 
       <div class="flex-row" style="margin-top:12px">
         <button class="btn btn-p" style="flex:1;justify-content:center" onclick="simpanEditAbsenAdmin()">Simpan</button>
@@ -770,7 +775,7 @@
     const ambilSemuaKoreksi = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KOREKSI_KEY)||"{}")||{}; } catch { return {}; } };
     const getKoreksiRow = (code, tgl) => ambilSemuaKoreksi()[`${normCode(code)}_${normDate(tgl)}`] || null;
 
-    function bukaEditAbsen(staffCode, namaStaf, tanggal, rehatMenit = 0, keterangan = "", branchCode = "") {
+    function bukaEditAbsen(staffCode, namaStaf, tanggal, rehatMenit = 0, keterangan = "", statusMode = "tidak_terlambat", branchCode = "") {
       const bCode = String(branchCode || rekapBulanCache.cabang || "").toUpperCase();
       const allowRehat = bCode === "SKJ";
       editTarget = {
@@ -782,6 +787,7 @@
       };
       $("judulEditAbsen").textContent = `Edit Absen · ${namaStaf || staffCode}`;
       $("infoEditAbsen").textContent = `${CAPSUP_CABANG[bCode] || bCode} · ID: ${staffCode} · Tanggal: ${normDate(tanggal)}`;
+      $("editStatusPilihan").value = statusMode || "tidak_terlambat";
       $("wrapEditRehat").style.display = allowRehat ? "block" : "none";
       $("editRehatMenit").value = allowRehat ? Math.max(0, Number(rehatMenit || 0)) : 0;
       $("editKeterangan").value = keterangan || "";
@@ -800,11 +806,13 @@
         ? Math.max(0, Number($("editRehatMenit").value) || 0)
         : Math.max(0, Number(prev.rehat_menit) || 0);
       const nextKet = ($("editKeterangan").value || "").trim();
+      const nextStatusMode = $("editStatusPilihan")?.value || "tidak_terlambat";
 
       all[key] = {
         ...prev,
         rehat_menit: nextRehat,
-        keterangan: nextKet
+        keterangan: nextKet,
+        status_mode: nextStatusMode
       };
       localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all));
       tutupEditAbsen();
@@ -1208,10 +1216,33 @@
       }).join("") || `<tr><td colspan="9">Belum ada data log harian untuk ${labelCabang||cabang}</td></tr>`;
     }
 
-    function formatStatusAbsenBulanan(jamMasuk, jamPulang, statusShift) {
+    function bersihkanLabelTerlambat(rawStatus, jamMasuk, jamPulang) {
+      const cleaned = String(rawStatus || "")
+        .replace(/\s*[·|-]\s*(terlambat|telat|late)\b/ig, "")
+        .replace(/\b(terlambat|telat|late)\s*[·|-]\s*/ig, "")
+        .replace(/\b(terlambat|telat|late)\b/ig, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      if (cleaned && cleaned !== "-") return cleaned;
+      return (jamMasuk && !jamPulang) ? "TAP" : "Hadir";
+    }
+
+    function formatStatusAbsenBulanan(jamMasuk, jamPulang, statusShift, statusMode = "asli") {
       const raw = String(statusShift || "").trim();
-      const isLate = /terlambat|telat|late/i.test(raw);
-      if (jamMasuk && !jamPulang) {
+      const rawIsLate = /terlambat|telat|late/i.test(raw);
+      const isLate = statusMode === "tidak_terlambat" ? false : rawIsLate;
+      const isTap = Boolean(jamMasuk && !jamPulang);
+
+      if (statusMode === "hadir" && !isTap) {
+        return { label: "Hadir", cls: "p-on", isLate: false, isTap: false };
+      }
+
+      if (statusMode === "tidak_terlambat") {
+        const base = bersihkanLabelTerlambat(raw, jamMasuk, jamPulang);
+        return { label: base, cls: isTap ? "p-cuti" : "p-on", isLate: false, isTap };
+      }
+
+      if (isTap) {
         return { label: isLate ? "Telat · TAP" : "TAP", cls: "p-cuti", isLate, isTap: true };
       }
       if (!jamMasuk && jamPulang) {
@@ -1278,7 +1309,7 @@
           <td><span class="pill ${r.statusInfo.cls}">${escAttr(r.statusInfo.label)}</span></td>
           <td>${ketText}</td>
           <td>${renderFotoAdminCell(r.fotoUrl, r.nama_staf, r.tanggal)}</td>
-          <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(r.id_staf)}','${escAttr(r.nama_staf)}','${escAttr(r.tanggal)}',${Number(r.rehat_menit||0)},'${escAttr(r.keterangan||"")}','${escAttr(rekapBulanCache.cabang)}')">Edit</button></td>
+          <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(r.id_staf)}','${escAttr(r.nama_staf)}','${escAttr(r.tanggal)}',${Number(r.rehat_menit||0)},'${escAttr(r.keterangan||"")}','${escAttr(r.statusMode||"asli")}','${escAttr(rekapBulanCache.cabang)}')">Edit</button></td>
         </tr>`;
       }).join("") || `<tr><td colspan="9">Belum ada data absen masuk/pulang pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
 
@@ -1369,8 +1400,9 @@
         const jp = x.jam_pulang;
         const rm = isSkjMode ? Math.max(0, Number(kor?.rehat_menit ?? 0)) : 0;
         const ket = kor?.keterangan ?? x.keterangan ?? x.catatan ?? x.notes ?? "";
+        const statusMode = kor?.status_mode || "asli";
         const menit = hitungMenitKerja(jm, jp, rm);
-        const statusInfo = formatStatusAbsenBulanan(jm, jp, x.status_shift);
+        const statusInfo = formatStatusAbsenBulanan(jm, jp, x.status_shift, statusMode);
         const fotoUrl = ambilFotoRow(x);
 
         if (jm) grup[kd].hadir += 1;
@@ -1386,6 +1418,7 @@
           jam_pulang: jp,
           rehat_menit: rm,
           keterangan: ket,
+          statusMode,
           menit,
           statusInfo,
           fotoUrl
