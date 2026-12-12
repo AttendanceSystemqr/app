@@ -1724,40 +1724,84 @@
     }
 
     async function muatRekapAdmin() {
-      const c = $("fCabang").value || "SKJ"; setTema(c);
+      const c = $("fCabang").value || "SKJ";
+      setTema(c);
       if ($("rekapAdminLogoBadge")) $("rekapAdminLogoBadge").innerHTML = renderBranchLogoBadge(c);
-      const isSkjMode = String(c).toUpperCase() === "SKJ", ym = $("fBulan").value || ymWib(), labelBln = namaBulanYm(ym), tarif = Math.max(0, Number($("tarifPerJam").value)||0);
-      const [y,m] = ym.split("-").map(Number), days = new Date(y,m,0).getDate(), d1 = `${y}-${String(m).padStart(2,"0")}-01`, d2 = `${y}-${String(m).padStart(2,"0")}-${String(days).padStart(2,"0")}`;
-      $("areaSkjRekap").style.display = isSkjMode ? "block" : "none"; $("areaCabangStatus").style.display = isSkjMode ? "none" : "block"; $("tarifPerJam").style.display = isSkjMode ? "inline-block" : "none";
+
+      const isSkjMode = String(c).toUpperCase() === "SKJ";
+      const ym = $("fBulan").value || ymWib();
+      const labelBln = namaBulanYm(ym);
+      const tarif = Math.max(0, Number($("tarifPerJam").value) || 0);
+      const [y, m] = ym.split("-").map(Number);
+      const days = new Date(y, m, 0).getDate();
+      const d1 = `${y}-${String(m).padStart(2, "0")}-01`;
+      const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
+
+      $("areaSkjRekap").style.display = isSkjMode ? "block" : "none";
+      $("areaCabangStatus").style.display = isSkjMode ? "none" : "block";
+      $("tarifPerJam").style.display = isSkjMode ? "inline-block" : "none";
+
       if (!mapCabang[c]?.id) await muatCabang();
       const bId = mapCabang[c]?.id || "";
-      const stRes = await api("staff?select=id,staff_code,full_name,branch_id,is_active&is_active=eq.true&order=staff_code.asc");
-      let staffList = stRes.ok ? await stRes.json() : [];
-      const fStaff = staffList.filter(s => (bId && String(s.branch_id)===String(bId)) || cocokCabang(s, c));
-      if (fStaff.length) staffList = fStaff;
+
+      const stRes = await api("staff?select=id,staff_code,full_name,branch_id,is_active&order=staff_code.asc");
+      const rawStaff = stRes.ok ? await stRes.json() : [];
+      const activeStaff = (Array.isArray(rawStaff) ? rawStaff : []).filter(s => s.is_active !== false);
+      const fStaff = activeStaff.filter(s => (bId && String(s.branch_id) === String(bId)) || cocokCabang(s, c));
+      const staffList = fStaff.length ? fStaff : activeStaff.filter(s => cocokCabang(s, c));
+
       const rkRes = await api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc`);
-      const rows = (rkRes.ok ? await rkRes.json() : []).filter(x => cocokCabang(x, c));
+      const rawRk = rkRes.ok ? await rkRes.json() : [];
+      const rows = (Array.isArray(rawRk) ? rawRk : []).filter(x => cocokCabang(x, c));
+
       if (!isSkjMode) {
         const scRes = await api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`);
-        const jadwalMap = {}; (scRes.ok ? await scRes.json() : []).forEach(x => (jadwalMap[x.staff_id]||={})[x.work_date]=x.shift_code);
-        const absenMap = {}; rows.forEach(x => (absenMap[String(x.id_staf||"").toUpperCase()]||={})[x.tanggal]=x);
-        cabangStatusCache = { cabang:c, ym, labelBulan:labelBln, stafList, absenMap, jadwalMap, selectedId:staffList[0]?.id?String(staffList[0].id):"", mode:cabangStatusCache.mode||"single" };
+        const rawSc = scRes.ok ? await scRes.json() : [];
+        const jadwalMap = {};
+        (Array.isArray(rawSc) ? rawSc : []).forEach(x => {
+          (jadwalMap[x.staff_id] ||= {})[x.work_date] = x.shift_code;
+        });
+
+        const absenMap = {};
+        rows.forEach(x => {
+          (absenMap[String(x.id_staf || "").toUpperCase()] ||= {})[x.tanggal] = x;
+        });
+
+        cabangStatusCache = {
+          cabang: c,
+          ym,
+          labelBulan: labelBln,
+          stafList: staffList,
+          absenMap,
+          jadwalMap,
+          selectedId: staffList[0]?.id ? String(staffList[0].id) : "",
+          mode: cabangStatusCache.mode || "single"
+        };
         $("judulCariStafCabang").textContent = `Laporan Kehadiran & Status Bulanan · ${labelBln}`;
-        filterDropdownStafCabang(); return;
+        filterDropdownStafCabang();
+        return;
       }
+
       const grup = {};
-      staffList.forEach(s => { const kd = String(s.staff_code||"").toUpperCase(); grup[kd] = { id_staf:kd, nama_staf:s.full_name, bulan:labelBln, hariHadir:0, totalMenit:0, logs:[] }; });
-      rows.forEach(x => {
-        const kd = String(x.id_staf||"").toUpperCase();
-        grup[kd] ||= { id_staf:kd, nama_staf:x.nama_staf||kd, bulan:labelBln, hariHadir:0, totalMenit:0, logs:[] };
-        const kor = getKoreksiRow(kd, x.tanggal), jm = kor?.jam_masuk ?? x.jam_masuk, jp = kor?.jam_pulang ?? x.jam_pulang, rm = kor?.rehat_menit ?? 0, menit = hitungMenitKerja(jm, jp, rm);
-        if (jm) grup[kd].hariHadir += 1; grup[kd].totalMenit += menit;
-        grup[kd].logs.push({ ...x, jam_masuk:jm, jam_pulang:jp, rehat_menit:rm, menit });
+      staffList.forEach(s => {
+        const kd = String(s.staff_code || "").toUpperCase();
+        grup[kd] = { id_staf: kd, nama_staf: s.full_name, bulan: labelBln, hariHadir: 0, totalMenit: 0, logs: [] };
       });
-      skjCache = { ...skjCache, listStaf:Object.values(grup), labelBln, ym, tarif };
+      rows.forEach(x => {
+        const kd = String(x.id_staf || "").toUpperCase();
+        grup[kd] ||= { id_staf: kd, nama_staf: x.nama_staf || kd, bulan: labelBln, hariHadir: 0, totalMenit: 0, logs: [] };
+        const kor = getKoreksiRow(kd, x.tanggal);
+        const jm = kor?.jam_masuk ?? x.jam_masuk;
+        const jp = kor?.jam_pulang ?? x.jam_pulang;
+        const rm = kor?.rehat_menit ?? 0;
+        const menit = hitungMenitKerja(jm, jp, rm);
+        if (jm) grup[kd].hariHadir += 1;
+        grup[kd].totalMenit += menit;
+        grup[kd].logs.push({ ...x, jam_masuk: jm, jam_pulang: jp, rehat_menit: rm, menit });
+      });
+      skjCache = { ...skjCache, listStaf: Object.values(grup), labelBln, ym, tarif };
       renderSkjView();
     }
-
     async function ambilGrid(bCode, ym) {
       if (!mapCabang[bCode]?.id) await muatCabang();
       const [y,m] = (ym||ymWib()).split("-").map(Number), days = new Date(y,m,0).getDate(), d1 = `${y}-${String(m).padStart(2,"0")}-01`, d2 = `${y}-${String(m).padStart(2,"0")}-${days}`, bId = mapCabang[bCode]?.id || "";
