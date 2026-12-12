@@ -82,9 +82,8 @@
     .badge-open{background:#e2e8f0;color:#0f172a}
 
     .subbar{padding:10px 14px;gap:6px}
-    .admin-filter-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr)) auto;gap:10px;align-items:end;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;margin-bottom:12px}
-    .admin-filter-bar label{margin-top:0}
-    @media (max-width:760px){.admin-filter-bar{grid-template-columns:1fr}}
+    .rekap-inline-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .rekap-inline-controls select,.rekap-inline-controls input{width:auto;margin-top:0;padding:6px 10px;font-size:12.5px}
 
     .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#1e293b}
     .ip-dot{width:7px;height:7px;border-radius:999px;background:#475569}
@@ -440,29 +439,22 @@
     <div id="a-Rekap" class="panel">
       <div class="card">
         <div class="card-head">
-          <div class="flex-row" id="rekapAdminLogoBadge"></div>
-          <span class="card-desc" id="rekapModeLabel">Rekap Kehadiran Bulanan</span>
-        </div>
-
-        <div class="admin-filter-bar">
-          <div>
-            <label>Cabang</label>
-            <select id="fCabang" onchange="muatRekapAdmin()">
+          <div class="flex-row">
+            <span id="rekapAdminLogoBadge"></span>
+            <span class="card-desc" id="rekapModeLabel" style="margin:0">Rekap Kehadiran Bulanan</span>
+          </div>
+          <div class="rekap-inline-controls">
+            <select id="fCabang" aria-label="Pilih Cabang" onchange="muatRekapAdmin()">
               <option value="SKJ">SKJ (Fokus Hitung Jam)</option>
               <option value="MMBC-BGR">MMBC Bogor</option>
               <option value="MMBC-PDG">MMBC Padang</option>
             </select>
-          </div>
-          <div>
-            <label>Bulan</label>
-            <input id="fBulan" type="month" onchange="muatRekapAdmin()" />
-          </div>
-          <div id="wrapTarifJam">
-            <label>Tarif / Jam</label>
-            <input id="tarifPerJam" type="number" min="0" step="100" value="0" placeholder="Tarif/jam" oninput="muatRekapAdmin()" />
-          </div>
-          <div>
-            <button class="btn btn-p" onclick="muatRekapAdmin()">Tampilkan</button>
+            <select id="fBulanSelect" aria-label="Pilih Bulan" onchange="syncBulanDariSelect()"></select>
+            <input id="fBulan" type="month" aria-label="Bulan dan Tahun" onchange="syncBulanDariInput()" />
+            <span id="wrapTarifJam" style="display:none">
+              <input id="tarifPerJam" type="number" min="0" step="100" value="0" placeholder="Tarif/jam" aria-label="Tarif per Jam" style="width:110px;margin-top:0;padding:6px 9px;font-size:12.5px" oninput="muatRekapAdmin()" />
+            </span>
+            <button class="btn btn-p btn-xs" style="padding:7px 12px;font-size:12px" onclick="muatRekapAdmin()">Tampilkan</button>
           </div>
         </div>
 
@@ -596,6 +588,35 @@
     const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
     const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
+
+    function siapkanDropdownBulanRekap(targetYm="") {
+      const sel = $("fBulanSelect"), inp = $("fBulan"); if (!sel || !inp) return;
+      const baseYm = targetYm || inp.value || ymWib();
+      const [yCur, mCur] = ymWib().split("-").map(Number);
+      const list = [];
+      for (let offset = -11; offset <= 1; offset++) {
+        const dt = new Date(yCur, (mCur - 1) + offset, 1);
+        const ym = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        list.push(ym);
+      }
+      if (!list.includes(baseYm)) list.unshift(baseYm);
+      sel.innerHTML = list.map(ym => `<option value="${escAttr(ym)}">${escAttr(namaBulanYm(ym))}</option>`).join("");
+      sel.value = baseYm;
+      inp.value = baseYm;
+    }
+    function syncBulanDariSelect() {
+      const sel = $("fBulanSelect"), inp = $("fBulan");
+      if (sel && inp && sel.value) inp.value = sel.value;
+      muatRekapAdmin();
+    }
+    function syncBulanDariInput() {
+      const sel = $("fBulanSelect"), inp = $("fBulan");
+      if (sel && inp && inp.value) {
+        if (![...sel.options].some(o => o.value === inp.value)) siapkanDropdownBulanRekap(inp.value);
+        else sel.value = inp.value;
+      }
+      muatRekapAdmin();
+    }
 
     function togglePassVisibility(inputId, btnEl) {
       const inp = $(inputId); if (!inp) return;
@@ -872,7 +893,7 @@
       if (!isAdmin) { $("inUser").value=""; $("inPass").value=""; $("loginErr").style.display="none"; resetPassInputs(); $("modalLogin").classList.add("open"); return; }
       await tutupKamera(); await hentikanKameraSelfie();
       setTema("MMBC-BGR"); showScr("scrAdmin");
-      $("fBulan").value ||= ymWib(); $("blnAdmin").value ||= ymWib();
+      siapkanDropdownBulanRekap(ymWib()); $("blnAdmin").value ||= ymWib();
       if (!ipPublik) await ambilIp();
       tampilkanIpKeUi(); isiFormKredensialCabang(); renderTabelKredensialCabang();
       await muatCabang(); await muatDaftarWifiCabang(); muatGridAdmin(); buatQrCabang(); muatRekapAdmin();
@@ -920,7 +941,6 @@
     }
     const kodeCabangDariId = branchId => Object.values(mapCabang).find(b => String(b.id)===String(branchId))?.code || "";
 
-    // Sinkronisasi dua arah antara Update Cepat IP Wi-Fi dan Daftar Wi-Fi Cabang
     function sinkronkanTampilanWifi(selectedId="") {
       const aktifList = daftarWifi.filter(w => w.is_active !== false);
       const sel = $("pilihWifiUpdate");
@@ -1012,7 +1032,7 @@
       if (t==="Akses") { isiFormKredensialCabang(); renderTabelKredensialCabang(); }
       if (t==="Qr") buatQrCabang();
       if (t==="Jadwal") muatGridAdmin();
-      if (t==="Rekap") muatRekapAdmin();
+      if (t==="Rekap") { siapkanDropdownBulanRekap($("fBulan").value||ymWib()); muatRekapAdmin(); }
     }
 
     async function bukaKamera() {
@@ -1239,10 +1259,12 @@
     async function muatRekapAdmin() {
       const c=$("fCabang").value||"SKJ"; setTema(c);
       if ($("rekapAdminLogoBadge")) $("rekapAdminLogoBadge").innerHTML=renderBranchLogoBadge(c);
-      const isSkjMode=String(c).toUpperCase()==="SKJ", ym=$("fBulan").value||ymWib(), labelBln=namaBulanYm(ym), tarif=Math.max(0,Number($("tarifPerJam").value)||0);
+      const isSkjMode=String(c).toUpperCase()==="SKJ", ym=$("fBulan").value||$("fBulanSelect")?.value||ymWib();
+      siapkanDropdownBulanRekap(ym);
+      const labelBln=namaBulanYm(ym), tarif=Math.max(0,Number($("tarifPerJam").value)||0);
       const [y,m]=ym.split("-").map(Number), days=new Date(y,m,0).getDate(), d1=`${y}-${String(m).padStart(2,"0")}-01`, d2=`${y}-${String(m).padStart(2,"0")}-${String(days).padStart(2,"0")}`;
       $("areaSkjRekap").style.display=isSkjMode?"block":"none"; $("areaCabangStatus").style.display=isSkjMode?"none":"block";
-      if ($("wrapTarifJam")) $("wrapTarifJam").style.display=isSkjMode?"block":"none";
+      if ($("wrapTarifJam")) $("wrapTarifJam").style.display=isSkjMode?"inline-flex":"none";
       if ($("rekapModeLabel")) $("rekapModeLabel").textContent=isSkjMode?`Rekap Jam Kerja & Estimasi Gaji · ${labelBln}`:`Rekap Kehadiran & Status · ${labelBln}`;
       if (!mapCabang[c]?.id) await muatCabang();
       const bId=mapCabang[c]?.id||"";
