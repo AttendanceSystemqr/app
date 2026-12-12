@@ -595,7 +595,14 @@
     const getLokasiAktif = () => ($("lokasiSelect")?.value || (isSkjCode(cabang) ? "Kedai" : "Kantor")).trim();
     const normCode = v => String(v || "").trim().toUpperCase();
     const normDate = v => String(v || "").slice(0, 10);
-    const ambilFotoRow = row => row?.foto_url || row?.selfie_url || row?.photo_url || row?.foto || "";
+    const ambilFotoRow = row =>
+  row?.foto_selfie ||
+  row?.foto_url ||
+  row?.selfie_url ||
+  row?.photo_url ||
+  row?.selfie ||
+  row?.foto ||
+  "";
 
     function siapkanOpsiLokasiCabang(code) {
       const sel = $("lokasiSelect"); if (!sel) return;
