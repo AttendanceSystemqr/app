@@ -130,6 +130,10 @@
     .p-on{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
     .p-off,.p-cuti,.p-s,.p-priv{background:#f8fafc;color:#475569;border-color:#cbd5e1}
 
+    .thumb-btn{padding:0;border:1px solid #94a3b8;border-radius:7px;overflow:hidden;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:#0f172a;cursor:pointer;transition:.15s}
+    .thumb-btn:hover{transform:scale(1.06);border-color:#1e293b}
+    .thumb-btn img{width:100%;height:100%;object-fit:cover;display:block}
+
     .staff-block-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px;align-items:start}
     .staff-block{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff}
     .staff-block-head{background:#1e293b;color:#f8fafc;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -140,13 +144,14 @@
     .qr-item{border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
     .qr-item canvas,.qr-item img{margin:4px auto;display:block}
 
-    .modal,.foto-modal,.sukses-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:100;align-items:center;justify-content:center;padding:14px}
+    .modal,.foto-modal,.sukses-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:100;align-items:center;justify-content:center;padding:14px}
     .modal.open,.foto-modal.open,.sukses-modal.open{display:flex}
     .modal-box{background:#fff;padding:18px;border-radius:12px;max-width:400px;width:100%;border:1px solid var(--border)}
-    .foto-box{position:relative;background:#0f172a;padding:12px;border-radius:12px;max-width:640px;width:100%}
+    .foto-box{position:relative;background:#0f172a;padding:14px;border-radius:12px;max-width:640px;width:100%}
     .foto-box img{width:100%;max-height:76vh;object-fit:contain;border-radius:8px;display:block}
-    .foto-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:999px;border:none;background:#1e293b;color:#fff;font-size:18px;cursor:pointer}
-    .foto-caption{color:#e2e8f0;font-size:12px;margin-top:8px;text-align:center}
+    .foto-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .foto-close:hover{background:#dc2626}
+    .foto-caption{color:#e2e8f0;font-size:12px;margin-top:10px;text-align:center}
     .sukses-card{background:#fff;border-radius:14px;padding:22px 20px;max-width:390px;width:100%;text-align:center;border:1px solid var(--border)}
     .check-ring{width:64px;height:64px;border-radius:999px;margin:0 auto 12px;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800}
     .sukses-meta{margin:12px 0;padding:12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);text-align:left;font-size:12.5px;line-height:1.6}
@@ -553,7 +558,7 @@
 
   <div id="modalFoto" class="foto-modal" onclick="if(event.target===this)tutupFoto()">
     <div class="foto-box">
-      <button type="button" class="foto-close" onclick="tutupFoto()">&times;</button>
+      <button type="button" class="foto-close" aria-label="Tutup foto" onclick="tutupFoto()">&times;</button>
       <img id="fotoBesarImg" src="" alt="Foto Selfie" />
       <div id="fotoCaption" class="foto-caption"></div>
     </div>
@@ -588,6 +593,9 @@
     const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
     const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
     const getLokasiAktif = () => ($("lokasiSelect")?.value || (isSkjCode(cabang) ? "Kedai" : "Kantor")).trim();
+    const normCode = v => String(v || "").trim().toUpperCase();
+    const normDate = v => String(v || "").slice(0, 10);
+    const ambilFotoRow = row => row?.foto_url || row?.selfie_url || row?.photo_url || row?.foto || "";
 
     function siapkanOpsiLokasiCabang(code) {
       const sel = $("lokasiSelect"); if (!sel) return;
@@ -752,11 +760,11 @@
     const fmtRehat = min => Number(min)>0 ? fmtDurasi(min) : "-";
 
     const ambilSemuaKoreksi = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KOREKSI_KEY)||"{}")||{}; } catch { return {}; } };
-    const getKoreksiRow = (code, tgl) => ambilSemuaKoreksi()[`${String(code||"").toUpperCase()}_${tgl}`] || null;
+    const getKoreksiRow = (code, tgl) => ambilSemuaKoreksi()[`${normCode(code)}_${normDate(tgl)}`] || null;
     function bukaEditAbsen(staffCode, namaStaf, tanggal, jamMasuk, jamPulang, rehatMenit) {
-      editTarget = { staffCode: String(staffCode||"").toUpperCase(), namaStaf, tanggal };
+      editTarget = { staffCode: normCode(staffCode), namaStaf, tanggal: normDate(tanggal) };
       $("judulEditAbsen").textContent = `Edit Absen · ${namaStaf || staffCode}`;
-      $("infoEditAbsen").textContent = `ID: ${staffCode} · Tanggal: ${tanggal}`;
+      $("infoEditAbsen").textContent = `ID: ${staffCode} · Tanggal: ${normDate(tanggal)}`;
       $("editJamMasuk").value = jamMasuk ? String(jamMasuk).slice(0,8) : "";
       $("editJamPulang").value = jamPulang ? String(jamPulang).slice(0,8) : "";
       $("editRehatMenit").value = Number(rehatMenit||0);
@@ -854,18 +862,25 @@
       } catch { e.style.display = "block"; e.textContent = "Gagal menghubungi server Supabase."; }
     }
 
-    function bukaFoto(url, caption="") { if(!url)return; $("fotoBesarImg").src=url; $("fotoCaption").textContent=caption||"Foto Selfie Absensi"; $("modalFoto").classList.add("open"); }
+    function bukaFoto(url, caption="") {
+      if(!url)return;
+      $("fotoBesarImg").src=url;
+      $("fotoCaption").textContent=caption||"Foto Selfie Absensi";
+      $("modalFoto").classList.add("open");
+    }
     const tutupFoto = () => { $("modalFoto").classList.remove("open"); $("fotoBesarImg").src=""; };
-    const renderFotoAdminCell = (url, nama, tgl) => url
-      ? `<button type="button" class="btn btn-xs btn-soft" onclick="bukaFoto('${escAttr(url)}','${escAttr(`${nama||"-"} · ${tgl||""}`)}')">Lihat Foto</button>`
-      : `<span class="pill">-</span>`;
+    const renderFotoAdminCell = (url, nama, tgl) => {
+      if (!url) return `<span class="pill">-</span>`;
+      const cap = `${nama||"-"} · ${tgl||""}`;
+      return `<button type="button" class="thumb-btn" title="Klik untuk memperbesar foto" onclick="bukaFoto('${escAttr(url)}','${escAttr(cap)}')"><img src="${escAttr(url)}" alt="Selfie ${escAttr(nama||"Staf")}" loading="lazy" /></button>`;
+    };
 
     document.addEventListener("keydown", e => { if(e.key==="Escape"){ tutupFoto(); tutupLogin(); tutupLoginCabang(); tutupEditAbsen(); tutupNotifSukses(); } });
 
-    const qrMilikCabang = (code, b) => (PREFIX_CABANG[b]||[]).some(p => String(code||"").trim().toUpperCase().startsWith(p));
+    const qrMilikCabang = (code, b) => (PREFIX_CABANG[b]||[]).some(p => normCode(code).startsWith(p));
     function cocokCabang(row, code) {
       if (!code) return true;
-      const c=String(code).toUpperCase(), cb=String(row.cabang||"").toLowerCase(), id=String(row.id_staf||row.staff_code||"").toUpperCase();
+      const c=normCode(code), cb=String(row?.cabang||row?.branch_code||row?.branch_name||"").toLowerCase(), id=normCode(row?.id_staf||row?.staff_code||"");
       if (c==="MMBC-BGR") return cb.includes("bogor")||cb.includes("mmbc-bgr")||id.startsWith("MMBC");
       if (c==="MMBC-PDG") return cb.includes("padang")||cb.includes("mmbc-pdg")||id.startsWith("PDG");
       if (c==="SKJ") return cb.includes("skj")||id.startsWith("SKJ");
@@ -1049,7 +1064,7 @@
       $("btnBukaKamera").disabled = true; $("btnTutupKamera").disabled = false;
       try {
         await scanner.start({ facingMode:"environment" }, { fps:10, qrbox:210 }, async txt => {
-          const k = String(txt||"").trim().toUpperCase(); if (!k) return;
+          const k = normCode(txt); if (!k) return;
           await tutupKamera(); await verifikasiQrCabang(k);
         }, () => {});
       } catch (err) {
@@ -1149,9 +1164,10 @@
       const r = await api(`v_rekap_absensi?tanggal=eq.${tglWib()}`);
       const rows = (r.ok ? await r.json() : []).filter(x => cocokCabang(x, cabang));
       $("tbRekapStaf").innerHTML = rows.map(x => {
-        const kor = getKoreksiRow(x.id_staf, x.tanggal), jm = kor?.jam_masuk ?? x.jam_masuk, jp = kor?.jam_pulang ?? x.jam_pulang;
+        const idStaf = normCode(x.id_staf || x.staff_code), tglRow = normDate(x.tanggal);
+        const kor = getKoreksiRow(idStaf, tglRow), jm = kor?.jam_masuk ?? x.jam_masuk, jp = kor?.jam_pulang ?? x.jam_pulang;
         const m = hitungMenitKerja(jm, jp, kor?.rehat_menit ?? 0);
-        return `<tr><td>${x.tanggal}</td><td>${x.cabang}</td><td><b>${x.id_staf}</b></td><td>${x.nama_staf}</td><td>${fmtJamMenit(jm)}</td><td>${fmtJamMenit(jp)}</td><td><span class="pill">${x.status_shift||"-"}</span></td><td>${x.lokasi||"-"}</td><td>${skj?`<b>${m>0?fmtDurasi(m):"-"}</b>`:`<span class="pill p-priv">Privat</span>`}</td></tr>`;
+        return `<tr><td>${tglRow}</td><td>${x.cabang||labelCabang||cabang}</td><td><b>${idStaf}</b></td><td>${x.nama_staf||idStaf}</td><td>${fmtJamMenit(jm)}</td><td>${fmtJamMenit(jp)}</td><td><span class="pill">${x.status_shift||"-"}</span></td><td>${x.lokasi||x.location_note||"-"}</td><td>${skj?`<b>${m>0?fmtDurasi(m):"-"}</b>`:`<span class="pill p-priv">Privat</span>`}</td></tr>`;
       }).join("") || `<tr><td colspan="9">Belum ada data log harian untuk ${labelCabang||cabang}</td></tr>`;
     }
 
@@ -1171,13 +1187,13 @@
     function pilihDetailCabang(stafId) { cabangStatusCache.selectedId=String(stafId); $("pilihStafCabangSelect").value=String(stafId); setModeCabang("single"); $("reportStafCabangBox").scrollIntoView({behavior:"smooth",block:"nearest"}); }
     const pilihDropdownStafCabang = () => { cabangStatusCache.selectedId=$("pilihStafCabangSelect").value; renderReportStafCabang(); };
     function hitungRekapStafCabang(st) {
-      const kd=String(st.staff_code||"").toUpperCase(), [y,m]=cabangStatusCache.ym.split("-").map(Number), days=new Date(y,m,0).getDate(), today=tglWib();
+      const kd=normCode(st.staff_code), [y,m]=cabangStatusCache.ym.split("-").map(Number), days=new Date(y,m,0).getDate(), today=tglWib();
       let jmlLengkap=0, jmlTanpaMasuk=0, jmlTanpaPulang=0, jmlTerlambat=0, jmlLibur=0; const rows=[];
       for (let d=days; d>=1; d--) {
         const tgl=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; if (tgl>today) continue;
         const abs=(cabangStatusCache.absenMap[kd]||{})[tgl]||null, kor=getKoreksiRow(kd,tgl);
         const jm=kor?.jam_masuk??abs?.jam_masuk??null, jp=kor?.jam_pulang??abs?.jam_pulang??null;
-        const fotoUrl=abs?.foto_url||abs?.selfie_url||"";
+        const fotoUrl=ambilFotoRow(abs);
         const stInfo=tentukanStatusBulananCabang(tgl,(cabangStatusCache.jadwalMap[st.id]||{})[tgl]||"-",jm,jp,abs?.status_shift);
         if (stInfo.group==="Tidak Absen Masuk") jmlTanpaMasuk++; else if (stInfo.group==="Tidak Absen Pulang") jmlTanpaPulang++; else if (stInfo.group==="Libur") jmlLibur++; else jmlLengkap++;
         if (stInfo.isLate) jmlTerlambat++;
@@ -1238,7 +1254,7 @@
       if (!list.length) return alert("Tidak ada data SKJ.");
       const sum=list.map(st=>{const jd=Number((st.totalMenit/60).toFixed(2));return `<tr><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.id_staf)}</td><td>${escExcel(st.bulan)}</td><td>${st.hariHadir}</td><td>${fmtDurasi(st.totalMenit)}</td><td>${jd}</td><td>${skjCache.tarif}</td><td>${skjCache.tarif>0?Math.round(jd*skjCache.tarif):0}</td></tr>`;}).join("");
       const det=[];
-      list.forEach(st=>(hideEmpty?st.logs.filter(lg=>lg.jam_masuk||lg.jam_pulang||Number(lg.rehat_menit||0)>0):st.logs).forEach(lg=>det.push(`<tr><td>${escExcel(st.id_staf)}</td><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.bulan)}</td><td>${escExcel(lg.tanggal)}</td><td>${lg.jam_masuk?fmtJamMenit(lg.jam_masuk):"-"}</td><td>${lg.jam_pulang?fmtJamMenit(lg.jam_pulang):"-"}</td><td>${Number(lg.rehat_menit||0)}</td><td>${lg.menit>0?fmtDurasi(lg.menit):"00:00"}</td><td>${lg.menit>0?Number((lg.menit/60).toFixed(2)):0}</td><td>${escExcel(lg.foto_url||lg.selfie_url||"-")}</td></tr>`)));
+      list.forEach(st=>(hideEmpty?st.logs.filter(lg=>lg.jam_masuk||lg.jam_pulang||Number(lg.rehat_menit||0)>0):st.logs).forEach(lg=>det.push(`<tr><td>${escExcel(st.id_staf)}</td><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.bulan)}</td><td>${escExcel(lg.tanggal)}</td><td>${lg.jam_masuk?fmtJamMenit(lg.jam_masuk):"-"}</td><td>${lg.jam_pulang?fmtJamMenit(lg.jam_pulang):"-"}</td><td>${Number(lg.rehat_menit||0)}</td><td>${lg.menit>0?fmtDurasi(lg.menit):"00:00"}</td><td>${lg.menit>0?Number((lg.menit/60).toFixed(2)):0}</td><td>${escExcel(ambilFotoRow(lg)||"-")}</td></tr>`)));
       downloadXls(`<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr><th>Nama</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Jam</th><th>Desimal</th><th>Tarif</th><th>Gaji</th></tr></thead><tbody>${sum}</tbody></table><br/><table border="1"><thead><tr><th>ID</th><th>Nama</th><th>Bulan</th><th>Tanggal</th><th>In</th><th>Out</th><th>Rehat</th><th>Total</th><th>Desimal</th><th>Link Foto</th></tr></thead><tbody>${det.join("")}</tbody></table></body></html>`,`Rekap_SKJ_${targetStaffId?targetStaffId+"_":""}${skjCache.ym||ymWib()}.xls`);
     }
     function renderSkjView() {
@@ -1253,7 +1269,7 @@
       $("blokRekapStaf").innerHTML=targetList.map(st=>{
         const logs=hideEmpty?st.logs.filter(lg=>lg.jam_masuk||lg.jam_pulang||Number(lg.rehat_menit||0)>0):st.logs;
         const rows=logs.map(lg=>{
-          const fotoUrl=lg.foto_url||lg.selfie_url||"";
+          const fotoUrl=ambilFotoRow(lg);
           return `<tr><td>${lg.tanggal}</td><td>${fmtJamMenit(lg.jam_masuk)}</td><td>${fmtJamMenit(lg.jam_pulang)}</td><td>${fmtRehat(lg.rehat_menit)}</td><td><b>${lg.menit>0?fmtDurasi(lg.menit):"-"}</b></td><td>${renderFotoAdminCell(fotoUrl,st.nama_staf,lg.tanggal)}</td><td><button class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(st.id_staf)}','${escAttr(st.nama_staf)}','${escAttr(lg.tanggal)}','${escAttr(lg.jam_masuk||"")}','${escAttr(lg.jam_pulang||"")}',${Number(lg.rehat_menit||0)})">Edit</button></td></tr>`;
         }).join("");
         return `<div class="staff-block"><div class="staff-block-head"><div><div style="font-weight:700;font-size:14px">${escAttr(st.nama_staf)}</div><div style="font-size:11px;opacity:.8">${escAttr(st.id_staf)} · ${escAttr(skjCache.labelBln)}</div></div><div class="flex-row" style="gap:6px"><button class="btn btn-soft btn-xs" onclick="exportExcelSkj('staff','${escAttr(st.id_staf)}')">Excel</button><span class="pill p-on">${fmtDurasi(st.totalMenit)}</span></div></div>
@@ -1282,19 +1298,20 @@
       const rows=(rkRes.ok?await rkRes.json():[]).filter(x=>cocokCabang(x,c));
       if (!isSkjMode) {
         const scRes=await api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`);
-        const jadwalMap={}; (scRes.ok?await scRes.json():[]).forEach(x=>(jadwalMap[x.staff_id]||={})[x.work_date]=x.shift_code);
-        const absenMap={}; rows.forEach(x=>(absenMap[String(x.id_staf||"").toUpperCase()]||={})[x.tanggal]=x);
+        const jadwalMap={}; (scRes.ok?await scRes.json():[]).forEach(x=>(jadwalMap[x.staff_id]||={})[normDate(x.work_date)]=x.shift_code);
+        const absenMap={}; rows.forEach(x=>{const kd=normCode(x.id_staf||x.staff_code), tg=normDate(x.tanggal); if(kd&&tg)(absenMap[kd]||={})[tg]=x;});
         cabangStatusCache={cabang:c,ym,labelBulan:labelBln,stafList:staffList,absenMap,jadwalMap,selectedId:staffList[0]?.id?String(staffList[0].id):"",mode:cabangStatusCache.mode||"single"};
         $("judulCariStafCabang").textContent=`Laporan Kehadiran & Status Bulanan · ${labelBln}`;
         filterDropdownStafCabang(); return;
       }
       const grup={};
-      staffList.forEach(s=>{const kd=String(s.staff_code||"").toUpperCase();grup[kd]={id_staf:kd,nama_staf:s.full_name,bulan:labelBln,hariHadir:0,totalMenit:0,logs:[]};});
+      staffList.forEach(s=>{const kd=normCode(s.staff_code); if(!kd)return; grup[kd]={id_staf:kd,nama_staf:s.full_name||kd,bulan:labelBln,hariHadir:0,totalMenit:0,logs:[]};});
       rows.forEach(x=>{
-        const kd=String(x.id_staf||"").toUpperCase();
-        grup[kd]||={id_staf:kd,nama_staf:x.nama_staf||kd,bulan:labelBln,hariHadir:0,totalMenit:0,logs:[]};
-        const kor=getKoreksiRow(kd,x.tanggal), jm=kor?.jam_masuk??x.jam_masuk, jp=kor?.jam_pulang??x.jam_pulang, rm=kor?.rehat_menit??0, menit=hitungMenitKerja(jm,jp,rm);
-        if (jm) grup[kd].hariHadir+=1; grup[kd].totalMenit+=menit; grup[kd].logs.push({...x,jam_masuk:jm,jam_pulang:jp,rehat_menit:rm,menit});
+        const kd=normCode(x.id_staf||x.staff_code), tg=normDate(x.tanggal); if(!kd||!tg)return;
+        grup[kd]||={id_staf:kd,nama_staf:x.nama_staf||x.full_name||kd,bulan:labelBln,hariHadir:0,totalMenit:0,logs:[]};
+        const kor=getKoreksiRow(kd,tg), jm=kor?.jam_masuk??x.jam_masuk, jp=kor?.jam_pulang??x.jam_pulang, rm=kor?.rehat_menit??0, menit=hitungMenitKerja(jm,jp,rm);
+        if (jm) grup[kd].hariHadir+=1; grup[kd].totalMenit+=menit;
+        grup[kd].logs.push({...x,tanggal:tg,jam_masuk:jm,jam_pulang:jp,rehat_menit:rm,menit});
       });
       skjCache={...skjCache,listStaf:Object.values(grup),labelBln,ym,tarif}; renderSkjView();
     }
@@ -1304,9 +1321,9 @@
       const st=await (await api(`staff?select=id,staff_code,full_name&is_active=eq.true${bId?`&branch_id=eq.${bId}`:""}&order=staff_code.asc`)).json();
       const sc=await (await api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`)).json();
       const rk=await (await api(`v_rekap_absensi?select=id_staf,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`)).json();
-      const map={}; (sc||[]).forEach(x=>(map[x.staff_id]||={})[x.work_date]=x.shift_code);
+      const map={}; (sc||[]).forEach(x=>(map[x.staff_id]||={})[normDate(x.work_date)]=x.shift_code);
       const telat={}, hadir={};
-      (rk||[]).forEach(x=>{const kd=String(x.id_staf||"").toUpperCase();if(String(x.status_shift||"").includes("Terlambat"))telat[kd]=(telat[kd]||0)+1;if(x.jam_masuk)hadir[kd]=(hadir[kd]||0)+1;});
+      (rk||[]).forEach(x=>{const kd=normCode(x.id_staf||x.staff_code);if(String(x.status_shift||"").includes("Terlambat"))telat[kd]=(telat[kd]||0)+1;if(x.jam_masuk)hadir[kd]=(hadir[kd]||0)+1;});
       return {y,m,days,staff:st||[],map,telat,hadir};
     }
     function renderGridHtml(data, editable=false, bCode="") {
@@ -1319,7 +1336,7 @@
       }
       h1+=`</tr>`; h2+=`</tr>`;
       const body=data.staff.map(s=>{
-        const kd=String(s.staff_code||"").toUpperCase(); let cuti=0, kerja=0, cells="";
+        const kd=normCode(s.staff_code); let cuti=0, kerja=0, cells="";
         for (let d=1; d<=data.days; d++) {
           const tgl=`${data.y}-${String(data.m).padStart(2,"0")}-${String(d).padStart(2,"0")}`, k=(data.map[s.id]||{})[tgl]||"-", up=String(k).toUpperCase();
           if (["CUTI","CD","CL"].includes(up)) cuti++; if (["S1","S2","S3","M","L","ON"].includes(up)) kerja++;
