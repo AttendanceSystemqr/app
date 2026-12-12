@@ -7,16 +7,27 @@
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--border:#e2e8f0;--p:#1d4ed8;--d:#0f296b;--a:#dc2626;--soft:#eff6ff;--onp:#fff;--ond:#fff}
-    body.theme-skj{--p:#eab308;--d:#111827;--a:#facc15;--soft:#fef9c3;--onp:#111827;--ond:#facc15}
+    :root{--bg:linear-gradient(180deg,#dbeafe 0%,#eff6ff 38%,#f8fafc 100%);--card:#fff;--ink:#0f172a;--muted:#64748b;--border:#cbd5e1;--p:#1d4ed8;--d:#0f296b;--a:#dc2626;--soft:#eff6ff;--onp:#fff;--ond:#fff}
+    body.theme-skj{--bg:linear-gradient(180deg,#e0f2fe 0%,#fef9c3 45%,#f8fafc 100%);--p:#eab308;--d:#111827;--a:#facc15;--soft:#fef9c3;--onp:#111827;--ond:#facc15}
     *{box-sizing:border-box}
-    body{font-family:"Segoe UI",Arial,sans-serif;max-width:1240px;margin:16px auto;padding:0 14px 44px;background:var(--bg);color:var(--ink)}
-    .card{background:var(--card);padding:16px 18px;border-radius:14px;box-shadow:0 4px 16px rgba(15,23,42,.04);margin-bottom:12px;border:1px solid var(--border)}
-    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:4px solid var(--p)}
+    body{font-family:"Segoe UI",Arial,sans-serif;max-width:1240px;margin:16px auto;padding:0 14px 44px;min-height:100vh;background:var(--bg);color:var(--ink)}
+    .card{background:var(--card);padding:16px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(15,23,42,.06);margin-bottom:12px;border:1px solid var(--border)}
+    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:4px solid var(--p);background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
+    .brand-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .logo-badge{width:66px;height:66px;border-radius:999px;padding:3px;background:linear-gradient(135deg,#fde047 0%,#eab308 45%,#ffffff 75%,#d97706 100%);box-shadow:0 6px 16px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .logo-badge.sm{width:46px;height:46px;padding:2px;box-shadow:0 4px 10px rgba(15,23,42,.14)}
+    .logo-badge.lg{width:84px;height:84px;padding:3px}
+    .logo-inner{width:100%;height:100%;border-radius:999px;background:radial-gradient(circle at 30% 25%,#ffffff 0%,#93c5fd 55%,#1e3a8a 100%);border:2px solid #ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#ffffff;font-weight:800;line-height:1.05;position:relative;overflow:hidden}
+    .logo-inner::after{content:"";position:absolute;inset:3px;border-radius:999px;border:1.5px dashed rgba(254,240,138,.9);pointer-events:none}
+    .logo-main-txt{font-size:12px;letter-spacing:.03em;text-shadow:0 1px 3px rgba(15,23,42,.55)}
+    .logo-sub-txt{font-size:7.5px;color:#fef08a;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;text-shadow:0 1px 2px rgba(15,23,42,.6)}
+    .logo-badge.sm .logo-main-txt{font-size:9px}.logo-badge.sm .logo-sub-txt{font-size:5.5px}
+    .logo-badge.lg .logo-main-txt{font-size:15px}.logo-badge.lg .logo-sub-txt{font-size:8.5px}
+    .brand-title{margin:0;font-size:21px;font-weight:800;color:#0f296b;letter-spacing:.01em}
+    .brand-sub{font-size:12px;color:#475569;margin-top:2px}
+    .admin-branch-logo{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:999px;background:linear-gradient(90deg,#eff6ff 0%,#ffffff 100%);border:1px solid #cbd5e1;font-weight:700;font-size:11px;color:#0f172a}
+
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .logo{width:42px;height:42px;border-radius:12px;background:var(--d);color:var(--ond);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;overflow:hidden}
-    .logo img{width:100%;height:100%;object-fit:contain;background:#fff;display:none}
-    .logo.has-img img{display:block}.logo.has-img span{display:none}
     .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px}
     .btn{padding:8px 13px;border-radius:9px;border:1px solid var(--border);background:#f8fafc;color:var(--ink);font-weight:600;cursor:pointer;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
     .btn.active,.btn-p{background:var(--d);color:var(--ond);border-color:var(--d)}
@@ -33,17 +44,15 @@
     .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
     @media (max-width:820px){.grid-3,.branch-search-grid{grid-template-columns:1fr}}
-    .b-card{padding:22px 18px;border-radius:14px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:126px;border:1px solid #cbd5e1;background:linear-gradient(145deg,#fff 0%,#e9eff5 55%,#dce3ec 100%);border-top:4px solid #1d4ed8;border-bottom:3px solid #dc2626;transition:.15s}
-    .b-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.09)}
-    .b-card.skj{background:linear-gradient(145deg,#1f2937 0%,#111827 60%,#090d16 100%);color:#fef9c3;border-color:#1f2937;border-top:4px solid #facc15;border-bottom:3px solid #eab308}
+    .b-card{padding:20px 16px;border-radius:16px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:152px;border:1px solid #cbd5e1;background:linear-gradient(155deg,#ffffff 0%,#eff6ff 55%,#bfdbfe 100%);border-top:4px solid #1d4ed8;border-bottom:3px solid #eab308;transition:.15s}
+    .b-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,23,42,.12)}
     .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
-    .b-card.skj .badge-lock{background:rgba(250,204,21,.15);color:#fef08a}.badge-open{background:#dcfce7;color:#166534}
+    .badge-open{background:#dcfce7;color:#166534}
 
-    .staf-header-card{text-align:center;padding:20px 16px 14px;border-top:4px solid var(--p)}
-    .staf-logo-center{width:56px;height:56px;border-radius:16px;margin:0 auto 10px;background:var(--d);color:var(--ond);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 6px 16px rgba(15,23,42,.08)}
-    .staf-title-center{margin:0;font-size:20px;font-weight:800;letter-spacing:.02em}
-    .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 12px;border-radius:999px;background:#f8fafc;border:1px solid var(--border);font-size:12px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums}
-    .staf-active-strip{margin-top:10px;padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);display:none;justify-content:space-between;align-items:center;gap:8px;font-size:12px;text-align:left}
+    .staf-header-card{text-align:center;padding:20px 16px 14px;border-top:4px solid var(--p);background:linear-gradient(180deg,#ffffff 0%,#eff6ff 100%)}
+    .staf-title-center{margin:6px 0 2px;font-size:20px;font-weight:800;letter-spacing:.02em}
+    .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:12px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums}
+    .staf-active-strip{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid var(--border);display:none;justify-content:space-between;align-items:center;gap:8px;font-size:12px;text-align:left}
     .staf-tabs-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
     .staf-tabs-3 .btn{justify-content:center;padding:9px 8px;font-size:12px;text-align:center}
     .staf-footer-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
@@ -96,9 +105,17 @@
 </head>
 <body>
   <div id="globalTopbar" class="card topbar">
-    <div class="flex-row">
-      <div id="topLogo" class="logo"><img id="topLogoImg" alt="Logo" /><span>QR</span></div>
-      <div class="capsup" id="topCapsup">Absensi QR</div>
+    <div class="brand-hero">
+      <div class="logo-badge">
+        <div class="logo-inner">
+          <span class="logo-main-txt">QR</span>
+          <span class="logo-sub-txt">Absensi</span>
+        </div>
+      </div>
+      <div>
+        <h1 class="brand-title">System Absensi QR</h1>
+        <div class="brand-sub" id="topSubTitle">Scan QR Code &amp; Foto Selfie Live</div>
+      </div>
     </div>
     <div class="flex-row">
       <button id="btnBack" class="btn" style="display:none" onclick="keBeranda()">Kembali</button>
@@ -108,25 +125,50 @@
   </div>
 
   <div id="scrCabang" class="screen active">
-    <div class="card">
-      <div class="capsup">Pilih Cabang</div>
-      <h2 style="margin:2px 0 4px;font-size:20px">QR Code Attendance System</h2>
-      <div style="font-size:13px;color:var(--muted)">Scan QR Code &amp; Foto Selfie Live</div>
+    <div class="card" style="background:linear-gradient(135deg,#ffffff 0%,#eff6ff 60%,#dbeafe 100%)">
+      <div class="brand-hero">
+        <div class="logo-badge lg">
+          <div class="logo-inner">
+            <span class="logo-main-txt">QR</span>
+            <span class="logo-sub-txt">Absensi</span>
+          </div>
+        </div>
+        <div>
+          <div class="capsup">Pilih Cabang</div>
+          <h2 style="margin:2px 0 4px;font-size:22px;color:#0f296b">System Absensi QR</h2>
+          <div style="font-size:13px;color:var(--muted)">Pilih cabang untuk memulai scan QR &amp; selfie live</div>
+        </div>
+      </div>
     </div>
     <div class="grid-3">
       <div class="b-card" onclick="klikCabang('MMBC-BGR','MMBC BOGOR')">
-        <div class="capsup">Cabang Bogor</div>
-        <div style="font-size:18px;font-weight:700;margin-top:4px">MMBC BOGOR</div>
+        <div class="logo-badge">
+          <div class="logo-inner">
+            <span class="logo-main-txt">QR</span>
+            <span class="logo-sub-txt">Absensi</span>
+          </div>
+        </div>
+        <div style="font-size:17px;font-weight:800;margin-top:8px">MMBC BOGOR</div>
         <span id="statusCache-MMBC-BGR" class="badge-lock">🔒 Perlu Login Cabang</span>
       </div>
-      <div class="b-card skj" onclick="klikCabang('SKJ','SKJ-MALAYSIA')">
-        <div class="capsup">Cabang SKJ</div>
-        <div style="font-size:18px;font-weight:700;margin-top:4px">SKJ-MALAYSIA</div>
+      <div class="b-card" onclick="klikCabang('SKJ','SKJ-MALAYSIA')">
+        <div class="logo-badge">
+          <div class="logo-inner">
+            <span class="logo-main-txt">QR</span>
+            <span class="logo-sub-txt">Absensi</span>
+          </div>
+        </div>
+        <div style="font-size:17px;font-weight:800;margin-top:8px">SKJ-MALAYSIA</div>
         <span id="statusCache-SKJ" class="badge-lock">🔒 Perlu Login Cabang</span>
       </div>
       <div class="b-card" onclick="klikCabang('MMBC-PDG','MMBC PADANG')">
-        <div class="capsup">Cabang Padang</div>
-        <div style="font-size:18px;font-weight:700;margin-top:4px">MMBC PADANG</div>
+        <div class="logo-badge">
+          <div class="logo-inner">
+            <span class="logo-main-txt">QR</span>
+            <span class="logo-sub-txt">Absensi</span>
+          </div>
+        </div>
+        <div style="font-size:17px;font-weight:800;margin-top:8px">MMBC PADANG</div>
         <span id="statusCache-MMBC-PDG" class="badge-lock">🔒 Perlu Login Cabang</span>
       </div>
     </div>
@@ -134,7 +176,12 @@
 
   <div id="scrStaf" class="screen">
     <div class="card staf-header-card">
-      <div id="stafLogoCenter" class="staf-logo-center">MMBC</div>
+      <div class="logo-badge lg" style="margin:0 auto">
+        <div class="logo-inner">
+          <span class="logo-main-txt">QR</span>
+          <span class="logo-sub-txt">Absensi</span>
+        </div>
+      </div>
       <h2 id="judulCabang" class="staf-title-center">MMBC BOGOR</h2>
       <div class="staf-clock-pill">
         <span>🕒</span>
@@ -251,20 +298,27 @@
 
     <div id="a-Jaringan" class="panel active">
       <div class="card">
-        <div class="capsup">Pengaturan Cabang</div>
-        <strong>Mode Publik &amp; Sync H+1</strong>
-        <div class="flex-row" style="margin-top:8px">
-          <button class="btn btn-a" onclick="syncHplus1()">Sync H+1</button>
-          <button class="btn" onclick="muatCabang()">Refresh</button>
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+          <div class="flex-row">
+            <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+            <strong>Mode Publik &amp; Sync H+1</strong>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-a" onclick="syncHplus1()">Sync H+1</button>
+            <button class="btn" onclick="muatCabang()">Refresh</button>
+          </div>
         </div>
         <div id="syncMsg" class="box" style="display:none"></div>
-        <div class="tbl-wrap"><table><thead><tr><th>Kode</th><th>Unit</th><th>Cabang</th><th>Mode</th><th>Aksi</th></tr></thead><tbody id="tbCabang"></tbody></table></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Logo</th><th>Kode</th><th>Unit</th><th>Mode</th><th>Aksi</th></tr></thead><tbody id="tbCabang"></tbody></table></div>
       </div>
       <div class="card">
-        <div class="capsup">Keamanan Jaringan</div>
-        <strong>Update IP Wi-Fi Kantor</strong>
-        <label>Cabang</label>
-        <select id="wifiCabang"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option><option value="SKJ">SKJ (SKJ)</option></select>
+        <div class="flex-row" style="gap:10px;margin-bottom:6px">
+          <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+          <strong>Update IP Wi-Fi Kantor</strong>
+        </div>
+        <label>Logo Cabang</label>
+        <select id="wifiCabang" onchange="updateAdminLogoPreview('wifiLogoPreview', this.value)"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option><option value="SKJ">SKJ (SKJ)</option></select>
+        <div id="wifiLogoPreview" style="margin-top:8px"></div>
         <label>Nama Wi-Fi</label><input id="wifiNama" />
         <label>IP Publik</label><input id="wifiIp" />
         <button class="btn btn-g full" onclick="simpanWifi()">Simpan IP Wi-Fi</button>
@@ -275,16 +329,19 @@
     <div id="a-Akses" class="panel">
       <div class="grid-2">
         <div class="card">
-          <div class="capsup">Keamanan Akses Unit</div>
-          <strong>Atur Username, Password &amp; Cache Cabang</strong>
-          <label>Pilih Cabang</label>
-          <select id="aksesCabangSelect" onchange="isiFormKredensialCabang()">
+          <div class="flex-row" style="gap:10px;margin-bottom:6px">
+            <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+            <strong>Atur Username, Password &amp; Cache</strong>
+          </div>
+          <label>Logo Cabang</label>
+          <select id="aksesCabangSelect" onchange="isiFormKredensialCabang();updateAdminLogoPreview('aksesLogoPreview', this.value)">
             <option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option>
             <option value="SKJ">SKJ-Malaysia (SKJ)</option>
             <option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option>
           </select>
-          <label>Username Cabang</label><input id="aksesUserInput" />
-          <label>Password Cabang</label><input id="aksesPassInput" type="text" />
+          <div id="aksesLogoPreview" style="margin-top:8px"></div>
+          <label>Username</label><input id="aksesUserInput" />
+          <label>Password</label><input id="aksesPassInput" type="text" />
           <label>Masa Berlaku Cache Login (Jam)</label><input id="aksesJamInput" type="number" min="1" max="720" value="24" />
           <div class="flex-row" style="margin-top:12px">
             <button class="btn btn-g" style="flex:1;justify-content:center" onclick="simpanKredensialCabang()">Simpan Kredensial</button>
@@ -293,9 +350,11 @@
           <div id="aksesMsg" class="box" style="display:none"></div>
         </div>
         <div class="card">
-          <div class="capsup">Daftar Kredensial Aktif</div>
-          <strong>Status Login &amp; Cache per Cabang</strong>
-          <div class="tbl-wrap"><table><thead><tr><th>Cabang</th><th>Username</th><th>Password</th><th>Cache</th><th>Aksi</th></tr></thead><tbody id="tbKredensialCabang"></tbody></table></div>
+          <div class="flex-row" style="gap:10px;margin-bottom:6px">
+            <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+            <strong>Status Login &amp; Cache</strong>
+          </div>
+          <div class="tbl-wrap"><table><thead><tr><th>Logo</th><th>Username</th><th>Password</th><th>Cache</th><th>Aksi</th></tr></thead><tbody id="tbKredensialCabang"></tbody></table></div>
         </div>
       </div>
     </div>
@@ -303,7 +362,7 @@
     <div id="a-Jadwal" class="panel">
       <div class="card">
         <div class="flex-row" style="justify-content:space-between">
-          <div><div class="capsup" id="capsupGridAdmin">MMBC Bogor</div><strong>Grid Jadwal (Klik Sel untuk Ubah)</strong></div>
+          <div class="flex-row" id="gridAdminLogoBadge"></div>
           <div class="flex-row">
             <select id="gridCabang" style="width:auto;margin:0" onchange="muatGridAdmin()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
             <input id="blnAdmin" type="month" style="width:auto;margin:0" onchange="muatGridAdmin()" />
@@ -318,10 +377,10 @@
     <div id="a-Qr" class="panel">
       <div class="card">
         <div class="flex-row no-print" style="justify-content:space-between">
-          <div><div class="capsup" id="capsupQrAdmin">MMBC Bogor</div><strong>QR Code Staf per Cabang</strong></div>
+          <div class="flex-row" id="qrAdminLogoBadge"></div>
           <div class="flex-row">
             <select id="qrCabang" style="width:auto;margin:0" onchange="buatQrCabang()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
-            <button class="btn btn-p" onclick="window.print()">Cetak Cabang</button>
+            <button class="btn btn-p" onclick="window.print()">Cetak</button>
           </div>
         </div>
         <div id="qrInfo" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
@@ -331,16 +390,18 @@
 
     <div id="a-Rekap" class="panel">
       <div class="card">
-        <div class="capsup">Laporan Kehadiran Bulanan</div>
-        <div class="flex-row">
-          <select id="fCabang" style="width:auto;margin:0" onchange="muatRekapAdmin()">
-            <option value="SKJ">SKJ (Fokus Hitung Jam)</option>
-            <option value="MMBC-BGR">MMBC Bogor</option>
-            <option value="MMBC-PDG">MMBC Padang</option>
-          </select>
-          <input id="fBulan" type="month" style="width:auto;margin:0" onchange="muatRekapAdmin()" />
-          <input id="tarifPerJam" type="number" min="0" step="100" value="0" placeholder="Tarif/jam" style="width:150px;margin:0" oninput="muatRekapAdmin()" />
-          <button class="btn btn-p" onclick="muatRekapAdmin()">Tampilkan</button>
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+          <div class="flex-row" id="rekapAdminLogoBadge"></div>
+          <div class="flex-row">
+            <select id="fCabang" style="width:auto;margin:0" onchange="muatRekapAdmin()">
+              <option value="SKJ">SKJ (Fokus Hitung Jam)</option>
+              <option value="MMBC-BGR">MMBC Bogor</option>
+              <option value="MMBC-PDG">MMBC Padang</option>
+            </select>
+            <input id="fBulan" type="month" style="width:auto;margin:0" onchange="muatRekapAdmin()" />
+            <input id="tarifPerJam" type="number" min="0" step="100" value="0" placeholder="Tarif/jam" style="width:150px;margin:0" oninput="muatRekapAdmin()" />
+            <button class="btn btn-p" onclick="muatRekapAdmin()">Tampilkan</button>
+          </div>
         </div>
 
         <div id="areaSkjRekap">
@@ -401,7 +462,8 @@
 
   <div id="modalCabangLogin" class="modal" onclick="if(event.target===this)tutupLoginCabang()">
     <div class="modal-box">
-      <div class="capsup" id="capsupLoginCabang">Akses Cabang</div><h3 id="judulLoginCabang" style="margin:2px 0 6px">Login Cabang</h3>
+      <div class="logo-badge sm" style="margin-bottom:8px"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+      <h3 id="judulLoginCabang" style="margin:2px 0 6px">Login Cabang</h3>
       <label>Username</label><input id="cabUser" autocomplete="username" />
       <label>Password</label><input id="cabPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLoginCabang()" />
       <div id="cabLoginErr" class="box err" style="display:none"></div>
@@ -414,7 +476,8 @@
 
   <div id="modalLogin" class="modal" onclick="if(event.target===this)tutupLogin()">
     <div class="modal-box">
-      <div class="capsup">Akses Terbatas</div><h3 style="margin:2px 0 8px">Login Panel Admin</h3>
+      <div class="logo-badge sm" style="margin-bottom:8px"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+      <h3 style="margin:2px 0 8px">Login Panel Admin</h3>
       <label>Username</label><input id="inUser" autocomplete="username" />
       <label>Password</label><input id="inPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginAdmin()" />
       <div id="loginErr" class="box err" style="display:none"></div>
@@ -436,14 +499,14 @@
   <script>
     const SUPABASE_URL = "https://oghwpbdwszzmzahubzdb.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_n-ZSZIV0X583sTuy7zDqkw_hwCCaRev";
-    const BUCKET = "selfie-absensi", LOGO_URL = "", ADMIN_USER = "admin", ADMIN_PASS = "admin123", CS_WA_NUMBER = "6281234567890";
+    const BUCKET = "selfie-absensi", ADMIN_USER = "admin", ADMIN_PASS = "admin123", CS_WA_NUMBER = "6281234567890";
     const DEFAULT_KREDENSIAL_CABANG = {
       "MMBC-BGR": { user: "bgr", pass: "bgr123", cacheJam: 24 },
       "MMBC-PDG": { user: "pdg", pass: "pdg123", cacheJam: 24 },
       "SKJ":      { user: "skj", pass: "skj123", cacheJam: 24 }
     };
     const STORAGE_KREDENSIAL_KEY = "abs_kredensial_cabang_v1", STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1";
-    const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 25000, DURASI_CACHE_JAM = 12;
+    const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 25000;
     const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SKJ": "SKJ-MALAYSIA" };
     const PREFIX_CABANG = { "MMBC-BGR": ["MMBC"], "MMBC-PDG": ["PDG"], "SKJ": ["SKJ"] };
     const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
@@ -466,6 +529,15 @@
     const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
     const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
+
+    function renderBranchLogoBadge(code) {
+      const c = String(code || "MMBC-BGR").toUpperCase();
+      return `<span class="admin-branch-logo"><span class="logo-badge sm"><span class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></span></span><span>${escAttr(c)}</span></span>`;
+    }
+    function updateAdminLogoPreview(elId, code) {
+      const el = $(elId);
+      if (el) el.innerHTML = renderBranchLogoBadge(code);
+    }
 
     function updateJamBerjalan() {
       const el = $("jamBerjalan");
@@ -589,6 +661,7 @@
     function isiFormKredensialCabang() {
       const cfg = getKredensialCabang($("aksesCabangSelect").value);
       $("aksesUserInput").value = cfg.user; $("aksesPassInput").value = cfg.pass; $("aksesJamInput").value = cfg.cacheJam || 24;
+      updateAdminLogoPreview("aksesLogoPreview", $("aksesCabangSelect").value);
     }
     async function simpanKredensialCabang() {
       const code = $("aksesCabangSelect").value, user = $("aksesUserInput").value.trim(), pass = $("aksesPassInput").value.trim(), cacheJam = Math.max(1, Number($("aksesJamInput").value)||24);
@@ -613,7 +686,7 @@
       const all = ambilSemuaKredensialCabang();
       $("tbKredensialCabang").innerHTML = ["MMBC-BGR","SKJ","MMBC-PDG"].map(code => {
         const cfg = all[code], aktif = punyaAksesCabang(code);
-        return `<tr><td><b>${code}</b></td><td>${escAttr(cfg.user)}</td><td><code>${escAttr(cfg.pass)}</code></td>
+        return `<tr><td>${renderBranchLogoBadge(code)}</td><td>${escAttr(cfg.user)}</td><td><code>${escAttr(cfg.pass)}</code></td>
           <td>${cfg.cacheJam||24}j · ${aktif?"<span class='pill p-on'>Aktif</span>":"<span class='pill'>Terkunci</span>"}</td>
           <td><div class="flex-row" style="justify-content:center;gap:6px">
             <button class="btn" style="padding:4px 8px;font-size:11px" onclick="pilihEditKredensial('${code}')">Edit</button>
@@ -623,7 +696,7 @@
     }
 
     function perbaruiLinkWa() {
-      const unit = cabang ? (CAPSUP_CABANG[cabang] || labelCabang || cabang) : "Absensi QR";
+      const unit = cabang ? (CAPSUP_CABANG[cabang] || labelCabang || cabang) : "System Absensi QR";
       const url = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent(`Halo CS, bantuan terkait ${unit}.`)}`;
       if ($("btnBantuanWaStaf")) $("btnBantuanWaStaf").href = url;
     }
@@ -657,7 +730,6 @@
     function klikCabang(code, label) {
       if (punyaAksesCabang(code)) return bukaHalamanCabang(code, label);
       pendingCabang = { code, label };
-      $("capsupLoginCabang").textContent = CAPSUP_CABANG[code] || code;
       $("judulLoginCabang").textContent = `Login ${label}`;
       $("cabUser").value = ""; $("cabPass").value = ""; $("cabLoginErr").style.display = "none";
       $("modalCabangLogin").classList.add("open"); setTimeout(() => $("cabUser").focus(), 50);
@@ -706,10 +778,7 @@
     function setTema(code) {
       const skj = String(code).toUpperCase() === "SKJ";
       document.body.classList.toggle("theme-skj", skj);
-      $("topCapsup").textContent = CAPSUP_CABANG[code] || "Absensi QR";
-      if (LOGO_URL) { const img = $("topLogoImg"); img.onload = () => img.parentElement.classList.add("has-img"); img.src = LOGO_URL; }
-      else $("topLogo").querySelector("span").textContent = skj ? "SKJ" : "MMBC";
-      if ($("stafLogoCenter")) $("stafLogoCenter").textContent = skj ? "SKJ" : "MMBC";
+      $("topSubTitle").textContent = CAPSUP_CABANG[code] ? `${CAPSUP_CABANG[code]} · Scan QR & Selfie Live` : "Scan QR Code & Foto Selfie Live";
       perbaruiLinkWa();
     }
     function showScr(id) {
@@ -730,6 +799,7 @@
       await tutupKamera(); await hentikanKameraSelfie();
       setTema("MMBC-BGR"); showScr("scrAdmin");
       $("fBulan").value ||= ymWib(); $("blnAdmin").value ||= ymWib(); $("wifiIp").value = ipPublik;
+      updateAdminLogoPreview("wifiLogoPreview", $("wifiCabang").value);
       isiFormKredensialCabang(); renderTabelKredensialCabang();
       await muatCabang(); muatGridAdmin(); buatQrCabang(); muatRekapAdmin();
     }
@@ -744,7 +814,7 @@
       const r = await api("branches?select=id,code,name,allow_public_ip&order=code.asc");
       const rows = r.ok ? await r.json() : [];
       mapCabang = {}; rows.forEach(b => mapCabang[b.code] = b);
-      $("tbCabang").innerHTML = rows.map(b => `<tr><td><b>${b.code}</b></td><td>${CAPSUP_CABANG[b.code]||"-"}</td><td>${b.name}</td>
+      $("tbCabang").innerHTML = rows.map(b => `<tr><td>${renderBranchLogoBadge(b.code)}</td><td><b>${b.code}</b></td><td>${b.name}</td>
         <td>${b.allow_public_ip?"Mode Publik":"Kunci IP Kantor"}</td>
         <td><button class="btn ${b.allow_public_ip?"btn-m":"btn-g"}" onclick="togglePublik('${b.code}',${!b.allow_public_ip})">${b.allow_public_ip?"Matikan":"Aktifkan"}</button></td></tr>`).join("");
     }
@@ -1178,6 +1248,7 @@
 
     async function muatRekapAdmin() {
       const c = $("fCabang").value || "SKJ"; setTema(c);
+      if ($("rekapAdminLogoBadge")) $("rekapAdminLogoBadge").innerHTML = renderBranchLogoBadge(c);
       const isSkjMode = String(c).toUpperCase() === "SKJ", ym = $("fBulan").value || ymWib(), labelBln = namaBulanYm(ym), tarif = Math.max(0, Number($("tarifPerJam").value)||0);
       const [y,m] = ym.split("-").map(Number), days = new Date(y,m,0).getDate(), d1 = `${y}-${String(m).padStart(2,"0")}-01`, d2 = `${y}-${String(m).padStart(2,"0")}-${String(days).padStart(2,"0")}`;
       $("areaSkjRekap").style.display = isSkjMode ? "block" : "none"; $("areaCabangStatus").style.display = isSkjMode ? "none" : "block"; $("tarifPerJam").style.display = isSkjMode ? "inline-block" : "none";
@@ -1244,7 +1315,8 @@
     }
     async function muatGridStaf() { const d = await ambilGrid(cabang, $("blnStaf").value), {h,body} = renderGridHtml(d, false, cabang); $("thGridStaf").innerHTML=h; $("tbGridStaf").innerHTML=body; }
     async function muatGridAdmin() {
-      const b=$("gridCabang").value, ym=$("blnAdmin").value||ymWib(); setTema(b); $("capsupGridAdmin").textContent=CAPSUP_CABANG[b]||b;
+      const b=$("gridCabang").value, ym=$("blnAdmin").value||ymWib(); setTema(b);
+      if ($("gridAdminLogoBadge")) $("gridAdminLogoBadge").innerHTML = renderBranchLogoBadge(b);
       const d = await ambilGrid(b, ym); gridAdminCache = { branch:b, ym, ...d };
       const {h,body} = renderGridHtml(d, true, b); $("thGridAdmin").innerHTML=h; $("tbGridAdmin").innerHTML=body;
     }
@@ -1260,13 +1332,14 @@
       setBox("gridMsg", `Tersimpan ${rows.length} jadwal default (${def}).`, "ok"); muatGridAdmin();
     }
     async function buatQrCabang() {
-      const b=$("qrCabang").value; setTema(b); $("capsupQrAdmin").textContent=CAPSUP_CABANG[b]||b;
+      const b=$("qrCabang").value; setTema(b);
+      if ($("qrAdminLogoBadge")) $("qrAdminLogoBadge").innerHTML = renderBranchLogoBadge(b);
       if (!mapCabang[b]?.id) await muatCabang();
       const bId=mapCabang[b]?.id||"", r=await api(`staff?select=staff_code,full_name&is_active=eq.true${bId?`&branch_id=eq.${bId}`:""}&order=staff_code.asc`), rows=r.ok?await r.json():[];
       const g=$("qrGrid"); g.innerHTML=""; $("qrInfo").textContent=`${rows.length} QR staf · ${CAPSUP_CABANG[b]||b}`;
       rows.forEach((s, i) => {
         const div=document.createElement("div"); div.className="qr-item"; const qBox=document.createElement("div"); qBox.id="q-"+i;
-        div.innerHTML=`<div class="capsup">${CAPSUP_CABANG[b]||b}</div><div style="font-weight:700">${s.full_name}</div><div style="font-size:12px;color:var(--muted)">${s.staff_code}</div>`;
+        div.innerHTML=`<div style="display:flex;justify-content:center">${renderBranchLogoBadge(b)}</div><div style="font-weight:700;margin-top:6px">${s.full_name}</div><div style="font-size:12px;color:var(--muted)">${s.staff_code}</div>`;
         div.appendChild(qBox); g.appendChild(div); new QRCode(qBox, { text:s.staff_code, width:128, height:128 });
       });
     }
