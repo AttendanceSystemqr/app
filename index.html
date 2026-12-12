@@ -39,7 +39,6 @@
     .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
     .b-card.skj .badge-lock{background:rgba(250,204,21,.15);color:#fef08a}.badge-open{background:#dcfce7;color:#166534}
 
-    /* Header Cabang Simpel & Terpusat */
     .staf-header-card{text-align:center;padding:20px 16px 14px;border-top:4px solid var(--p)}
     .staf-logo-center{width:56px;height:56px;border-radius:16px;margin:0 auto 10px;background:var(--d);color:var(--ond);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 6px 16px rgba(15,23,42,.08)}
     .staf-title-center{margin:0;font-size:20px;font-weight:800;letter-spacing:.02em}
@@ -144,7 +143,7 @@
 
       <div id="stafAktifBadge" class="staf-active-strip">
         <div>Staf: <strong id="lblStafAktif">-</strong></div>
-        <button class="btn btn-soft" style="padding:4px 9px;font-size:11px" onclick="resetSesiCabang()">Ganti QR</button>
+        <button class="btn btn-soft" style="padding:4px 9px;font-size:11px" onclick="resetSesiCabang()">Scan Ulang QR</button>
       </div>
 
       <div class="staf-tabs-3">
@@ -156,42 +155,43 @@
 
     <div id="kontenCabang">
       <div id="p-Scan" class="panel active">
-        <div class="grid-2">
-          <div class="card" id="panelScannerCard">
-            <h3 style="margin:0 0 4px">Scan QR Staf</h3>
-            <div style="font-size:13px;color:var(--muted)">Arahkan kamera ke QR staf. Setelah cocok, kamera selfie langsung terbuka.</div>
-            <div class="flex-row" style="margin-top:10px">
-              <button id="btnBukaKamera" class="btn btn-p" onclick="bukaKamera()">Buka Kamera Scan</button>
-              <button id="btnTutupKamera" class="btn btn-m" disabled onclick="tutupKamera()">Matikan Kamera</button>
+        <div class="card" id="panelScannerCard">
+          <h3 style="margin:0 0 4px">Kamera Scan QR</h3>
+          <div style="font-size:13px;color:var(--muted)">Buka kamera lalu arahkan ke QR staf.</div>
+          <div class="flex-row" style="margin-top:10px">
+            <button id="btnBukaKamera" class="btn btn-p" onclick="bukaKamera()">Buka Kamera</button>
+            <button id="btnTutupKamera" class="btn btn-m" disabled onclick="tutupKamera()">Matikan Kamera</button>
+          </div>
+          <div id="qrReader"></div>
+          <div id="gerbangMsg" class="box">Klik Buka Kamera untuk scan QR staf.</div>
+        </div>
+
+        <div class="card" id="panelSelfieCard" style="display:none">
+          <div class="flex-row" style="justify-content:space-between">
+            <h3 style="margin:0">Selfie &amp; Absen</h3>
+            <button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px" onclick="resetSesiCabang()">Scan Ulang QR</button>
+          </div>
+          <div class="box">Staf: <strong id="qrTerbaca">Belum scan QR</strong></div>
+          <label>Lokasi / Keterangan</label>
+          <input id="lokasiInput" value="Kantor" oninput="updateLiveOverlay()" />
+
+          <div id="selfieBox" class="live-selfie-wrap">
+            <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+              <strong>Kamera Selfie Live</strong>
+              <button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:11px" onclick="mulaiKameraSelfie()">Ulang Kamera</button>
             </div>
-            <div id="qrReader"></div>
-            <div id="gerbangMsg" class="box">Arahkan kamera ke QR staf cabang.</div>
+            <video id="selfieVideo" autoplay playsinline muted></video>
+            <canvas id="canvasPreview"></canvas>
+            <div class="flex-row" style="margin-top:8px">
+              <button id="btnAmbilSelfie" type="button" class="btn btn-p" style="flex:1;justify-content:center" onclick="ambilFotoLive()">📸 Ambil Foto Selfie</button>
+              <button id="btnUlangFoto" type="button" class="btn btn-m" style="display:none" onclick="ulangFotoLive()">Foto Ulang</button>
+            </div>
+            <button id="btnAbsenSelesai" type="button" class="btn btn-g full" onclick="kirimMasuk()">Klik Untuk Kirim Absen</button>
           </div>
 
-          <div class="card" id="panelSelfieCard">
-            <h3 style="margin:0 0 4px">Selfie &amp; Absen</h3>
-            <div class="box">Staf: <strong id="qrTerbaca">Belum scan QR</strong></div>
-            <label>Lokasi / Keterangan</label>
-            <input id="lokasiInput" value="Kantor" oninput="updateLiveOverlay()" />
-
-            <div id="selfieBox" class="live-selfie-wrap" style="display:none">
-              <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
-                <strong>Kamera Selfie Live</strong>
-                <button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:11px" onclick="mulaiKameraSelfie()">Ulang Kamera</button>
-              </div>
-              <video id="selfieVideo" autoplay playsinline muted></video>
-              <canvas id="canvasPreview"></canvas>
-              <div class="flex-row" style="margin-top:8px">
-                <button id="btnAmbilSelfie" type="button" class="btn btn-p" style="flex:1;justify-content:center" onclick="ambilFotoLive()">📸 Ambil Foto Selfie</button>
-                <button id="btnUlangFoto" type="button" class="btn btn-m" style="display:none" onclick="ulangFotoLive()">Foto Ulang</button>
-              </div>
-              <button id="btnAbsenSelesai" type="button" class="btn btn-g full" onclick="kirimMasuk()">Absen Selesai</button>
-            </div>
-
-            <button id="btnProsesPulang" class="btn btn-soft full" style="margin-top:10px" onclick="prosesAbsenDariSesi()">Proses Absen Pulang / Cek Status</button>
-            <div id="notifBox" class="box">Scan QR staf terlebih dahulu untuk membuka kamera selfie.</div>
-            <div id="detailBox" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
-          </div>
+          <button id="btnProsesPulang" class="btn btn-soft full" style="margin-top:10px" onclick="prosesAbsenDariSesi()">Proses Absen Pulang / Cek Status</button>
+          <div id="notifBox" class="box">Ambil foto selfie lalu klik tombol kirim absen.</div>
+          <div id="detailBox" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
         </div>
       </div>
 
@@ -480,6 +480,12 @@
       el.textContent = `${nowWib} WIB`;
     }
 
+    function setTahapScanner(tahap) {
+      const isScanStage = tahap === "scan";
+      $("panelScannerCard").style.display = isScanStage ? "block" : "none";
+      $("panelSelfieCard").style.display = isScanStage ? "none" : "block";
+    }
+
     function bunyiSukses() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -683,23 +689,20 @@
       if (c === "SKJ") return cb.includes("skj") || id.startsWith("SKJ");
       return true;
     }
-    function bacaCacheCabang(bCode) {
-      try {
-        const obj = JSON.parse(localStorage.getItem(`abs_cache_${bCode}`)||"null");
-        if (!obj?.qrKode || !obj?.exp || Date.now() > obj.exp || !qrMilikCabang(obj.qrKode, bCode)) return null;
-        return obj;
-      } catch { return null; }
-    }
+
     async function resetSesiCabang() {
       await hentikanKameraSelfie();
       if (cabang) localStorage.removeItem(`abs_cache_${cabang}`);
       qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
-      $("stafAktifBadge").style.display="none"; $("qrTerbaca").textContent="Belum scan QR";
-      $("selfieBox").style.display="none"; $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
-      setBox("gerbangMsg","QR staf direset. Silakan scan QR staf cabang ini.");
-      setBox("notifBox","Scan QR staf terlebih dahulu untuk membuka kamera selfie.");
-      bukaKamera();
+      $("stafAktifBadge").style.display="none";
+      $("qrTerbaca").textContent="Belum scan QR";
+      $("canvasPreview").style.display="none";
+      $("btnUlangFoto").style.display="none";
+      setTahapScanner("scan");
+      setBox("gerbangMsg","Klik Buka Kamera untuk scan QR staf.");
+      await bukaKamera();
     }
+
     function setTema(code) {
       const skj = String(code).toUpperCase() === "SKJ";
       document.body.classList.toggle("theme-skj", skj);
@@ -762,33 +765,37 @@
 
     async function bukaHalamanCabang(code, label) {
       if (!punyaAksesCabang(code)) return klikCabang(code, label);
-      cabang=code; labelCabang=CAPSUP_CABANG[code] || label; blobFoto=null; fotoSudahDiambil=false; setTema(code); showScr("scrStaf");
+      await tutupKamera(); await hentikanKameraSelfie();
+      cabang=code; labelCabang=CAPSUP_CABANG[code] || label;
+      qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
+      setTema(code); showScr("scrStaf");
       updateJamBerjalan();
       $("judulCabang").textContent = labelCabang;
-      $("selfieBox").style.display = "none"; $("canvasPreview").style.display = "none"; $("btnUlangFoto").style.display = "none";
+      $("stafAktifBadge").style.display="none";
+      $("qrTerbaca").textContent="Belum scan QR";
+      $("canvasPreview").style.display="none";
+      $("btnUlangFoto").style.display="none";
       $("blnStaf").value ||= ymWib();
-
-      const cached = bacaCacheCabang(code);
-      if (cached) {
-        qrKode=cached.qrKode; namaStafAktif=cached.nama;
-        $("stafAktifBadge").style.display="flex"; $("lblStafAktif").textContent=`${namaStafAktif} (${qrKode})`; $("qrTerbaca").textContent=`${namaStafAktif} (${qrKode})`;
-        setBox("notifBox",`QR aktif untuk ${namaStafAktif} (${qrKode}).`,"ok");
-      } else {
-        qrKode=""; namaStafAktif=""; $("stafAktifBadge").style.display="none"; $("qrTerbaca").textContent="Belum scan QR";
-        setBox("gerbangMsg",`Siap scan QR untuk ${labelCabang}.`);
-        setBox("notifBox","Scan QR staf terlebih dahulu untuk membuka kamera selfie.");
-      }
-      tabStaf("Scan"); muatRekapStaf(); muatGridStaf();
+      setTahapScanner("scan");
+      setBox("gerbangMsg","Klik Buka Kamera untuk scan QR staf.");
+      await tabStaf("Scan");
+      muatRekapStaf(); muatGridStaf();
     }
+
     async function tabStaf(t) {
       ["Scan","Rekap","Jadwal"].forEach(k => { $("st-"+k).classList.toggle("active", k===t); $("p-"+k).classList.toggle("active", k===t); });
-      if (t !== "Scan") {
+      if (t === "Scan") {
+        setTahapScanner("scan");
+        await hentikanKameraSelfie();
+        await bukaKamera();
+      } else {
         await tutupKamera();
         await hentikanKameraSelfie();
       }
       if (t==="Rekap") muatRekapStaf();
       if (t==="Jadwal") muatGridStaf();
     }
+
     async function tabAdmin(t) {
       ["Jaringan","Akses","Jadwal","Qr","Rekap"].forEach(k => { $("ad-"+k).classList.toggle("active", k===t); $("a-"+k).classList.toggle("active", k===t); });
       if (t==="Jaringan"||t==="Akses") setTema("MMBC-BGR");
@@ -836,7 +843,7 @@
         });
         vid.srcObject = selfieStream;
         await vid.play();
-        setBox("notifBox", "Kamera selfie live aktif. Arahkan wajah lalu klik Ambil Foto Selfie.", "ok");
+        setBox("notifBox", "Kamera selfie live aktif. Ambil foto lalu klik Klik Untuk Kirim Absen.", "ok");
       } catch (err) {
         setBox("notifBox", `Gagal membuka kamera selfie: ${err?.message || "izinkan akses kamera depan di browser"}.`, "err");
       }
@@ -903,7 +910,7 @@
       blobFoto = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
       $("btnAmbilSelfie").style.display = "none";
       $("btnUlangFoto").style.display = "inline-flex";
-      setBox("notifBox", "Foto selfie live sudah terambil. Klik tombol Absen Selesai untuk mengirim.", "ok");
+      setBox("notifBox", "Foto selfie siap. Klik Klik Untuk Kirim Absen.", "ok");
     }
 
     async function ulangFotoLive() {
@@ -933,22 +940,18 @@
 
       qrKode = code;
       namaStafAktif = d.nama || code;
-      localStorage.setItem(`abs_cache_${cabang}`, JSON.stringify({
-        qrKode, nama: namaStafAktif, exp: Date.now() + DURASI_CACHE_JAM * 3600 * 1000
-      }));
       $("stafAktifBadge").style.display = "flex";
       $("lblStafAktif").textContent = `${namaStafAktif} (${qrKode})`;
       $("qrTerbaca").textContent = `${namaStafAktif} (${qrKode})`;
-      setBox("gerbangMsg", `QR ${namaStafAktif} (${qrKode}) terverifikasi. Membuka kamera selfie...`, "ok");
       $("detailBox").textContent = `Jaringan: ${d.wifi || ipPublik || "-"} · Tipe berikutnya: ${d.tipe || "masuk"}`;
 
+      setTahapScanner("selfie");
       if (d.tipe === "pulang") {
         $("selfieBox").style.display = "none";
         await prosesAbsenPulangLangsung();
       } else {
         $("selfieBox").style.display = "block";
         await mulaiKameraSelfie();
-        $("panelSelfieCard").scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
 
@@ -990,13 +993,13 @@
         return setBox("notifBox", "Scan QR staf cabang yang sesuai dulu.", "err");
       }
       if (!fotoSudahDiambil || !blobFoto) {
-        return setBox("notifBox", "Ambil foto selfie live terlebih dahulu sebelum klik Absen Selesai.", "err");
+        return setBox("notifBox", "Ambil foto selfie live terlebih dahulu sebelum klik Klik Untuk Kirim Absen.", "err");
       }
       if (!ipPublik) await ambilIp();
 
       const btn = $("btnAbsenSelesai");
       btn.disabled = true;
-      btn.textContent = "Mengirim Absensi...";
+      btn.textContent = "Mengirim Absen...";
       try {
         const path = `${tglWib()}/${qrKode}_${Date.now()}.jpg`;
         const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
@@ -1024,7 +1027,6 @@
           await hentikanKameraSelfie();
           blobFoto = null;
           fotoSudahDiambil = false;
-          $("selfieBox").style.display = "none";
           $("canvasPreview").style.display = "none";
           setBox("notifBox", j?.pesan || "Absen masuk berhasil.", "ok");
           muatRekapStaf();
@@ -1036,7 +1038,7 @@
         setBox("notifBox", `Terjadi kesalahan jaringan: ${err?.message || "coba lagi"}.`, "err");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Absen Selesai";
+        btn.textContent = "Klik Untuk Kirim Absen";
       }
     }
 
