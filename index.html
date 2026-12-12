@@ -27,7 +27,6 @@
     .brand-title{margin:0;font-size:20px;font-weight:800;color:#0f296b}
     .brand-sub{font-size:12px;color:#475569;margin-top:2px}
 
-    /* Logo awal dipertahankan */
     .logo-badge{width:64px;height:64px;border-radius:999px;padding:3px;background:linear-gradient(135deg,#fde047 0%,#eab308 45%,#ffffff 75%,#d97706 100%);box-shadow:0 6px 16px rgba(15,23,42,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .logo-badge.sm{width:42px;height:42px;padding:2px}.logo-badge.lg{width:82px;height:82px;padding:3px}
     .logo-inner{width:100%;height:100%;border-radius:999px;background:radial-gradient(circle at 30% 25%,#ffffff 0%,#93c5fd 55%,#1e3a8a 100%);border:2px solid #ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#ffffff;font-weight:800;line-height:1.05;position:relative;overflow:hidden}
@@ -55,7 +54,6 @@
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px}
 
-    /* Tombol netral & presisi */
     .btn{padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-weight:600;cursor:pointer;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s;line-height:1.25}
     .btn:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
     .btn.active,.btn-p{background:#1e293b;color:#ffffff;border-color:#1e293b}
@@ -319,7 +317,7 @@
 
       <div class="card">
         <div class="card-head">
-          <div><h3 class="card-title">Update Cepat IP Wi-Fi</h3><div class="card-desc">IP terdeteksi otomatis, pilih Wi-Fi lalu perbarui.</div></div>
+          <div><h3 class="card-title">Update Cepat IP Wi-Fi</h3><div class="card-desc">IP terdeteksi otomatis, pilih Wi-Fi lalu perbarui (otomatis menyegarkan daftar di bawah).</div></div>
           <div class="flex-row">
             <span class="ip-pill"><span class="ip-dot"></span>IP Publik: <span id="lblIpTerdeteksi">Mendeteksi...</span></span>
             <button type="button" class="btn btn-soft btn-xs" onclick="refreshIpTerdeteksi()">Cek Ulang IP</button>
@@ -337,7 +335,7 @@
 
       <div class="card">
         <div class="card-head">
-          <div><h3 class="card-title">Daftar Wi-Fi Cabang</h3><div class="card-desc">Kelola IP publik terdaftar per cabang.</div></div>
+          <div><h3 class="card-title">Daftar Wi-Fi Cabang</h3><div class="card-desc">Menampilkan Wi-Fi yang sedang digunakan (aktif) per cabang.</div></div>
           <div class="flex-row">
             <button type="button" class="btn btn-p btn-xs" onclick="toggleFormTambahWifi()">+ Tambah Wi-Fi</button>
             <button type="button" class="btn btn-soft btn-xs" onclick="muatDaftarWifiCabang()">Refresh</button>
@@ -921,45 +919,48 @@
       setBox("syncMsg", r.ok?"Sync H+1 berhasil.":"Gagal sync H+1.", r.ok?"ok":"err");
     }
     const kodeCabangDariId = branchId => Object.values(mapCabang).find(b => String(b.id)===String(branchId))?.code || "";
-    function isiDropdownWifiCabang() {
-      const sel = $("pilihWifiUpdate"); if (!sel) return;
-      sel.innerHTML = daftarWifi.length
-        ? daftarWifi.map(w => `<option value="${escAttr(w.id)}">[${escAttr(kodeCabangDariId(w.branch_id)||"-")}] ${escAttr(w.wifi_name)} (${escAttr(w.public_ip||"-")})</option>`).join("")
-        : `<option value="">-- Belum ada Wi-Fi tersimpan --</option>`;
-    }
-    const onPilihWifiUpdate = () => { $("wifiMsg").style.display="none"; };
-    async function muatDaftarWifiCabang() {
-      if (!Object.keys(mapCabang).length) await muatCabang();
-      const prev = $("pilihWifiUpdate")?.value || "";
-      const r = await api("office_networks?select=id,branch_id,wifi_name,public_ip,is_active&order=wifi_name.asc");
-      daftarWifi = r.ok ? await r.json() : [];
-      $("tbDaftarWifi").innerHTML = daftarWifi.map(w => {
+
+    // Sinkronisasi dua arah antara Update Cepat IP Wi-Fi dan Daftar Wi-Fi Cabang
+    function sinkronkanTampilanWifi(selectedId="") {
+      const aktifList = daftarWifi.filter(w => w.is_active !== false);
+      const sel = $("pilihWifiUpdate");
+      if (sel) {
+        const targetId = selectedId || sel.value || "";
+        sel.innerHTML = aktifList.length
+          ? aktifList.map(w => `<option value="${escAttr(w.id)}">[${escAttr(kodeCabangDariId(w.branch_id)||"-")}] ${escAttr(w.wifi_name)} (${escAttr(w.public_ip||"-")})</option>`).join("")
+          : `<option value="">-- Belum ada Wi-Fi aktif --</option>`;
+        if (targetId && aktifList.some(w => String(w.id)===String(targetId))) sel.value = String(targetId);
+      }
+      $("tbDaftarWifi").innerHTML = aktifList.map(w => {
         const kd = kodeCabangDariId(w.branch_id) || "-";
         return `<tr><td>${kd!=="-"?renderBranchLogoBadge(kd):escAttr(kd)}</td><td><b>${escAttr(w.wifi_name)}</b></td><td><code>${escAttr(w.public_ip||"-")}</code></td>
-          <td><span class="pill ${w.is_active?"p-on":""}">${w.is_active?"Aktif":"Nonaktif"}</span></td>
+          <td><span class="pill p-on">Digunakan</span></td>
           <td><div class="flex-row" style="justify-content:center;gap:4px">
-            <button type="button" class="btn btn-p btn-xs" onclick="pilihKeUpdateCepat('${escAttr(w.id)}')">Pilih Update</button>
-            <button type="button" class="btn btn-xs" onclick="toggleAktifWifi('${escAttr(w.id)}',${!w.is_active})">${w.is_active?"Nonaktif":"Aktifkan"}</button>
+            <button type="button" class="btn btn-xs" onclick="toggleAktifWifi('${escAttr(w.id)}',false)">Nonaktif</button>
             <button type="button" class="btn btn-a btn-xs" onclick="hapusWifiCabang('${escAttr(w.id)}','${escAttr(w.wifi_name)}','${escAttr(w.public_ip||"")}')">Hapus</button>
           </div></td></tr>`;
-      }).join("") || `<tr><td colspan="5">Belum ada data Wi-Fi kantor.</td></tr>`;
-      isiDropdownWifiCabang();
-      if (prev && daftarWifi.some(w => String(w.id)===String(prev))) $("pilihWifiUpdate").value = String(prev);
+      }).join("") || `<tr><td colspan="5">Tidak ada Wi-Fi aktif yang sedang digunakan.</td></tr>`;
     }
-    function pilihKeUpdateCepat(wifiId) {
-      if (!daftarWifi.some(w => String(w.id)===String(wifiId))) return;
-      $("pilihWifiUpdate").value = String(wifiId); $("wifiMsg").style.display="none";
-      $("pilihWifiUpdate").scrollIntoView({ behavior:"smooth", block:"nearest" });
+
+    const onPilihWifiUpdate = () => { $("wifiMsg").style.display="none"; };
+    async function muatDaftarWifiCabang(selectedId="") {
+      if (!Object.keys(mapCabang).length) await muatCabang();
+      const r = await api("office_networks?select=id,branch_id,wifi_name,public_ip,is_active&order=wifi_name.asc");
+      daftarWifi = r.ok ? await r.json() : [];
+      sinkronkanTampilanWifi(selectedId);
     }
     async function perbaruiIpWifiTerpilih() {
       $("wifiMsg").style.display="block";
       if (!ipPublik) await ambilIp();
-      const item = daftarWifi.find(w => String(w.id)===String($("pilihWifiUpdate").value));
+      const selId = $("pilihWifiUpdate").value;
+      const item = daftarWifi.find(w => String(w.id)===String(selId));
       if (!item) return setBox("wifiMsg", "Pilih nama Wi-Fi terlebih dahulu.", "err");
       if (!ipPublik) return setBox("wifiMsg", "IP publik tidak terdeteksi. Klik Cek Ulang IP.", "err");
       const r = await api(`office_networks?id=eq.${encodeURIComponent(item.id)}`, { method:"PATCH", headers:{...hPost,Prefer:"return=representation"}, body:JSON.stringify({public_ip:ipPublik,is_active:true}) });
-      if (r.ok) { setBox("wifiMsg", `IP Wi-Fi "${item.wifi_name}" diperbarui menjadi ${ipPublik}.`, "ok"); await muatDaftarWifiCabang(); $("pilihWifiUpdate").value=String(item.id); }
-      else setBox("wifiMsg", "Gagal memperbarui IP Wi-Fi.", "err");
+      if (r.ok) {
+        setBox("wifiMsg", `IP Wi-Fi "${item.wifi_name}" diperbarui menjadi ${ipPublik}. Daftar di bawah otomatis terupdate.`, "ok");
+        await muatDaftarWifiCabang(item.id);
+      } else setBox("wifiMsg", "Gagal memperbarui IP Wi-Fi.", "err");
     }
     async function simpanWifiBaru() {
       const code=$("tambahWifiCabang").value, b=mapCabang[code], nama=$("wifiNama").value.trim(), ip=$("wifiIp").value.trim();
@@ -970,8 +971,7 @@
         const created = await r.json();
         setBox("tambahWifiMsg", `Wi-Fi "${nama}" (${ip}) ditambahkan ke ${code}.`, "ok");
         $("wifiNama").value=""; $("wifiIp").value=""; toggleFormTambahWifi(false);
-        await muatDaftarWifiCabang();
-        if (created?.[0]?.id) $("pilihWifiUpdate").value = String(created[0].id);
+        await muatDaftarWifiCabang(created?.[0]?.id || "");
       } else setBox("tambahWifiMsg", "Gagal menyimpan Wi-Fi baru.", "err");
     }
     async function hapusWifiCabang(wifiId, namaWifi, ipWifi) {
@@ -982,8 +982,8 @@
       else setBox("tambahWifiMsg", `Gagal menghapus data Wi-Fi (HTTP ${r.status}).`, "err");
     }
     async function toggleAktifWifi(wifiId, nextVal) {
-      await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, { method:"PATCH", body:JSON.stringify({is_active:nextVal}) });
-      await muatDaftarWifiCabang();
+      const r = await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, { method:"PATCH", body:JSON.stringify({is_active:nextVal}) });
+      if (r.ok) await muatDaftarWifiCabang();
     }
 
     async function bukaHalamanCabang(code, label) {
