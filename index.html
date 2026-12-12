@@ -85,6 +85,7 @@
     .rekap-inline-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .rekap-inline-controls select,.rekap-inline-controls input{width:auto;margin-top:0;padding:6px 10px;font-size:12.5px}
     .rekap-section-title{margin:14px 0 6px;font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+    .ket-note{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
 
     .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#1e293b}
     .ip-dot{width:7px;height:7px;border-radius:999px;background:#475569}
@@ -490,6 +491,7 @@
                 <th>Pulang</th>
                 <th>Durasi</th>
                 <th>Status</th>
+                <th>Keterangan</th>
                 <th>Foto</th>
                 <th>Edit</th>
               </tr>
@@ -505,11 +507,21 @@
 
   <div id="modalEditAbsen" class="modal" onclick="if(event.target===this)tutupEditAbsen()">
     <div class="modal-box">
-      <div class="capsup">Koreksi Admin</div><h3 id="judulEditAbsen" style="margin:2px 0 6px">Edit Absensi</h3>
+      <div class="capsup">Koreksi Admin</div>
+      <h3 id="judulEditAbsen" style="margin:2px 0 6px">Edit Absensi</h3>
       <div id="infoEditAbsen" style="font-size:12px;color:var(--muted)"></div>
-      <label>Jam Masuk</label><input id="editJamMasuk" type="time" step="1" />
-      <label>Jam Pulang</label><input id="editJamPulang" type="time" step="1" />
-      <label>Rehat (Menit)</label><input id="editRehatMenit" type="number" min="0" max="600" step="5" value="0" />
+
+      <div id="wrapEditRehat" style="display:none">
+        <label>Rehat (Menit)</label>
+        <input id="editRehatMenit" type="number" min="0" max="600" step="5" value="0" />
+      </div>
+
+      <div id="wrapEditKeterangan">
+        <label>Keterangan</label>
+        <input id="editKeterangan" type="text" maxlength="160" placeholder="Contoh: Izin ke bank / Dispensasi lapangan" />
+        <div id="catatanKunciJam" class="ket-note">Jam masuk dan jam pulang dikunci (tidak dapat diedit).</div>
+      </div>
+
       <div class="flex-row" style="margin-top:12px">
         <button class="btn btn-p" style="flex:1;justify-content:center" onclick="simpanEditAbsenAdmin()">Simpan</button>
         <button class="btn btn-m" onclick="hapusEditAbsenAdmin()">Reset</button>
@@ -757,26 +769,55 @@
 
     const ambilSemuaKoreksi = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KOREKSI_KEY)||"{}")||{}; } catch { return {}; } };
     const getKoreksiRow = (code, tgl) => ambilSemuaKoreksi()[`${normCode(code)}_${normDate(tgl)}`] || null;
-    function bukaEditAbsen(staffCode, namaStaf, tanggal, jamMasuk, jamPulang, rehatMenit) {
-      editTarget = { staffCode: normCode(staffCode), namaStaf, tanggal: normDate(tanggal) };
+
+    function bukaEditAbsen(staffCode, namaStaf, tanggal, rehatMenit = 0, keterangan = "", branchCode = "") {
+      const bCode = String(branchCode || rekapBulanCache.cabang || "").toUpperCase();
+      const allowRehat = bCode === "SKJ";
+      editTarget = {
+        staffCode: normCode(staffCode),
+        namaStaf,
+        tanggal: normDate(tanggal),
+        branchCode: bCode,
+        allowRehat
+      };
       $("judulEditAbsen").textContent = `Edit Absen · ${namaStaf || staffCode}`;
-      $("infoEditAbsen").textContent = `ID: ${staffCode} · Tanggal: ${normDate(tanggal)}`;
-      $("editJamMasuk").value = jamMasuk ? String(jamMasuk).slice(0,8) : "";
-      $("editJamPulang").value = jamPulang ? String(jamPulang).slice(0,8) : "";
-      $("editRehatMenit").value = Number(rehatMenit||0);
+      $("infoEditAbsen").textContent = `${CAPSUP_CABANG[bCode] || bCode} · ID: ${staffCode} · Tanggal: ${normDate(tanggal)}`;
+      $("wrapEditRehat").style.display = allowRehat ? "block" : "none";
+      $("editRehatMenit").value = allowRehat ? Math.max(0, Number(rehatMenit || 0)) : 0;
+      $("editKeterangan").value = keterangan || "";
       $("modalEditAbsen").classList.add("open");
+      setTimeout(() => $("editKeterangan").focus(), 50);
     }
+
     const tutupEditAbsen = () => { editTarget = null; $("modalEditAbsen").classList.remove("open"); };
+
     function simpanEditAbsenAdmin() {
       if (!editTarget) return;
+      const key = `${editTarget.staffCode}_${editTarget.tanggal}`;
       const all = ambilSemuaKoreksi();
-      all[`${editTarget.staffCode}_${editTarget.tanggal}`] = { jam_masuk: $("editJamMasuk").value.trim()||null, jam_pulang: $("editJamPulang").value.trim()||null, rehat_menit: Math.max(0,Number($("editRehatMenit").value)||0) };
-      localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all)); tutupEditAbsen(); muatRekapAdmin();
+      const prev = all[key] || {};
+      const nextRehat = editTarget.allowRehat
+        ? Math.max(0, Number($("editRehatMenit").value) || 0)
+        : Math.max(0, Number(prev.rehat_menit) || 0);
+      const nextKet = ($("editKeterangan").value || "").trim();
+
+      all[key] = {
+        ...prev,
+        rehat_menit: nextRehat,
+        keterangan: nextKet
+      };
+      localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all));
+      tutupEditAbsen();
+      muatRekapAdmin();
     }
+
     function hapusEditAbsenAdmin() {
       if (!editTarget) return;
-      const all = ambilSemuaKoreksi(); delete all[`${editTarget.staffCode}_${editTarget.tanggal}`];
-      localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all)); tutupEditAbsen(); muatRekapAdmin();
+      const all = ambilSemuaKoreksi();
+      delete all[`${editTarget.staffCode}_${editTarget.tanggal}`];
+      localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all));
+      tutupEditAbsen();
+      muatRekapAdmin();
     }
 
     function getAuthCabangObj(bCode) {
@@ -1161,7 +1202,7 @@
       const rows = (r.ok ? await r.json() : []).filter(x => cocokCabang(x, cabang));
       $("tbRekapStaf").innerHTML = rows.map(x => {
         const idStaf = normCode(x.id_staf || x.staff_code), tglRow = normDate(x.tanggal);
-        const kor = getKoreksiRow(idStaf, tglRow), jm = kor?.jam_masuk ?? x.jam_masuk, jp = kor?.jam_pulang ?? x.jam_pulang;
+        const kor = getKoreksiRow(idStaf, tglRow), jm = x.jam_masuk, jp = x.jam_pulang;
         const m = hitungMenitKerja(jm, jp, kor?.rehat_menit ?? 0);
         return `<tr><td>${tglRow}</td><td>${x.cabang||labelCabang||cabang}</td><td><b>${idStaf}</b></td><td>${x.nama_staf||idStaf}</td><td>${fmtJamMenit(jm)}</td><td>${fmtJamMenit(jp)}</td><td><span class="pill">${x.status_shift||"-"}</span></td><td>${x.lokasi||x.location_note||"-"}</td><td>${skj?`<b>${m>0?fmtDurasi(m):"-"}</b>`:`<span class="pill p-priv">Privat</span>`}</td></tr>`;
       }).join("") || `<tr><td colspan="9">Belum ada data log harian untuk ${labelCabang||cabang}</td></tr>`;
@@ -1227,6 +1268,7 @@
 
       $("tbSemuaAbsenBulan").innerHTML = absenFiltered.map(r => {
         const durStr = r.menit > 0 ? fmtDurasi(r.menit) : "-";
+        const ketText = r.keterangan ? escAttr(r.keterangan) : `<span class="pill">-</span>`;
         return `<tr>
           <td>${escAttr(r.tanggal)}</td>
           <td class="sticky-n">${escAttr(r.nama_staf)} <span style="font-weight:400;color:var(--muted)">(${escAttr(r.id_staf)})</span></td>
@@ -1234,10 +1276,11 @@
           <td>${r.jam_pulang ? fmtJamMenit(r.jam_pulang) : `<span class="pill">-</span>`}</td>
           <td><b>${durStr}</b></td>
           <td><span class="pill ${r.statusInfo.cls}">${escAttr(r.statusInfo.label)}</span></td>
+          <td>${ketText}</td>
           <td>${renderFotoAdminCell(r.fotoUrl, r.nama_staf, r.tanggal)}</td>
-          <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(r.id_staf)}','${escAttr(r.nama_staf)}','${escAttr(r.tanggal)}','${escAttr(r.jam_masuk||"")}','${escAttr(r.jam_pulang||"")}',${Number(r.rehat_menit||0)})">Edit</button></td>
+          <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(r.id_staf)}','${escAttr(r.nama_staf)}','${escAttr(r.tanggal)}',${Number(r.rehat_menit||0)},'${escAttr(r.keterangan||"")}','${escAttr(rekapBulanCache.cabang)}')">Edit</button></td>
         </tr>`;
-      }).join("") || `<tr><td colspan="8">Belum ada data absen masuk/pulang pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+      }).join("") || `<tr><td colspan="9">Belum ada data absen masuk/pulang pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
 
       if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${CAPSUP_CABANG[rekapBulanCache.cabang] || rekapBulanCache.cabang} · ${rekapBulanCache.labelBln} (${summaryFiltered.length} staf)`;
       if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${absenFiltered.length} catatan absen`;
@@ -1261,14 +1304,14 @@
       }).join("");
 
       const detHtml = absenFiltered.map(r =>
-        `<tr><td>${escExcel(r.tanggal)}</td><td>${escExcel(r.nama_staf)}</td><td>${escExcel(r.id_staf)}</td><td>${r.jam_masuk ? fmtJamMenit(r.jam_masuk) : "-"}</td><td>${r.jam_pulang ? fmtJamMenit(r.jam_pulang) : "-"}</td><td>${r.menit > 0 ? fmtDurasi(r.menit) : "-"}</td><td>${escExcel(r.statusInfo.label)}</td><td>${escExcel(r.fotoUrl || "-")}</td></tr>`
+        `<tr><td>${escExcel(r.tanggal)}</td><td>${escExcel(r.nama_staf)}</td><td>${escExcel(r.id_staf)}</td><td>${r.jam_masuk ? fmtJamMenit(r.jam_masuk) : "-"}</td><td>${r.jam_pulang ? fmtJamMenit(r.jam_pulang) : "-"}</td><td>${r.menit > 0 ? fmtDurasi(r.menit) : "-"}</td><td>${escExcel(r.statusInfo.label)}</td><td>${escExcel(r.keterangan || "-")}</td><td>${escExcel(r.fotoUrl || "-")}</td></tr>`
       ).join("");
 
       downloadXls(
         `<html><head><meta charset="UTF-8"/></head><body>
           <table border="1"><thead><tr><th>Nama Staf</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji ? `<th>Estimasi Gaji</th>` : ``}</tr></thead><tbody>${sumHtml}</tbody></table>
           <br/>
-          <table border="1"><thead><tr><th>Tanggal</th><th>Nama Staf</th><th>ID</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Link Foto</th></tr></thead><tbody>${detHtml}</tbody></table>
+          <table border="1"><thead><tr><th>Tanggal</th><th>Nama Staf</th><th>ID</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th><th>Link Foto</th></tr></thead><tbody>${detHtml}</tbody></table>
         </body></html>`,
         `Rekap_${rekapBulanCache.cabang}_${rekapBulanCache.ym || ymWib()}.xls`
       );
@@ -1322,9 +1365,10 @@
         if (!grup[kd].nama_staf && nama) grup[kd].nama_staf = nama;
 
         const kor = getKoreksiRow(kd, tg);
-        const jm = kor?.jam_masuk ?? x.jam_masuk;
-        const jp = kor?.jam_pulang ?? x.jam_pulang;
-        const rm = kor?.rehat_menit ?? 0;
+        const jm = x.jam_masuk;
+        const jp = x.jam_pulang;
+        const rm = isSkjMode ? Math.max(0, Number(kor?.rehat_menit ?? 0)) : 0;
+        const ket = kor?.keterangan ?? x.keterangan ?? x.catatan ?? x.notes ?? "";
         const menit = hitungMenitKerja(jm, jp, rm);
         const statusInfo = formatStatusAbsenBulanan(jm, jp, x.status_shift);
         const fotoUrl = ambilFotoRow(x);
@@ -1341,6 +1385,7 @@
           jam_masuk: jm,
           jam_pulang: jp,
           rehat_menit: rm,
+          keterangan: ket,
           menit,
           statusInfo,
           fotoUrl
