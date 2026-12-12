@@ -39,7 +39,7 @@
     .admin-branch-logo{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:999px;background:linear-gradient(90deg,#eff6ff 0%,#ffffff 100%);border:1px solid #cbd5e1;font-weight:700;font-size:11px;color:#0f172a}
 
     .live-banner{display:flex;justify-content:center;align-items:center;text-align:center;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
-	.live-clock-main{font-size:16px;font-weight:800;color:#0f296b;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:8px}
+    .live-clock-main{font-size:16px;font-weight:800;color:#0f296b;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:8px}
     .live-prompt-sub{font-size:13px;color:var(--muted);margin-top:3px}
 
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -150,6 +150,7 @@
       <button id="btnLogout" class="btn btn-a" style="display:none" onclick="logoutAdmin()">Keluar</button>
     </div>
   </div>
+
   <div id="scrCabang" class="screen active">
     <div class="card live-banner">
       <div>
@@ -406,30 +407,30 @@
         <div class="card">
           <div class="flex-row" style="gap:10px;margin-bottom:6px">
             <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
-            <strong>Atur Username, Password &amp; Cache</strong>
+            <strong>Atur Username, Password &amp; Cache (Supabase)</strong>
           </div>
-          <label>Logo Cabang</label>
+          <div style="font-size:12px;color:var(--muted)">Kredensial diverifikasi &amp; disimpan langsung di tabel <code>app_users</code> Supabase (bukan di kode HTML). Kosongkan Password bila tidak ingin mengubah password lama.</div>
+          <label>Cabang</label>
           <select id="aksesCabangSelect" onchange="isiFormKredensialCabang();updateAdminLogoPreview('aksesLogoPreview', this.value)">
             <option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option>
             <option value="SKJ">SKJ-Malaysia (SKJ)</option>
             <option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option>
           </select>
           <div id="aksesLogoPreview" style="margin-top:8px"></div>
-          <label>Username</label><input id="aksesUserInput" />
-          <label>Password</label><input id="aksesPassInput" type="text" />
+          <label>Username</label><input id="aksesUserInput" placeholder="Contoh: bgr" />
+          <label>Password Baru (Kosongkan jika tetap)</label><input id="aksesPassInput" type="password" placeholder="••••••••" />
           <label>Masa Berlaku Cache Login (Jam)</label><input id="aksesJamInput" type="number" min="1" max="720" value="24" />
           <div class="flex-row" style="margin-top:12px">
-            <button class="btn btn-g" style="flex:1;justify-content:center" onclick="simpanKredensialCabang()">Simpan Kredensial</button>
-            <button class="btn btn-m" onclick="resetDefaultKredensialCabang()">Reset Default</button>
+            <button class="btn btn-g" style="flex:1;justify-content:center" onclick="simpanKredensialCabang()">Simpan ke Supabase</button>
           </div>
           <div id="aksesMsg" class="box" style="display:none"></div>
         </div>
         <div class="card">
           <div class="flex-row" style="gap:10px;margin-bottom:6px">
             <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
-            <strong>Status Login &amp; Cache</strong>
+            <strong>Status Sesi Cache Cabang</strong>
           </div>
-          <div class="tbl-wrap"><table><thead><tr><th>Logo</th><th>Username</th><th>Password</th><th>Cache</th><th>Aksi</th></tr></thead><tbody id="tbKredensialCabang"></tbody></table></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Cabang</th><th>User Cache</th><th>Masa Cache</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbKredensialCabang"></tbody></table></div>
         </div>
       </div>
     </div>
@@ -578,13 +579,8 @@
   <script>
     const SUPABASE_URL = "https://oghwpbdwszzmzahubzdb.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_n-ZSZIV0X583sTuy7zDqkw_hwCCaRev";
-    const BUCKET = "selfie-absensi", ADMIN_USER = "admin", ADMIN_PASS = "admin123", CS_WA_NUMBER = "6287870967674";
-    const DEFAULT_KREDENSIAL_CABANG = {
-      "MMBC-BGR": { user: "bgr", pass: "bgr123", cacheJam: 24 },
-      "MMBC-PDG": { user: "pdg", pass: "pdg123", cacheJam: 24 },
-      "SKJ":      { user: "skj", pass: "skj123", cacheJam: 24 }
-    };
-    const STORAGE_KREDENSIAL_KEY = "abs_kredensial_cabang_v1", STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1";
+    const BUCKET = "selfie-absensi", CS_WA_NUMBER = "6287870967674";
+    const STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1";
     const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 25000;
     const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SKJ": "SKJ-MALAYSIA" };
     const PREFIX_CABANG = { "MMBC-BGR": ["MMBC"], "MMBC-PDG": ["PDG"], "SKJ": ["SKJ"] };
@@ -594,6 +590,7 @@
     const hPost = { ...hGet, "Content-Type": "application/json" };
 
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
+    let adminSession=null;
     let selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",staff:[],sched:{},telat:{}}, editTarget=null;
     let cabangStatusCache={cabang:"",ym:"",labelBulan:"",stafList:[],absenMap:{},jadwalMap:{},selectedId:"",mode:"single"};
@@ -608,7 +605,6 @@
     const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
     const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
-    const isMmbcCode = code => ["MMBC-BGR","MMBC-PDG"].includes(String(code || cabang || "").toUpperCase());
 
     function renderMmbcBadgeSvg(sizeClass="") {
       const cls = ["mmbc-svg-wrap", sizeClass].filter(Boolean).join(" ");
@@ -627,19 +623,15 @@
           <circle cx="100" cy="36" r="10.5" />
           <circle cx="100" cy="60" r="8.2" />
           <circle cx="100" cy="78" r="5.6" />
-
           <circle cx="52" cy="56" r="9.6" />
           <circle cx="67" cy="73" r="7.4" />
           <circle cx="80" cy="87" r="5.2" />
-
           <circle cx="148" cy="56" r="9.6" />
           <circle cx="133" cy="73" r="7.4" />
           <circle cx="120" cy="87" r="5.2" />
-
           <circle cx="30" cy="144" r="9.2" />
           <circle cx="48" cy="144" r="7.2" />
           <circle cx="62" cy="144" r="5.2" />
-
           <circle cx="170" cy="144" r="9.2" />
           <circle cx="152" cy="144" r="7.2" />
           <circle cx="138" cy="144" r="5.2" />
@@ -828,49 +820,97 @@
       localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all)); tutupEditAbsen(); muatRekapAdmin();
     }
 
-    function ambilSemuaKredensialCabang() {
-      const out = { "MMBC-BGR": {...DEFAULT_KREDENSIAL_CABANG["MMBC-BGR"]}, "MMBC-PDG": {...DEFAULT_KREDENSIAL_CABANG["MMBC-PDG"]}, "SKJ": {...DEFAULT_KREDENSIAL_CABANG["SKJ"]} };
+    function getAuthCabangObj(bCode) {
       try {
-        const p = JSON.parse(localStorage.getItem(STORAGE_KREDENSIAL_KEY)||"{}");
-        Object.keys(p||{}).forEach(k => { if (out[k] && p[k]) out[k] = { user: String(p[k].user||out[k].user).trim(), pass: String(p[k].pass||out[k].pass), cacheJam: Math.max(1, Number(p[k].cacheJam||out[k].cacheJam||24)) }; });
-      } catch {}
-      return out;
+        const obj = JSON.parse(localStorage.getItem(`cab_auth_${bCode}`) || "null");
+        if (!obj?.ok || !obj?.exp || Date.now() > obj.exp) {
+          localStorage.removeItem(`cab_auth_${bCode}`);
+          return null;
+        }
+        return obj;
+      } catch {
+        return null;
+      }
     }
-    const getKredensialCabang = b => ambilSemuaKredensialCabang()[b] || { user:"", pass:"", cacheJam:24 };
+
     function isiFormKredensialCabang() {
-      const cfg = getKredensialCabang($("aksesCabangSelect").value);
-      $("aksesUserInput").value = cfg.user; $("aksesPassInput").value = cfg.pass; $("aksesJamInput").value = cfg.cacheJam || 24;
-      updateAdminLogoPreview("aksesLogoPreview", $("aksesCabangSelect").value);
+      const code = $("aksesCabangSelect").value;
+      const auth = getAuthCabangObj(code);
+      $("aksesUserInput").value = auth?.user || "";
+      $("aksesPassInput").value = "";
+      $("aksesJamInput").value = auth?.cacheJam || 24;
+      updateAdminLogoPreview("aksesLogoPreview", code);
     }
+
     async function simpanKredensialCabang() {
-      const code = $("aksesCabangSelect").value, user = $("aksesUserInput").value.trim(), pass = $("aksesPassInput").value.trim(), cacheJam = Math.max(1, Number($("aksesJamInput").value)||24);
-      const m = $("aksesMsg"); m.style.display = "block";
-      if (!user || !pass) { m.className = "box err"; m.textContent = "Username dan password wajib diisi."; return; }
-      const all = ambilSemuaKredensialCabang(); all[code] = { user, pass, cacheJam };
-      localStorage.setItem(STORAGE_KREDENSIAL_KEY, JSON.stringify(all));
-      try { await api("branch_credentials?on_conflict=branch_code", { method:"POST", headers:{...hPost,Prefer:"resolution=merge-duplicates"}, body:JSON.stringify({branch_code:code,username:user,password:pass,cache_hours:cacheJam}) }); } catch {}
-      m.className = "box ok"; m.textContent = `Kredensial ${code} tersimpan.`;
-      renderTabelKredensialCabang(); perbaruiBadgeCabang();
+      const code = $("aksesCabangSelect").value;
+      const user = $("aksesUserInput").value.trim();
+      const pass = $("aksesPassInput").value.trim();
+      const cacheJam = Math.max(1, Number($("aksesJamInput").value) || 24);
+      const m = $("aksesMsg");
+      m.style.display = "block";
+
+      if (!user) {
+        m.className = "box err";
+        m.textContent = "Username wajib diisi.";
+        return;
+      }
+      if (!adminSession?.username || !adminSession?.password) {
+        m.className = "box err";
+        m.textContent = "Sesi admin tidak memiliki kredensial terverifikasi. Silakan Keluar lalu Login Panel Admin lagi.";
+        return;
+      }
+
+      const res = await api("rpc/simpan_user_app", {
+        method: "POST",
+        body: JSON.stringify({
+          p_admin_username: adminSession.username,
+          p_admin_password: adminSession.password,
+          p_username: user,
+          p_password: pass,
+          p_role: "branch",
+          p_branch_code: code,
+          p_cache_hours: cacheJam
+        })
+      });
+      const data = res.ok ? await res.json() : null;
+      if (data?.ok) {
+        m.className = "box ok";
+        m.textContent = data.pesan || `Kredensial ${code} tersimpan di Supabase.`;
+        $("aksesPassInput").value = "";
+        localStorage.removeItem(`cab_auth_${code}`);
+        perbaruiBadgeCabang();
+        renderTabelKredensialCabang();
+      } else {
+        m.className = "box err";
+        m.textContent = data?.pesan || "Gagal menyimpan kredensial ke Supabase.";
+      }
     }
-    function resetDefaultKredensialCabang() {
-      const code = $("aksesCabangSelect").value, def = DEFAULT_KREDENSIAL_CABANG[code]; if (!def) return;
-      const all = ambilSemuaKredensialCabang(); all[code] = {...def};
-      localStorage.setItem(STORAGE_KREDENSIAL_KEY, JSON.stringify(all));
-      isiFormKredensialCabang(); renderTabelKredensialCabang();
-      const m = $("aksesMsg"); m.style.display="block"; m.className="box ok"; m.textContent=`${code} direset ke default.`;
-    }
-    const hapusCacheLoginCabang = code => { localStorage.removeItem(`cab_auth_${code}`); perbaruiBadgeCabang(); renderTabelKredensialCabang(); };
-    const pilihEditKredensial = code => { $("aksesCabangSelect").value = code; isiFormKredensialCabang(); };
+
+    const hapusCacheLoginCabang = code => {
+      localStorage.removeItem(`cab_auth_${code}`);
+      perbaruiBadgeCabang();
+      renderTabelKredensialCabang();
+    };
+    const pilihEditKredensial = code => {
+      $("aksesCabangSelect").value = code;
+      isiFormKredensialCabang();
+    };
+
     function renderTabelKredensialCabang() {
-      const all = ambilSemuaKredensialCabang();
       $("tbKredensialCabang").innerHTML = ["MMBC-BGR","SKJ","MMBC-PDG"].map(code => {
-        const cfg = all[code], aktif = punyaAksesCabang(code);
-        return `<tr><td>${renderBranchLogoBadge(code)}</td><td>${escAttr(cfg.user)}</td><td><code>${escAttr(cfg.pass)}</code></td>
-          <td>${cfg.cacheJam||24}j · ${aktif?"<span class='pill p-on'>Aktif</span>":"<span class='pill'>Terkunci</span>"}</td>
+        const auth = getAuthCabangObj(code);
+        const aktif = Boolean(auth);
+        return `<tr>
+          <td>${renderBranchLogoBadge(code)}</td>
+          <td>${escAttr(auth?.user || "-")}</td>
+          <td>${auth?.cacheJam || 24} jam</td>
+          <td>${aktif ? "<span class='pill p-on'>Cache Aktif</span>" : "<span class='pill'>Terkunci</span>"}</td>
           <td><div class="flex-row" style="justify-content:center;gap:6px">
-            <button class="btn" style="padding:4px 8px;font-size:11px" onclick="pilihEditKredensial('${code}')">Edit</button>
-            <button class="btn btn-a" style="padding:4px 8px;font-size:11px" onclick="hapusCacheLoginCabang('${code}')">Hapus</button>
-          </div></td></tr>`;
+            <button class="btn" style="padding:4px 8px;font-size:11px" onclick="pilihEditKredensial('${code}')">Atur</button>
+            <button class="btn btn-a" style="padding:4px 8px;font-size:11px" onclick="hapusCacheLoginCabang('${code}')">Hapus Cache</button>
+          </div></td>
+        </tr>`;
       }).join("");
     }
 
@@ -880,16 +920,7 @@
     }
     function punyaAksesCabang(bCode) {
       if (isAdmin) return true;
-      try {
-        const obj = JSON.parse(localStorage.getItem(`cab_auth_${bCode}`)||"null");
-        if (!obj?.ok || !obj?.exp || Date.now() > obj.exp) { localStorage.removeItem(`cab_auth_${bCode}`); return false; }
-        return true;
-      } catch { return false; }
-    }
-    function simpanAuthCabang(bCode, username) {
-      const jam = Math.max(1, Number(getKredensialCabang(bCode).cacheJam)||24);
-      localStorage.setItem(`cab_auth_${bCode}`, JSON.stringify({ ok:true, user:username, exp:Date.now()+jam*3600*1000 }));
-      perbaruiBadgeCabang();
+      return Boolean(getAuthCabangObj(bCode));
     }
     async function kunciCabangAktif() {
       if (!cabang) return;
@@ -914,16 +945,53 @@
       $("modalCabangLogin").classList.add("open"); setTimeout(() => $("cabUser").focus(), 50);
     }
     const tutupLoginCabang = () => { pendingCabang = null; $("modalCabangLogin").classList.remove("open"); };
-    function submitLoginCabang() {
+
+    async function submitLoginCabang() {
       if (!pendingCabang) return;
       const { code, label } = pendingCabang;
-      const u = $("cabUser").value.trim().toLowerCase(), p = $("cabPass").value, cfg = getKredensialCabang(code);
-      if ((u === String(cfg.user||"").toLowerCase() && p === String(cfg.pass||"")) || (u === ADMIN_USER && p === ADMIN_PASS)) {
-        simpanAuthCabang(code, u); tutupLoginCabang(); bukaHalamanCabang(code, label);
-      } else {
-        const e = $("cabLoginErr"); e.style.display="block"; e.textContent=`Username/password ${label} salah.`;
+      const u = $("cabUser").value.trim();
+      const p = $("cabPass").value;
+      const e = $("cabLoginErr");
+      e.style.display = "none";
+
+      if (!u || !p) {
+        e.style.display = "block";
+        e.textContent = "Username dan password wajib diisi.";
+        return;
+      }
+
+      try {
+        const res = await api("rpc/verifikasi_login_app", {
+          method: "POST",
+          body: JSON.stringify({
+            p_username: u,
+            p_password: p,
+            p_scope: "branch",
+            p_branch_code: code
+          })
+        });
+        const data = res.ok ? await res.json() : null;
+        if (data?.ok) {
+          const jam = Math.max(1, Number(data.cache_hours) || 24);
+          localStorage.setItem(`cab_auth_${code}`, JSON.stringify({
+            ok: true,
+            user: data.username,
+            cacheJam: jam,
+            exp: Date.now() + jam * 3600 * 1000
+          }));
+          perbaruiBadgeCabang();
+          tutupLoginCabang();
+          bukaHalamanCabang(code, label);
+        } else {
+          e.style.display = "block";
+          e.textContent = data?.pesan || `Username/password ${label} salah.`;
+        }
+      } catch {
+        e.style.display = "block";
+        e.textContent = "Gagal menghubungi server Supabase.";
       }
     }
+
     function bukaFoto(url, caption="") {
       if (!url) return;
       $("fotoBesarImg").src = url; $("fotoCaption").textContent = caption || "Foto Selfie Absensi"; $("modalFoto").classList.add("open");
@@ -973,7 +1041,12 @@
       cabang=""; qrKode=""; namaStafAktif=""; setTema(""); showScr("scrCabang"); mountStaticBranchLogos(); updateJamBerjalan(); perbaruiBadgeCabang(); muatCabang();
     }
     const tutupLogin = () => $("modalLogin").classList.remove("open");
-    function logoutAdmin() { isAdmin=false; sessionStorage.removeItem("adm_ok"); keBeranda(); }
+    function logoutAdmin() {
+      isAdmin=false;
+      adminSession=null;
+      sessionStorage.removeItem("adm_ok");
+      keBeranda();
+    }
     async function keAdmin() {
       if (!isAdmin) { $("inUser").value=""; $("inPass").value=""; $("loginErr").style.display="none"; $("modalLogin").classList.add("open"); return; }
       await tutupKamera(); await hentikanKameraSelfie();
@@ -985,11 +1058,47 @@
       isiFormKredensialCabang(); renderTabelKredensialCabang();
       await muatCabang(); await muatDaftarWifiCabang(); muatGridAdmin(); buatQrCabang(); muatRekapAdmin();
     }
+
     async function loginAdmin() {
-      if ($("inUser").value.trim() === ADMIN_USER && $("inPass").value === ADMIN_PASS) {
-        isAdmin=true; sessionStorage.setItem("adm_ok","1"); perbaruiBadgeCabang(); tutupLogin(); await keAdmin();
-      } else { const e=$("loginErr"); e.style.display="block"; e.textContent="Username atau password salah."; }
+      const u = $("inUser").value.trim();
+      const p = $("inPass").value;
+      const e = $("loginErr");
+      e.style.display = "none";
+
+      if (!u || !p) {
+        e.style.display = "block";
+        e.textContent = "Username dan password wajib diisi.";
+        return;
+      }
+
+      try {
+        const res = await api("rpc/verifikasi_login_app", {
+          method: "POST",
+          body: JSON.stringify({
+            p_username: u,
+            p_password: p,
+            p_scope: "admin",
+            p_branch_code: null
+          })
+        });
+        const data = res.ok ? await res.json() : null;
+        if (data?.ok) {
+          isAdmin = true;
+          adminSession = { username: data.username, password: p };
+          sessionStorage.setItem("adm_ok", "1");
+          perbaruiBadgeCabang();
+          tutupLogin();
+          await keAdmin();
+        } else {
+          e.style.display = "block";
+          e.textContent = data?.pesan || "Username atau password salah.";
+        }
+      } catch {
+        e.style.display = "block";
+        e.textContent = "Gagal menghubungi server Supabase.";
+      }
     }
+
     function tampilkanIpKeUi() {
       if ($("lblIpTerdeteksi")) $("lblIpTerdeteksi").textContent = ipPublik || "Tidak terdeteksi";
     }
@@ -1187,14 +1296,22 @@
       if (!confirm(`Hapus Wi-Fi "${namaWifi}" (${ipWifi || "-"})?`)) return;
       const m = $("tambahWifiMsg");
       m.style.display = "block";
-      const r = await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, { method: "DELETE" });
+      const r = await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, {
+        method: "DELETE",
+        headers: { ...hGet, Prefer: "return=representation" }
+      });
       if (r.ok) {
         m.className = "box ok";
         m.textContent = `Wi-Fi "${namaWifi}" (${ipWifi || "-"}) telah dihapus.`;
         await muatDaftarWifiCabang();
       } else {
+        let errDetail = "";
+        try {
+          const j = await r.json();
+          errDetail = j?.message || j?.hint || "";
+        } catch {}
         m.className = "box err";
-        m.textContent = "Gagal menghapus data Wi-Fi.";
+        m.textContent = `Gagal menghapus data Wi-Fi (HTTP ${r.status})${errDetail ? ": " + errDetail : ""}.`;
       }
     }
 
