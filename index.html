@@ -8,45 +8,54 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root{
-      --bg:linear-gradient(180deg,#e2e8f0 0%,#f1f5f9 45%,#f8fafc 100%);
+      --bg:linear-gradient(180deg,#dbeafe 0%,#eff6ff 38%,#f8fafc 100%);
       --card:#ffffff;--ink:#0f172a;--muted:#64748b;--border:#cbd5e1;
-      --p:#1e3a8a;--d:#0f172a;--a:#475569;--soft:#f1f5f9;--onp:#ffffff;--ond:#ffffff
+      --p:#1d4ed8;--d:#0f296b;--a:#475569;--soft:#eff6ff;--onp:#ffffff;--ond:#ffffff
     }
     body.theme-skj{
-      --bg:linear-gradient(180deg,#e2e8f0 0%,#f8fafc 55%,#f1f5f9 100%);
-      --p:#334155;--d:#0f172a;--a:#475569;--soft:#f1f5f9;--onp:#ffffff;--ond:#ffffff
+      --bg:linear-gradient(180deg,#e0f2fe 0%,#fef9c3 45%,#f8fafc 100%);
+      --p:#334155;--d:#0f172a;--a:#475569;--soft:#f8fafc;--onp:#ffffff;--ond:#ffffff
     }
     *{box-sizing:border-box}
     body{font-family:"Segoe UI",Arial,sans-serif;max-width:1240px;margin:16px auto;padding:0 14px 44px;min-height:100vh;background:var(--bg);color:var(--ink)}
-    .card{background:var(--card);padding:16px 18px;border-radius:12px;box-shadow:0 2px 10px rgba(15,23,42,.04);margin-bottom:12px;border:1px solid var(--border)}
+    .card{background:var(--card);padding:16px 18px;border-radius:14px;box-shadow:0 4px 16px rgba(15,23,42,.05);margin-bottom:12px;border:1px solid var(--border)}
     .card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e2e8f0}
     .card-title{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
     .card-desc{font-size:12px;color:var(--muted);margin-top:2px}
-    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:3px solid var(--p);background:#ffffff}
+    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:4px solid var(--p);background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
     .brand-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-    .brand-title{margin:0;font-size:20px;font-weight:800;color:var(--ink)}
-    .brand-sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .brand-title{margin:0;font-size:20px;font-weight:800;color:#0f296b}
+    .brand-sub{font-size:12px;color:#475569;margin-top:2px}
 
-    .logo-badge{width:54px;height:54px;border-radius:999px;padding:2px;background:#e2e8f0;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .logo-badge.sm{width:38px;height:38px}.logo-badge.lg{width:76px;height:76px}
-    .logo-inner{width:100%;height:100%;border-radius:999px;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.05}
-    .logo-main-txt{font-size:11px}.logo-sub-txt{font-size:7px;color:#cbd5e1;text-transform:uppercase;margin-top:2px}
+    /* Logo awal dipertahankan */
+    .logo-badge{width:64px;height:64px;border-radius:999px;padding:3px;background:linear-gradient(135deg,#fde047 0%,#eab308 45%,#ffffff 75%,#d97706 100%);box-shadow:0 6px 16px rgba(15,23,42,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .logo-badge.sm{width:42px;height:42px;padding:2px}.logo-badge.lg{width:82px;height:82px;padding:3px}
+    .logo-inner{width:100%;height:100%;border-radius:999px;background:radial-gradient(circle at 30% 25%,#ffffff 0%,#93c5fd 55%,#1e3a8a 100%);border:2px solid #ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#ffffff;font-weight:800;line-height:1.05;position:relative;overflow:hidden}
+    .logo-inner::after{content:"";position:absolute;inset:3px;border-radius:999px;border:1.5px dashed rgba(254,240,138,.9);pointer-events:none}
+    .logo-main-txt{font-size:12px;letter-spacing:.03em;text-shadow:0 1px 3px rgba(15,23,42,.55)}
+    .logo-sub-txt{font-size:7.5px;color:#fef08a;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;text-shadow:0 1px 2px rgba(15,23,42,.6)}
     .logo-badge.sm .logo-main-txt{font-size:9px}.logo-badge.sm .logo-sub-txt{font-size:5.5px}
-    .logo-badge.lg .logo-main-txt{font-size:14px}.logo-badge.lg .logo-sub-txt{font-size:8px}
+    .logo-badge.lg .logo-main-txt{font-size:15px}.logo-badge.lg .logo-sub-txt{font-size:8.5px}
 
-    .skj-svg-wrap,.mmbc-svg-wrap{width:60px;height:60px;border-radius:999px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #cbd5e1;background:#fff}
-    .skj-svg-wrap.sm,.mmbc-svg-wrap.sm{width:34px;height:34px}
-    .skj-svg-wrap.lg,.mmbc-svg-wrap.lg{width:80px;height:80px}
-    .skj-svg-wrap svg,.mmbc-svg-wrap svg{width:100%;height:100%;display:block}
+    .skj-svg-wrap{width:66px;height:66px;border-radius:999px;box-shadow:0 6px 16px rgba(15,23,42,.2);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+    .skj-svg-wrap.sm{width:38px;height:38px;box-shadow:0 3px 8px rgba(15,23,42,.14)}
+    .skj-svg-wrap.lg{width:88px;height:88px;box-shadow:0 8px 20px rgba(15,23,42,.22)}
+    .skj-svg-wrap svg{width:100%;height:100%;display:block}
+
+    .mmbc-svg-wrap{width:66px;height:66px;border-radius:999px;box-shadow:0 6px 16px rgba(15,23,42,.16);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #cbd5e1;background:#ffffff}
+    .mmbc-svg-wrap.sm{width:38px;height:38px;box-shadow:0 3px 8px rgba(15,23,42,.12);border-width:1.5px}
+    .mmbc-svg-wrap.lg{width:88px;height:88px;box-shadow:0 8px 20px rgba(15,23,42,.22)}
+    .mmbc-svg-wrap svg{width:100%;height:100%;display:block}
     .admin-branch-logo{display:inline-flex;align-items:center;gap:7px;padding:3px 9px 3px 4px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-weight:700;font-size:11px;color:#0f172a}
 
-    .live-banner{display:flex;justify-content:center;align-items:center;text-align:center;flex-wrap:wrap;gap:12px}
-    .live-clock-main{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:8px}
-    .live-prompt-sub{font-size:12px;color:var(--muted);margin-top:3px}
+    .live-banner{display:flex;justify-content:center;align-items:center;text-align:center;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
+    .live-clock-main{font-size:16px;font-weight:800;color:#0f296b;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:8px}
+    .live-prompt-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
 
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--ink);border:1px solid var(--border);margin-bottom:4px}
+    .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px}
 
+    /* Tombol netral & presisi */
     .btn{padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-weight:600;cursor:pointer;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s;line-height:1.25}
     .btn:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
     .btn.active,.btn-p{background:#1e293b;color:#ffffff;border-color:#1e293b}
@@ -66,22 +75,19 @@
     .pass-eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#64748b;cursor:pointer;padding:4px;border-radius:6px;font-size:14px}
 
     .screen,.panel{display:none}.screen.active,.panel.active{display:block}
-    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}
-    @media (max-width:820px){.grid-3,.branch-search-grid,.rekap-toolbar{grid-template-columns:1fr}}
-    .b-card{padding:18px 16px;border-radius:12px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:146px;border:1px solid #cbd5e1;background:#ffffff;transition:.15s}
-    .b-card:hover{border-color:#64748b;background:#f8fafc}
-    .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;font-weight:600}
-    .badge-open{background:#f1f5f9;color:#0f172a;border-color:#cbd5e1}
+    @media (max-width:820px){.grid-3,.branch-search-grid{grid-template-columns:1fr}}
+    .b-card{padding:20px 16px;border-radius:16px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:152px;border:1px solid #cbd5e1;background:linear-gradient(155deg,#ffffff 0%,#eff6ff 55%,#bfdbfe 100%);border-top:4px solid #1d4ed8;border-bottom:3px solid #eab308;transition:.15s}
+    .b-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,23,42,.1)}
+    .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
+    .badge-open{background:#e2e8f0;color:#0f172a}
 
-    /* Admin toolbar & filter bar seragam */
     .subbar{padding:10px 14px;gap:6px}
     .admin-filter-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr)) auto;gap:10px;align-items:end;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;margin-bottom:12px}
     .admin-filter-bar label{margin-top:0}
-    .admin-filter-bar input,.admin-filter-bar select{margin-top:4px}
     @media (max-width:760px){.admin-filter-bar{grid-template-columns:1fr}}
 
-    /* Jaringan & IP */
     .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#1e293b}
     .ip-dot{width:7px;height:7px;border-radius:999px;background:#475569}
     .wifi-quick-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:10px}
@@ -108,7 +114,6 @@
     .ok{background:#f1f5f9;color:#0f172a;border-color:#94a3b8}
     .err{background:#f8fafc;color:#334155;border-color:#94a3b8}
 
-    /* Tabel & Card Grid presisi */
     .tbl-wrap{overflow-x:auto;margin-top:8px;border-radius:8px;border:1px solid var(--border)}
     .tbl-scroll-y{max-height:360px;overflow-y:auto}.tbl-scroll-y thead th{position:sticky;top:0;z-index:2}
     table{width:100%;border-collapse:collapse;font-size:12px}
@@ -441,7 +446,7 @@
           <span class="card-desc" id="rekapModeLabel">Rekap Kehadiran Bulanan</span>
         </div>
 
-        <div class="admin-filter-bar rekap-toolbar">
+        <div class="admin-filter-bar">
           <div>
             <label>Cabang</label>
             <select id="fCabang" onchange="muatRekapAdmin()">
@@ -606,10 +611,52 @@
     }
 
     function renderMmbcBadgeSvg(sizeClass="") {
-      return `<div class="${["mmbc-svg-wrap",sizeClass].filter(Boolean).join(" ")}"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="98" fill="#ffffff"/><g fill="#1e3a8a"><circle cx="100" cy="36" r="10"/><circle cx="100" cy="60" r="8"/><circle cx="100" cy="78" r="5.5"/><circle cx="52" cy="56" r="9"/><circle cx="67" cy="73" r="7"/><circle cx="80" cy="87" r="5"/><circle cx="148" cy="56" r="9"/><circle cx="133" cy="73" r="7"/><circle cx="120" cy="87" r="5"/><circle cx="30" cy="144" r="9"/><circle cx="48" cy="144" r="7"/><circle cx="62" cy="144" r="5"/><circle cx="170" cy="144" r="9"/><circle cx="152" cy="144" r="7"/><circle cx="138" cy="144" r="5"/></g><text x="100" y="125" fill="#0f172a" font-family="Arial Black,sans-serif" font-size="37" font-weight="900" text-anchor="middle">MMBC</text></svg></div>`;
+      const cls = ["mmbc-svg-wrap", sizeClass].filter(Boolean).join(" ");
+      return `<div class="${cls}"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo MMBC">
+        <defs>
+          <filter id="mmbcDotGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.5" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <circle cx="100" cy="100" r="98" fill="#ffffff" />
+        <g fill="#2b3896" filter="url(#mmbcDotGlow)">
+          <circle cx="100" cy="36" r="10.5" /><circle cx="100" cy="60" r="8.2" /><circle cx="100" cy="78" r="5.6" />
+          <circle cx="52" cy="56" r="9.6" /><circle cx="67" cy="73" r="7.4" /><circle cx="80" cy="87" r="5.2" />
+          <circle cx="148" cy="56" r="9.6" /><circle cx="133" cy="73" r="7.4" /><circle cx="120" cy="87" r="5.2" />
+          <circle cx="30" cy="144" r="9.2" /><circle cx="48" cy="144" r="7.2" /><circle cx="62" cy="144" r="5.2" />
+          <circle cx="170" cy="144" r="9.2" /><circle cx="152" cy="144" r="7.2" /><circle cx="138" cy="144" r="5.2" />
+        </g>
+        <text x="100" y="125" fill="#e11d2a" font-family="Arial Black, Segoe UI, sans-serif" font-size="37" font-weight="900" text-anchor="middle" letter-spacing="1.5">MMBC</text>
+      </svg></div>`;
     }
     function renderSkjBadgeSvg(sizeClass="") {
-      return `<div class="${["skj-svg-wrap",sizeClass].filter(Boolean).join(" ")}"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="96" fill="#0f172a"/><circle cx="100" cy="100" r="84" fill="#f1f5f9"/><text x="100" y="42" fill="#1e293b" font-family="Arial,sans-serif" font-size="14" font-weight="800" text-anchor="middle">ABSENSI QR</text><text x="100" y="112" fill="#0f172a" font-family="Arial,sans-serif" font-size="26" font-weight="900" text-anchor="middle">SKJ</text><text x="100" y="158" fill="#475569" font-family="Arial,sans-serif" font-size="10.5" font-weight="800" text-anchor="middle">SRI KUMBANG JATI</text></svg></div>`;
+      const cls = ["skj-svg-wrap", sizeClass].filter(Boolean).join(" ");
+      return `<div class="${cls}"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo SKJ Sri Kumbang Jati">
+        <defs>
+          <path id="skjArcTop" d="M 34 100 A 66 66 0 0 1 166 100" />
+          <path id="skjArcBot" d="M 24 100 A 76 76 0 0 0 176 100" />
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="#1e293b" stroke="#0f172a" stroke-width="4" />
+        <circle cx="100" cy="100" r="85" fill="#facc15" />
+        <text fill="#dc2626" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="900" letter-spacing="1.2">
+          <textPath href="#skjArcTop" startOffset="50%" text-anchor="middle">ABSENSI QR</textPath>
+        </text>
+        <g transform="translate(52,58)" fill="#dc2626" stroke="#dc2626" stroke-linejoin="round">
+          <path d="M48 8 C34 22, 16 28, 3 24 C10 33, 21 36, 33 34 L33 56 L63 56 L63 34 C75 36, 86 33, 93 24 C80 28, 62 22, 48 8 Z" />
+          <path d="M18 32 C11 38, 5 41, 0 39 C6 45, 13 47, 22 45" fill="none" stroke-width="3.2" />
+          <path d="M78 32 C85 38, 91 41, 96 39 C90 45, 83 47, 74 45" fill="none" stroke-width="3.2" />
+          <rect x="38" y="38" width="20" height="18" rx="2" fill="#facc15" stroke="none" />
+          <rect x="44" y="42" width="8" height="14" fill="#dc2626" stroke="none" />
+          <rect x="14" y="40" width="12" height="14" rx="1.5" fill="#facc15" stroke="none" />
+          <rect x="70" y="40" width="12" height="14" rx="1.5" fill="#facc15" stroke="none" />
+          <rect x="8" y="56" width="80" height="3.5" stroke="none" />
+        </g>
+        <text x="100" y="133" fill="#dc2626" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" text-anchor="middle" letter-spacing="1">SKJ</text>
+        <text fill="#dc2626" font-family="Arial, Helvetica, sans-serif" font-size="11.2" font-weight="900" letter-spacing="0.8">
+          <textPath href="#skjArcBot" startOffset="50%" text-anchor="middle">SRI KUMBANG JATI</textPath>
+        </text>
+      </svg></div>`;
     }
     function renderLogoMark(code, sizeClass="") {
       const up = String(code||"").toUpperCase();
@@ -1009,7 +1056,7 @@
       ctx.fillStyle = "rgba(15,23,42,.85)"; ctx.fillRect(0, h - 54, w, 54);
       ctx.fillStyle = "#fff"; ctx.font = "bold 13px Arial";
       ctx.fillText(`${CAPSUP_CABANG[cabang]||labelCabang} | ${qrKode} | ${$("lokasiInput").value||"Kantor"}`, 12, h - 31);
-      ctx.fillStyle = "#cbd5e1"; ctx.fillText(new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB", 12, h - 12);
+      ctx.fillStyle = "#38bdf8"; ctx.fillText(new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB", 12, h - 12);
       return c;
     }
     function updateLiveOverlay() {
