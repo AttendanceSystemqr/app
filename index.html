@@ -7,22 +7,25 @@
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root{--bg:#eef2f6;--card:#fff;--ink:#0f172a;--muted:#64748b;--border:#e2e8f0;--p:#1d4ed8;--d:#0f296b;--a:#dc2626;--soft:#eff6ff;--onp:#fff;--ond:#fff}
+    :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--border:#e2e8f0;--p:#1d4ed8;--d:#0f296b;--a:#dc2626;--soft:#eff6ff;--onp:#fff;--ond:#fff}
     body.theme-skj{--p:#eab308;--d:#111827;--a:#facc15;--soft:#fef9c3;--onp:#111827;--ond:#facc15}
     *{box-sizing:border-box}
-    body{font-family:"Segoe UI",Arial,sans-serif;max-width:1240px;margin:18px auto;padding:0 14px 44px;background:var(--bg);color:var(--ink)}
-    .card{background:var(--card);padding:16px 18px;border-radius:14px;box-shadow:0 4px 16px rgba(15,23,42,.05);margin-bottom:12px;border:1px solid var(--border)}
+    body{font-family:"Segoe UI",Arial,sans-serif;max-width:1240px;margin:16px auto;padding:0 14px 44px;background:var(--bg);color:var(--ink)}
+    .card{background:var(--card);padding:16px 18px;border-radius:14px;box-shadow:0 4px 16px rgba(15,23,42,.04);margin-bottom:12px;border:1px solid var(--border)}
     .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:4px solid var(--p)}
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .logo{width:42px;height:42px;border-radius:12px;background:var(--d);color:var(--ond);border:2px solid var(--a);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;overflow:hidden}
+    .logo{width:42px;height:42px;border-radius:12px;background:var(--d);color:var(--ond);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;overflow:hidden}
     .logo img{width:100%;height:100%;object-fit:contain;background:#fff;display:none}
     .logo.has-img img{display:block}.logo.has-img span{display:none}
-    .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid #bfdbfe;margin-bottom:4px}
-    body.theme-skj .capsup{background:#fef9c3;color:#111827;border-color:#fde047}
-    .btn{padding:8px 13px;border-radius:9px;border:1px solid var(--border);background:#f8fafc;color:var(--ink);font-weight:600;cursor:pointer;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px}
+    .btn{padding:8px 13px;border-radius:9px;border:1px solid var(--border);background:#f8fafc;color:var(--ink);font-weight:600;cursor:pointer;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
     .btn.active,.btn-p{background:var(--d);color:var(--ond);border-color:var(--d)}
     .btn-a{background:var(--a);color:#fff;border:none}.btn-g{background:#16a34a;color:#fff;border:none}
-    .btn-wa{background:#15803d;color:#fff;border:none}.btn-m{background:#475569;color:#fff;border:none}
+    .btn-m{background:#475569;color:#fff;border:none}
+    .btn-soft{background:#f8fafc;color:#475569;border:1px solid #cbd5e1}
+    .btn-soft:hover{background:#f1f5f9;color:#0f172a}
+    .btn-soft-danger{background:#fff;color:#64748b;border:1px solid #cbd5e1}
+    .btn-soft-danger:hover{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
     .full{width:100%;padding:10px;margin-top:8px;justify-content:center}
     input,select{width:100%;padding:9px 11px;margin-top:4px;border-radius:9px;border:1px solid #cbd5e1;font-size:13px;background:#fff}
     label{display:block;margin-top:10px;font-weight:600;font-size:12px;color:#334155}
@@ -35,9 +38,17 @@
     .b-card.skj{background:linear-gradient(145deg,#1f2937 0%,#111827 60%,#090d16 100%);color:#fef9c3;border-color:#1f2937;border-top:4px solid #facc15;border-bottom:3px solid #eab308}
     .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
     .b-card.skj .badge-lock{background:rgba(250,204,21,.15);color:#fef08a}.badge-open{background:#dcfce7;color:#166534}
-    .banner{background:var(--d);color:var(--ond);border-bottom:4px solid var(--a)}
-    .staf-meta-bar{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
-    body.theme-skj .staf-meta-bar{border-top-color:rgba(250,204,21,.22)}
+
+    /* Header Cabang Simpel & Terpusat */
+    .staf-header-card{text-align:center;padding:20px 16px 14px;border-top:4px solid var(--p)}
+    .staf-logo-center{width:56px;height:56px;border-radius:16px;margin:0 auto 10px;background:var(--d);color:var(--ond);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 6px 16px rgba(15,23,42,.08)}
+    .staf-title-center{margin:0;font-size:20px;font-weight:800;letter-spacing:.02em}
+    .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 12px;border-radius:999px;background:#f8fafc;border:1px solid var(--border);font-size:12px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums}
+    .staf-active-strip{margin-top:10px;padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);display:none;justify-content:space-between;align-items:center;gap:8px;font-size:12px;text-align:left}
+    .staf-tabs-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+    .staf-tabs-3 .btn{justify-content:center;padding:9px 8px;font-size:12px;text-align:center}
+    .staf-footer-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+
     #qrReader{width:100%;min-height:220px;background:#0f172a;border-radius:12px;overflow:hidden;margin-top:8px}
     .live-selfie-wrap{margin-top:10px;padding:12px;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc}
     #selfieVideo{width:100%;max-height:320px;border-radius:10px;background:#0f172a;object-fit:cover;transform:scaleX(-1);display:block}
@@ -85,16 +96,14 @@
   </style>
 </head>
 <body>
-  <div class="card topbar">
+  <div id="globalTopbar" class="card topbar">
     <div class="flex-row">
       <div id="topLogo" class="logo"><img id="topLogoImg" alt="Logo" /><span>QR</span></div>
       <div class="capsup" id="topCapsup">Absensi QR</div>
     </div>
     <div class="flex-row">
-      <a id="btnBantuanWa" class="btn btn-wa" href="#" target="_blank" rel="noopener noreferrer">💬 Bantuan CS</a>
       <button id="btnBack" class="btn" style="display:none" onclick="keBeranda()">Kembali</button>
       <button id="navAdmin" class="btn active" onclick="keAdmin()">Panel Admin</button>
-      <button id="btnLogoutCabang" class="btn btn-a" style="display:none" onclick="kunciCabangAktif()">Logout</button>
       <button id="btnLogout" class="btn btn-a" style="display:none" onclick="logoutAdmin()">Keluar</button>
     </div>
   </div>
@@ -106,17 +115,17 @@
       <div style="font-size:13px;color:var(--muted)">Scan QR Code &amp; Foto Selfie Live</div>
     </div>
     <div class="grid-3">
-      <div class="b-card" onclick="klikCabang('MMBC-BGR','MMBC Bogor')">
+      <div class="b-card" onclick="klikCabang('MMBC-BGR','MMBC BOGOR')">
         <div class="capsup">Cabang Bogor</div>
         <div style="font-size:18px;font-weight:700;margin-top:4px">MMBC BOGOR</div>
         <span id="statusCache-MMBC-BGR" class="badge-lock">🔒 Perlu Login Cabang</span>
       </div>
-      <div class="b-card skj" onclick="klikCabang('SKJ','SKJ')">
+      <div class="b-card skj" onclick="klikCabang('SKJ','SKJ-MALAYSIA')">
         <div class="capsup">Cabang SKJ</div>
         <div style="font-size:18px;font-weight:700;margin-top:4px">SKJ-MALAYSIA</div>
         <span id="statusCache-SKJ" class="badge-lock">🔒 Perlu Login Cabang</span>
       </div>
-      <div class="b-card" onclick="klikCabang('MMBC-PDG','MMBC Padang')">
+      <div class="b-card" onclick="klikCabang('MMBC-PDG','MMBC PADANG')">
         <div class="capsup">Cabang Padang</div>
         <div style="font-size:18px;font-weight:700;margin-top:4px">MMBC PADANG</div>
         <span id="statusCache-MMBC-PDG" class="badge-lock">🔒 Perlu Login Cabang</span>
@@ -125,22 +134,27 @@
   </div>
 
   <div id="scrStaf" class="screen">
-    <div class="card banner">
-      <div class="capsup" id="capsupCabang">Cabang</div>
-      <h3 id="judulCabang" style="margin:2px 0">Cabang</h3>
-      <div id="stafAktifBadge" class="staf-meta-bar" style="display:none">
-        <div>QR Aktif: <strong id="lblStafAktif">-</strong></div>
-        <button class="btn" style="padding:4px 9px;font-size:11px" onclick="resetSesiCabang()">Ganti QR</button>
+    <div class="card staf-header-card">
+      <div id="stafLogoCenter" class="staf-logo-center">MMBC</div>
+      <h2 id="judulCabang" class="staf-title-center">MMBC BOGOR</h2>
+      <div class="staf-clock-pill">
+        <span>🕒</span>
+        <span id="jamBerjalan">00:00:00 WIB</span>
+      </div>
+
+      <div id="stafAktifBadge" class="staf-active-strip">
+        <div>Staf: <strong id="lblStafAktif">-</strong></div>
+        <button class="btn btn-soft" style="padding:4px 9px;font-size:11px" onclick="resetSesiCabang()">Ganti QR</button>
+      </div>
+
+      <div class="staf-tabs-3">
+        <button id="st-Scan" class="btn active" onclick="tabStaf('Scan')">Scanner</button>
+        <button id="st-Rekap" class="btn" onclick="tabStaf('Rekap')">Log Harian</button>
+        <button id="st-Jadwal" class="btn" onclick="tabStaf('Jadwal')">Jadwal Bulanan</button>
       </div>
     </div>
 
     <div id="kontenCabang">
-      <div class="card subbar flex-row">
-        <button id="st-Scan" class="btn active" onclick="tabStaf('Scan')">Scanner</button>
-        <button id="st-Rekap" class="btn" onclick="tabStaf('Rekap')">Log Harian</button>
-        <button id="st-Jadwal" class="btn" onclick="tabStaf('Jadwal')">Grid Jadwal Bulanan</button>
-      </div>
-
       <div id="p-Scan" class="panel active">
         <div class="grid-2">
           <div class="card" id="panelScannerCard">
@@ -163,7 +177,7 @@
             <div id="selfieBox" class="live-selfie-wrap" style="display:none">
               <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
                 <strong>Kamera Selfie Live</strong>
-                <button type="button" class="btn" style="padding:4px 9px;font-size:11px" onclick="mulaiKameraSelfie()">Ulang Kamera</button>
+                <button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:11px" onclick="mulaiKameraSelfie()">Ulang Kamera</button>
               </div>
               <video id="selfieVideo" autoplay playsinline muted></video>
               <canvas id="canvasPreview"></canvas>
@@ -174,7 +188,7 @@
               <button id="btnAbsenSelesai" type="button" class="btn btn-g full" onclick="kirimMasuk()">Absen Selesai</button>
             </div>
 
-            <button id="btnProsesPulang" class="btn full" style="margin-top:10px" onclick="prosesAbsenDariSesi()">Proses Absen Pulang / Cek Status</button>
+            <button id="btnProsesPulang" class="btn btn-soft full" style="margin-top:10px" onclick="prosesAbsenDariSesi()">Proses Absen Pulang / Cek Status</button>
             <div id="notifBox" class="box">Scan QR staf terlebih dahulu untuk membuka kamera selfie.</div>
             <div id="detailBox" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
           </div>
@@ -185,7 +199,7 @@
         <div class="card">
           <div class="flex-row" style="justify-content:space-between">
             <strong>Log Absensi Harian</strong>
-            <button class="btn" onclick="muatRekapStaf()">Refresh</button>
+            <button class="btn btn-soft" onclick="muatRekapStaf()">Refresh</button>
           </div>
           <div class="tbl-wrap tbl-scroll-y">
             <table><thead><tr id="thLogStaf"></tr></thead><tbody id="tbRekapStaf"></tbody></table>
@@ -196,15 +210,21 @@
       <div id="p-Jadwal" class="panel">
         <div class="card">
           <div class="flex-row" style="justify-content:space-between">
-            <strong>Grid Jadwal Bulanan</strong>
+            <strong>Jadwal Bulanan</strong>
             <div class="flex-row">
               <input id="blnStaf" type="month" style="width:auto;margin:0" onchange="muatGridStaf()" />
-              <button class="btn" onclick="muatGridStaf()">Refresh</button>
+              <button class="btn btn-soft" onclick="muatGridStaf()">Refresh</button>
             </div>
           </div>
           <div class="tbl-wrap"><table><thead id="thGridStaf"></thead><tbody id="tbGridStaf"></tbody></table></div>
         </div>
       </div>
+    </div>
+
+    <div class="card staf-footer-actions">
+      <a id="btnBantuanWaStaf" class="btn btn-soft" href="#" target="_blank" rel="noopener noreferrer">Bantuan CS</a>
+      <button type="button" class="btn btn-soft" onclick="keBeranda()">Kembali</button>
+      <button type="button" class="btn btn-soft-danger" onclick="kunciCabangAktif()">Logout</button>
     </div>
   </div>
 
@@ -216,7 +236,7 @@
       <div id="suksesPesan" style="font-size:13px;color:var(--muted)">Data kehadiran sudah tercatat. Silakan cek di Log Harian.</div>
       <div id="suksesMeta" class="sukses-meta"></div>
       <button type="button" class="btn btn-g full" onclick="keLogHarianDariNotif()">Cek di Log Harian</button>
-      <button type="button" class="btn full" onclick="tutupNotifSukses()">Selesai</button>
+      <button type="button" class="btn btn-soft full" onclick="tutupNotifSukses()">Selesai</button>
     </div>
   </div>
 
@@ -424,7 +444,7 @@
     };
     const STORAGE_KREDENSIAL_KEY = "abs_kredensial_cabang_v1", STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1";
     const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 25000, DURASI_CACHE_JAM = 12;
-    const CAPSUP_CABANG = { "MMBC-BGR": "MMBC Bogor", "MMBC-PDG": "MMBC Padang", "SKJ": "SKJ-Malaysia" };
+    const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SKJ": "SKJ-MALAYSIA" };
     const PREFIX_CABANG = { "MMBC-BGR": ["MMBC"], "MMBC-PDG": ["PDG"], "SKJ": ["SKJ"] };
     const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
     const BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -446,6 +466,19 @@
     const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
     const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
+
+    function updateJamBerjalan() {
+      const el = $("jamBerjalan");
+      if (!el) return;
+      const nowWib = new Date().toLocaleTimeString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).replace(/\./g, ":");
+      el.textContent = `${nowWib} WIB`;
+    }
 
     function bunyiSukses() {
       try {
@@ -585,7 +618,8 @@
 
     function perbaruiLinkWa() {
       const unit = cabang ? (CAPSUP_CABANG[cabang] || labelCabang || cabang) : "Absensi QR";
-      $("btnBantuanWa").href = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent(`Halo CS, bantuan terkait ${unit}.`)}`;
+      const url = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent(`Halo CS, bantuan terkait ${unit}.`)}`;
+      if ($("btnBantuanWaStaf")) $("btnBantuanWaStaf").href = url;
     }
     function punyaAksesCabang(bCode) {
       if (isAdmin) return true;
@@ -672,13 +706,14 @@
       $("topCapsup").textContent = CAPSUP_CABANG[code] || "Absensi QR";
       if (LOGO_URL) { const img = $("topLogoImg"); img.onload = () => img.parentElement.classList.add("has-img"); img.src = LOGO_URL; }
       else $("topLogo").querySelector("span").textContent = skj ? "SKJ" : "MMBC";
+      if ($("stafLogoCenter")) $("stafLogoCenter").textContent = skj ? "SKJ" : "MMBC";
       perbaruiLinkWa();
     }
     function showScr(id) {
       ["scrCabang","scrStaf","scrAdmin"].forEach(s => $(s).classList.toggle("active", s===id));
+      $("globalTopbar").style.display = id === "scrStaf" ? "none" : "flex";
       $("btnBack").style.display = id !== "scrCabang" ? "inline-block" : "none";
       $("navAdmin").style.display = id === "scrCabang" ? "inline-block" : "none";
-      $("btnLogoutCabang").style.display = id === "scrStaf" ? "inline-block" : "none";
       $("btnLogout").style.display = (id === "scrAdmin" && isAdmin) ? "inline-block" : "none";
     }
     async function keBeranda() {
@@ -727,10 +762,9 @@
 
     async function bukaHalamanCabang(code, label) {
       if (!punyaAksesCabang(code)) return klikCabang(code, label);
-      cabang=code; labelCabang=label; blobFoto=null; fotoSudahDiambil=false; setTema(code); showScr("scrStaf");
-      const cap = CAPSUP_CABANG[code] || label;
-      $("capsupCabang").textContent = cap;
-      $("judulCabang").textContent = label;
+      cabang=code; labelCabang=CAPSUP_CABANG[code] || label; blobFoto=null; fotoSudahDiambil=false; setTema(code); showScr("scrStaf");
+      updateJamBerjalan();
+      $("judulCabang").textContent = labelCabang;
       $("selfieBox").style.display = "none"; $("canvasPreview").style.display = "none"; $("btnUlangFoto").style.display = "none";
       $("blnStaf").value ||= ymWib();
 
@@ -741,7 +775,7 @@
         setBox("notifBox",`QR aktif untuk ${namaStafAktif} (${qrKode}).`,"ok");
       } else {
         qrKode=""; namaStafAktif=""; $("stafAktifBadge").style.display="none"; $("qrTerbaca").textContent="Belum scan QR";
-        setBox("gerbangMsg",`Siap scan QR untuk ${label}.`);
+        setBox("gerbangMsg",`Siap scan QR untuk ${labelCabang}.`);
         setBox("notifBox","Scan QR staf terlebih dahulu untuk membuka kamera selfie.");
       }
       tabStaf("Scan"); muatRekapStaf(); muatGridStaf();
@@ -1235,7 +1269,12 @@
       });
     }
 
-    window.addEventListener("DOMContentLoaded", () => { isAdmin=sessionStorage.getItem("adm_ok")==="1"; setTema(""); perbaruiBadgeCabang(); perbaruiLinkWa(); ambilIp(); muatCabang(); });
+    window.addEventListener("DOMContentLoaded", () => {
+      isAdmin=sessionStorage.getItem("adm_ok")==="1";
+      updateJamBerjalan();
+      setInterval(updateJamBerjalan, 1000);
+      setTema(""); perbaruiBadgeCabang(); perbaruiLinkWa(); ambilIp(); muatCabang();
+    });
   </script>
 </body>
 </html>
