@@ -23,9 +23,24 @@
     .logo-sub-txt{font-size:7.5px;color:#fef08a;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;text-shadow:0 1px 2px rgba(15,23,42,.6)}
     .logo-badge.sm .logo-main-txt{font-size:9px}.logo-badge.sm .logo-sub-txt{font-size:5.5px}
     .logo-badge.lg .logo-main-txt{font-size:15px}.logo-badge.lg .logo-sub-txt{font-size:8.5px}
+
+    .skj-svg-wrap{width:66px;height:66px;border-radius:999px;box-shadow:0 6px 16px rgba(15,23,42,.2);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+    .skj-svg-wrap.sm{width:46px;height:46px;box-shadow:0 4px 10px rgba(15,23,42,.15)}
+    .skj-svg-wrap.lg{width:88px;height:88px;box-shadow:0 8px 20px rgba(15,23,42,.22)}
+    .skj-svg-wrap svg{width:100%;height:100%;display:block}
+
+    .mmbc-svg-wrap{width:66px;height:66px;border-radius:999px;box-shadow:0 6px 16px rgba(15,23,42,.18);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #cbd5e1;background:#ffffff}
+    .mmbc-svg-wrap.sm{width:46px;height:46px;box-shadow:0 4px 10px rgba(15,23,42,.14)}
+    .mmbc-svg-wrap.lg{width:88px;height:88px;box-shadow:0 8px 20px rgba(15,23,42,.22)}
+    .mmbc-svg-wrap svg{width:100%;height:100%;display:block}
+
     .brand-title{margin:0;font-size:21px;font-weight:800;color:#0f296b;letter-spacing:.01em}
     .brand-sub{font-size:12px;color:#475569;margin-top:2px}
     .admin-branch-logo{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:999px;background:linear-gradient(90deg,#eff6ff 0%,#ffffff 100%);border:1px solid #cbd5e1;font-weight:700;font-size:11px;color:#0f172a}
+
+    .live-banner{display:flex;justify-content:center;align-items:center;text-align:center;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
+	.live-clock-main{font-size:16px;font-weight:800;color:#0f296b;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:8px}
+    .live-prompt-sub{font-size:13px;color:var(--muted);margin-top:3px}
 
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px}
@@ -49,6 +64,15 @@
     .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
     .badge-open{background:#dcfce7;color:#166534}
 
+    .wifi-quick-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;border-radius:11px;background:var(--soft);border:1px solid var(--border);margin-top:10px}
+    .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #93c5fd;font-size:12px;font-weight:700;color:#0f296b;font-variant-numeric:tabular-nums}
+    .ip-dot{width:8px;height:8px;border-radius:999px;background:#16a34a;display:inline-block}
+    .wifi-quick-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:10px}
+    .wifi-add-box{margin-top:12px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid var(--border)}
+    .wifi-add-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+    @media (max-width:780px){.wifi-add-grid{grid-template-columns:1fr}}
+    @media (max-width:680px){.wifi-quick-row{grid-template-columns:1fr}}
+
     .staf-header-card{text-align:center;padding:20px 16px 14px;border-top:4px solid var(--p);background:linear-gradient(180deg,#ffffff 0%,#eff6ff 100%)}
     .staf-title-center{margin:6px 0 2px;font-size:20px;font-weight:800;letter-spacing:.02em}
     .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid var(--border);font-size:12px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums}
@@ -56,6 +80,8 @@
     .staf-tabs-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
     .staf-tabs-3 .btn{justify-content:center;padding:9px 8px;font-size:12px;text-align:center}
     .staf-footer-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+
+    .site-footer{margin-top:18px;padding:12px 16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
 
     #qrReader{width:100%;min-height:220px;background:#0f172a;border-radius:12px;overflow:hidden;margin-top:8px}
     .live-selfie-wrap{margin-top:10px;padding:12px;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc}
@@ -100,7 +126,7 @@
     @keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.35)}50%{box-shadow:0 0 0 14px rgba(22,163,74,0)}}
     @keyframes bounceCheck{0%{transform:scale(.3) rotate(-20deg)}70%{transform:scale(1.15) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
 
-    @media print{.no-print,.topbar,.subbar{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
+    @media print{.no-print,.topbar,.subbar,.site-footer{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
   </style>
 </head>
 <body>
@@ -113,61 +139,40 @@
         </div>
       </div>
       <div>
-        <h1 class="brand-title">System Absensi QR</h1>
-        <div class="brand-sub" id="topSubTitle">Scan QR Code &amp; Foto Selfie Live</div>
+        <h1 class="brand-title">QR Code Attendance System</h1>
+        <div class="brand-sub" id="topSubTitle">Scan QR Code &amp; Foto Selfie</div>
       </div>
     </div>
     <div class="flex-row">
       <button id="btnBack" class="btn" style="display:none" onclick="keBeranda()">Kembali</button>
+      <a id="btnBantuanWaBeranda" class="btn btn-soft" href="#" target="_blank" rel="noopener noreferrer">Bantuan CS</a>
       <button id="navAdmin" class="btn active" onclick="keAdmin()">Panel Admin</button>
       <button id="btnLogout" class="btn btn-a" style="display:none" onclick="logoutAdmin()">Keluar</button>
     </div>
   </div>
-
   <div id="scrCabang" class="screen active">
-    <div class="card" style="background:linear-gradient(135deg,#ffffff 0%,#eff6ff 60%,#dbeafe 100%)">
-      <div class="brand-hero">
-        <div class="logo-badge lg">
-          <div class="logo-inner">
-            <span class="logo-main-txt">QR</span>
-            <span class="logo-sub-txt">Absensi</span>
-          </div>
+    <div class="card live-banner">
+      <div>
+        <div class="live-clock-main">
+          <span>🕒</span>
+          <span id="waktuBerandaRealTime">12 Desember 2026 · 00:00:00 WIB</span>
         </div>
-        <div>
-          <div class="capsup">Pilih Cabang</div>
-          <h2 style="margin:2px 0 4px;font-size:22px;color:#0f296b">System Absensi QR</h2>
-          <div style="font-size:13px;color:var(--muted)">Pilih cabang untuk memulai scan QR &amp; selfie live</div>
-        </div>
+        <div class="live-prompt-sub">Pilih untuk memulai scan QR &amp; Foto selfie</div>
       </div>
     </div>
     <div class="grid-3">
       <div class="b-card" onclick="klikCabang('MMBC-BGR','MMBC BOGOR')">
-        <div class="logo-badge">
-          <div class="logo-inner">
-            <span class="logo-main-txt">QR</span>
-            <span class="logo-sub-txt">Absensi</span>
-          </div>
-        </div>
+        <div id="berandaBgrLogoWrap"></div>
         <div style="font-size:17px;font-weight:800;margin-top:8px">MMBC BOGOR</div>
         <span id="statusCache-MMBC-BGR" class="badge-lock">🔒 Perlu Login Cabang</span>
       </div>
       <div class="b-card" onclick="klikCabang('SKJ','SKJ-MALAYSIA')">
-        <div class="logo-badge">
-          <div class="logo-inner">
-            <span class="logo-main-txt">QR</span>
-            <span class="logo-sub-txt">Absensi</span>
-          </div>
-        </div>
+        <div id="berandaSkjLogoWrap"></div>
         <div style="font-size:17px;font-weight:800;margin-top:8px">SKJ-MALAYSIA</div>
         <span id="statusCache-SKJ" class="badge-lock">🔒 Perlu Login Cabang</span>
       </div>
       <div class="b-card" onclick="klikCabang('MMBC-PDG','MMBC PADANG')">
-        <div class="logo-badge">
-          <div class="logo-inner">
-            <span class="logo-main-txt">QR</span>
-            <span class="logo-sub-txt">Absensi</span>
-          </div>
-        </div>
+        <div id="berandaPdgLogoWrap"></div>
         <div style="font-size:17px;font-weight:800;margin-top:8px">MMBC PADANG</div>
         <span id="statusCache-MMBC-PDG" class="badge-lock">🔒 Perlu Login Cabang</span>
       </div>
@@ -176,16 +181,11 @@
 
   <div id="scrStaf" class="screen">
     <div class="card staf-header-card">
-      <div class="logo-badge lg" style="margin:0 auto">
-        <div class="logo-inner">
-          <span class="logo-main-txt">QR</span>
-          <span class="logo-sub-txt">Absensi</span>
-        </div>
-      </div>
+      <div id="stafHeaderLogoWrap"></div>
       <h2 id="judulCabang" class="staf-title-center">MMBC BOGOR</h2>
       <div class="staf-clock-pill">
         <span>🕒</span>
-        <span id="jamBerjalan">00:00:00 WIB</span>
+        <span id="jamBerjalan">12 Desember 2026 · 00:00:00 WIB</span>
       </div>
 
       <div id="stafAktifBadge" class="staf-active-strip">
@@ -269,7 +269,6 @@
     </div>
 
     <div class="card staf-footer-actions">
-      <a id="btnBantuanWaStaf" class="btn btn-soft" href="#" target="_blank" rel="noopener noreferrer">Bantuan CS</a>
       <button type="button" class="btn btn-soft" onclick="keBeranda()">Kembali</button>
       <button type="button" class="btn btn-soft-danger" onclick="kunciCabangAktif()">Logout</button>
     </div>
@@ -311,18 +310,94 @@
         <div id="syncMsg" class="box" style="display:none"></div>
         <div class="tbl-wrap"><table><thead><tr><th>Logo</th><th>Kode</th><th>Unit</th><th>Mode</th><th>Aksi</th></tr></thead><tbody id="tbCabang"></tbody></table></div>
       </div>
+
       <div class="card">
-        <div class="flex-row" style="gap:10px;margin-bottom:6px">
-          <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
-          <strong>Update IP Wi-Fi Kantor</strong>
+        <div class="flex-row" style="justify-content:space-between;gap:10px">
+          <div class="flex-row" style="gap:10px">
+            <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+            <div>
+              <strong>Update Cepat IP Wi-Fi (Saat Ganti IP / Mati Lampu)</strong>
+              <div style="font-size:12px;color:var(--muted)">IP terdeteksi otomatis, tinggal pilih cabang &amp; nama Wi-Fi lalu perbarui.</div>
+            </div>
+          </div>
+          <div class="flex-row">
+            <span class="ip-pill"><span class="ip-dot"></span>IP Publik: <span id="lblIpTerdeteksi">Mendeteksi...</span></span>
+            <button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px" onclick="refreshIpTerdeteksi()">Cek Ulang IP</button>
+          </div>
         </div>
-        <label>Logo Cabang</label>
-        <select id="wifiCabang" onchange="updateAdminLogoPreview('wifiLogoPreview', this.value)"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option><option value="SKJ">SKJ (SKJ)</option></select>
-        <div id="wifiLogoPreview" style="margin-top:8px"></div>
-        <label>Nama Wi-Fi</label><input id="wifiNama" />
-        <label>IP Publik</label><input id="wifiIp" />
-        <button class="btn btn-g full" onclick="simpanWifi()">Simpan IP Wi-Fi</button>
+
+        <div class="wifi-quick-bar">
+          <div class="flex-row" style="flex:1;min-width:220px">
+            <span style="font-size:12px;font-weight:700;color:#0f296b">Cabang:</span>
+            <select id="wifiCabang" style="width:auto;min-width:190px;margin:0" onchange="onCabangWifiBerubah()">
+              <option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option>
+              <option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option>
+              <option value="SKJ">SKJ-Malaysia (SKJ)</option>
+            </select>
+            <div id="wifiLogoPreview"></div>
+          </div>
+          <div id="infoWifiTerpilih" style="font-size:12px;color:#334155">IP tersimpan: -</div>
+        </div>
+
+        <div class="wifi-quick-row">
+          <div>
+            <label style="margin-top:0">Pilih Wi-Fi yang akan diperbarui</label>
+            <select id="pilihWifiUpdate" onchange="onPilihWifiUpdate()"></select>
+          </div>
+          <button type="button" class="btn btn-p" style="padding:10px 16px" onclick="perbaruiIpWifiTerpilih()">🔄 Perbarui IP Wi-Fi</button>
+        </div>
         <div id="wifiMsg" class="box" style="display:none"></div>
+      </div>
+
+      <div class="card">
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+          <div class="flex-row" style="gap:10px">
+            <div class="logo-badge sm"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+            <strong>Daftar Wi-Fi Cabang</strong>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-g" style="padding:6px 12px;font-size:12px" onclick="toggleFormTambahWifi()">+ Tambah Wi-Fi Baru</button>
+            <button type="button" class="btn btn-soft" style="padding:6px 12px;font-size:12px" onclick="muatDaftarWifiCabang()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="formTambahWifiBox" class="wifi-add-box" style="display:none">
+          <div class="flex-row" style="justify-content:space-between">
+            <strong style="font-size:13px;color:#0f296b">Tambah Wi-Fi Baru</strong>
+            <button type="button" class="btn btn-soft" style="padding:3px 9px;font-size:11px" onclick="pakaiIpSekarangKeForm()">Pakai IP Saat Ini</button>
+          </div>
+          <div class="wifi-add-grid">
+            <div>
+              <label>Cabang</label>
+              <select id="tambahWifiCabang">
+                <option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option>
+                <option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option>
+                <option value="SKJ">SKJ-Malaysia (SKJ)</option>
+              </select>
+            </div>
+            <div>
+              <label>Nama Wi-Fi</label>
+              <input id="wifiNama" value="" placeholder="Contoh: Basecamp MMBC / Megavision" />
+            </div>
+            <div>
+              <label>Nomor IP</label>
+              <input id="wifiIp" value="" placeholder="Contoh: 36.78.216.97" />
+            </div>
+          </div>
+          <div class="flex-row" style="margin-top:10px;justify-content:flex-end">
+            <button type="button" class="btn btn-soft" onclick="toggleFormTambahWifi(false)">Batal</button>
+            <button type="button" class="btn btn-g" onclick="simpanWifiBaru()">Simpan Wi-Fi</button>
+          </div>
+        </div>
+
+        <div id="tambahWifiMsg" class="box" style="display:none"></div>
+
+        <div class="tbl-wrap tbl-scroll-y" style="max-height:320px">
+          <table>
+            <thead><tr><th>Cabang</th><th>Nama Wi-Fi</th><th>IP Publik</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="tbDaftarWifi"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -445,6 +520,10 @@
     </div>
   </div>
 
+  <footer id="siteFooter" class="site-footer">
+    &copy; <span id="tahunCopyright">2026</span> QR Code Attendance System. All rights reserved.
+  </footer>
+
   <div id="modalEditAbsen" class="modal" onclick="if(event.target===this)tutupEditAbsen()">
     <div class="modal-box">
       <div class="capsup">Koreksi Admin</div><h3 id="judulEditAbsen" style="margin:2px 0 6px">Edit Absensi</h3>
@@ -462,7 +541,7 @@
 
   <div id="modalCabangLogin" class="modal" onclick="if(event.target===this)tutupLoginCabang()">
     <div class="modal-box">
-      <div class="logo-badge sm" style="margin-bottom:8px"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
+      <div id="cabLoginLogoWrap" style="margin-bottom:8px"></div>
       <h3 id="judulLoginCabang" style="margin:2px 0 6px">Login Cabang</h3>
       <label>Username</label><input id="cabUser" autocomplete="username" />
       <label>Password</label><input id="cabPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLoginCabang()" />
@@ -499,7 +578,7 @@
   <script>
     const SUPABASE_URL = "https://oghwpbdwszzmzahubzdb.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_n-ZSZIV0X583sTuy7zDqkw_hwCCaRev";
-    const BUCKET = "selfie-absensi", ADMIN_USER = "admin", ADMIN_PASS = "admin123", CS_WA_NUMBER = "6281234567890";
+    const BUCKET = "selfie-absensi", ADMIN_USER = "admin", ADMIN_PASS = "admin123", CS_WA_NUMBER = "6287870967674";
     const DEFAULT_KREDENSIAL_CABANG = {
       "MMBC-BGR": { user: "bgr", pass: "bgr123", cacheJam: 24 },
       "MMBC-PDG": { user: "pdg", pass: "pdg123", cacheJam: 24 },
@@ -516,7 +595,7 @@
 
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
     let selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
-    let mapCabang={}, gridAdminCache={branch:"MMBC-BGR",ym:"",staff:[],sched:{},telat:{}}, editTarget=null;
+    let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",staff:[],sched:{},telat:{}}, editTarget=null;
     let cabangStatusCache={cabang:"",ym:"",labelBulan:"",stafList:[],absenMap:{},jadwalMap:{},selectedId:"",mode:"single"};
     let skjCache={listStaf:[],labelBln:"",ym:"",tarif:0,selectedId:"",mode:"single"};
 
@@ -529,27 +608,127 @@
     const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
     const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
+    const isMmbcCode = code => ["MMBC-BGR","MMBC-PDG"].includes(String(code || cabang || "").toUpperCase());
 
+    function renderMmbcBadgeSvg(sizeClass="") {
+      const cls = ["mmbc-svg-wrap", sizeClass].filter(Boolean).join(" ");
+      return `<div class="${cls}"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo MMBC">
+        <defs>
+          <filter id="mmbcDotGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <circle cx="100" cy="100" r="98" fill="#ffffff" />
+        <g fill="#2b3896" filter="url(#mmbcDotGlow)">
+          <circle cx="100" cy="36" r="10.5" />
+          <circle cx="100" cy="60" r="8.2" />
+          <circle cx="100" cy="78" r="5.6" />
+
+          <circle cx="52" cy="56" r="9.6" />
+          <circle cx="67" cy="73" r="7.4" />
+          <circle cx="80" cy="87" r="5.2" />
+
+          <circle cx="148" cy="56" r="9.6" />
+          <circle cx="133" cy="73" r="7.4" />
+          <circle cx="120" cy="87" r="5.2" />
+
+          <circle cx="30" cy="144" r="9.2" />
+          <circle cx="48" cy="144" r="7.2" />
+          <circle cx="62" cy="144" r="5.2" />
+
+          <circle cx="170" cy="144" r="9.2" />
+          <circle cx="152" cy="144" r="7.2" />
+          <circle cx="138" cy="144" r="5.2" />
+        </g>
+        <text x="100" y="125" fill="#e11d2a" font-family="Arial Black, Segoe UI, sans-serif" font-size="37" font-weight="900" text-anchor="middle" letter-spacing="1.5">MMBC</text>
+      </svg></div>`;
+    }
+
+    function renderSkjBadgeSvg(sizeClass="") {
+      const cls = ["skj-svg-wrap", sizeClass].filter(Boolean).join(" ");
+      return `<div class="${cls}"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo SKJ Sri Kumbang Jati">
+        <defs>
+          <path id="skjArcTop" d="M 34 100 A 66 66 0 0 1 166 100" />
+          <path id="skjArcBot" d="M 24 100 A 76 76 0 0 0 176 100" />
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="#1e293b" stroke="#0f172a" stroke-width="4" />
+        <circle cx="100" cy="100" r="85" fill="#facc15" />
+        <text fill="#dc2626" font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="900" letter-spacing="1.2">
+          <textPath href="#skjArcTop" startOffset="50%" text-anchor="middle">ABSENSI QR</textPath>
+        </text>
+        <g transform="translate(52,58)" fill="#dc2626" stroke="#dc2626" stroke-linejoin="round">
+          <path d="M48 8 C34 22, 16 28, 3 24 C10 33, 21 36, 33 34 L33 56 L63 56 L63 34 C75 36, 86 33, 93 24 C80 28, 62 22, 48 8 Z" />
+          <path d="M18 32 C11 38, 5 41, 0 39 C6 45, 13 47, 22 45" fill="none" stroke-width="3.2" />
+          <path d="M78 32 C85 38, 91 41, 96 39 C90 45, 83 47, 74 45" fill="none" stroke-width="3.2" />
+          <rect x="38" y="38" width="20" height="18" rx="2" fill="#facc15" stroke="none" />
+          <rect x="44" y="42" width="8" height="14" fill="#dc2626" stroke="none" />
+          <rect x="14" y="40" width="12" height="14" rx="1.5" fill="#facc15" stroke="none" />
+          <rect x="70" y="40" width="12" height="14" rx="1.5" fill="#facc15" stroke="none" />
+          <rect x="8" y="56" width="80" height="3.5" stroke="none" />
+        </g>
+        <text x="100" y="133" fill="#dc2626" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" text-anchor="middle" letter-spacing="1">SKJ</text>
+        <text fill="#dc2626" font-family="Arial, Helvetica, sans-serif" font-size="11.2" font-weight="900" letter-spacing="0.8">
+          <textPath href="#skjArcBot" startOffset="50%" text-anchor="middle">SRI KUMBANG JATI</textPath>
+        </text>
+      </svg></div>`;
+    }
+
+    function renderLogoMark(code, sizeClass="") {
+      const up = String(code || "").toUpperCase();
+      if (up === "SKJ") return renderSkjBadgeSvg(sizeClass);
+      if (up === "MMBC-BGR" || up === "MMBC-PDG") return renderMmbcBadgeSvg(sizeClass);
+      const badgeCls = ["logo-badge", sizeClass].filter(Boolean).join(" ");
+      return `<div class="${badgeCls}"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>`;
+    }
     function renderBranchLogoBadge(code) {
       const c = String(code || "MMBC-BGR").toUpperCase();
-      return `<span class="admin-branch-logo"><span class="logo-badge sm"><span class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></span></span><span>${escAttr(c)}</span></span>`;
+      return `<span class="admin-branch-logo">${renderLogoMark(c, "sm")}<span>${escAttr(c)}</span></span>`;
     }
     function updateAdminLogoPreview(elId, code) {
       const el = $(elId);
       if (el) el.innerHTML = renderBranchLogoBadge(code);
     }
-
-    function updateJamBerjalan() {
-      const el = $("jamBerjalan");
+    function mountStaticBranchLogos() {
+      if ($("berandaBgrLogoWrap")) $("berandaBgrLogoWrap").innerHTML = renderMmbcBadgeSvg("");
+      if ($("berandaSkjLogoWrap")) $("berandaSkjLogoWrap").innerHTML = renderSkjBadgeSvg("");
+      if ($("berandaPdgLogoWrap")) $("berandaPdgLogoWrap").innerHTML = renderMmbcBadgeSvg("");
+    }
+    function updateCopyrightYear() {
+      const el = $("tahunCopyright");
       if (!el) return;
-      const nowWib = new Date().toLocaleTimeString("id-ID", {
+      const startYear = 2026;
+      const curYear = new Date().getFullYear();
+      el.textContent = curYear > startYear ? `${startYear}-${curYear}` : String(startYear);
+    }
+
+    function formatTanggalWaktuWib() {
+      const now = new Date();
+      const tglStr = now.toLocaleDateString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      const jamStr = now.toLocaleTimeString("id-ID", {
         timeZone: "Asia/Jakarta",
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
         hour12: false
       }).replace(/\./g, ":");
-      el.textContent = `${nowWib} WIB`;
+      return { tglStr, jamStr, lengkap: `${tglStr} · ${jamStr} WIB` };
+    }
+
+    function updateJamBerjalan() {
+      const { lengkap } = formatTanggalWaktuWib();
+      const el = $("jamBerjalan");
+      if (el) el.textContent = lengkap;
+      const elBeranda = $("waktuBerandaRealTime");
+      if (elBeranda) elBeranda.textContent = lengkap;
     }
 
     function setTahapScanner(tahap) {
@@ -696,9 +875,8 @@
     }
 
     function perbaruiLinkWa() {
-      const unit = cabang ? (CAPSUP_CABANG[cabang] || labelCabang || cabang) : "System Absensi QR";
-      const url = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent(`Halo CS, bantuan terkait ${unit}.`)}`;
-      if ($("btnBantuanWaStaf")) $("btnBantuanWaStaf").href = url;
+      const url = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent("Halo CS, bantuan terkait System Absensi QR.")}`;
+      if ($("btnBantuanWaBeranda")) $("btnBantuanWaBeranda").href = url;
     }
     function punyaAksesCabang(bCode) {
       if (isAdmin) return true;
@@ -730,6 +908,7 @@
     function klikCabang(code, label) {
       if (punyaAksesCabang(code)) return bukaHalamanCabang(code, label);
       pendingCabang = { code, label };
+      if ($("cabLoginLogoWrap")) $("cabLoginLogoWrap").innerHTML = renderLogoMark(code, "sm");
       $("judulLoginCabang").textContent = `Login ${label}`;
       $("cabUser").value = ""; $("cabPass").value = ""; $("cabLoginErr").style.display = "none";
       $("modalCabangLogin").classList.add("open"); setTimeout(() => $("cabUser").focus(), 50);
@@ -778,19 +957,20 @@
     function setTema(code) {
       const skj = String(code).toUpperCase() === "SKJ";
       document.body.classList.toggle("theme-skj", skj);
-      $("topSubTitle").textContent = CAPSUP_CABANG[code] ? `${CAPSUP_CABANG[code]} · Scan QR & Selfie Live` : "Scan QR Code & Foto Selfie Live";
+      $("topSubTitle").textContent = CAPSUP_CABANG[code] ? `${CAPSUP_CABANG[code]} · Scan QR & Selfie Live` : "Sytem Absensi QR Terpadu";
       perbaruiLinkWa();
     }
     function showScr(id) {
       ["scrCabang","scrStaf","scrAdmin"].forEach(s => $(s).classList.toggle("active", s===id));
       $("globalTopbar").style.display = id === "scrStaf" ? "none" : "flex";
       $("btnBack").style.display = id !== "scrCabang" ? "inline-block" : "none";
+      $("btnBantuanWaBeranda").style.display = id === "scrCabang" ? "inline-flex" : "none";
       $("navAdmin").style.display = id === "scrCabang" ? "inline-block" : "none";
       $("btnLogout").style.display = (id === "scrAdmin" && isAdmin) ? "inline-block" : "none";
     }
     async function keBeranda() {
       await tutupKamera(); await hentikanKameraSelfie();
-      cabang=""; qrKode=""; namaStafAktif=""; setTema(""); showScr("scrCabang"); perbaruiBadgeCabang(); muatCabang();
+      cabang=""; qrKode=""; namaStafAktif=""; setTema(""); showScr("scrCabang"); mountStaticBranchLogos(); updateJamBerjalan(); perbaruiBadgeCabang(); muatCabang();
     }
     const tutupLogin = () => $("modalLogin").classList.remove("open");
     function logoutAdmin() { isAdmin=false; sessionStorage.removeItem("adm_ok"); keBeranda(); }
@@ -798,17 +978,52 @@
       if (!isAdmin) { $("inUser").value=""; $("inPass").value=""; $("loginErr").style.display="none"; $("modalLogin").classList.add("open"); return; }
       await tutupKamera(); await hentikanKameraSelfie();
       setTema("MMBC-BGR"); showScr("scrAdmin");
-      $("fBulan").value ||= ymWib(); $("blnAdmin").value ||= ymWib(); $("wifiIp").value = ipPublik;
+      $("fBulan").value ||= ymWib(); $("blnAdmin").value ||= ymWib();
+      if (!ipPublik) await ambilIp();
+      tampilkanIpKeUi();
       updateAdminLogoPreview("wifiLogoPreview", $("wifiCabang").value);
       isiFormKredensialCabang(); renderTabelKredensialCabang();
-      await muatCabang(); muatGridAdmin(); buatQrCabang(); muatRekapAdmin();
+      await muatCabang(); await muatDaftarWifiCabang(); muatGridAdmin(); buatQrCabang(); muatRekapAdmin();
     }
     async function loginAdmin() {
       if ($("inUser").value.trim() === ADMIN_USER && $("inPass").value === ADMIN_PASS) {
         isAdmin=true; sessionStorage.setItem("adm_ok","1"); perbaruiBadgeCabang(); tutupLogin(); await keAdmin();
       } else { const e=$("loginErr"); e.style.display="block"; e.textContent="Username atau password salah."; }
     }
-    async function ambilIp() { try { const d = await (await fetch("https://api.ipify.org?format=json")).json(); ipPublik=(d.ip||"").trim(); } catch { ipPublik=""; } }
+    function tampilkanIpKeUi() {
+      if ($("lblIpTerdeteksi")) $("lblIpTerdeteksi").textContent = ipPublik || "Tidak terdeteksi";
+    }
+    async function ambilIp() {
+      try {
+        const d = await (await fetch("https://api.ipify.org?format=json")).json();
+        ipPublik = (d.ip || "").trim();
+      } catch {
+        ipPublik = "";
+      }
+      tampilkanIpKeUi();
+      return ipPublik;
+    }
+    async function refreshIpTerdeteksi() {
+      if ($("lblIpTerdeteksi")) $("lblIpTerdeteksi").textContent = "Mengecek...";
+      await ambilIp();
+    }
+    function pakaiIpSekarangKeForm() {
+      if (!ipPublik) return refreshIpTerdeteksi();
+      $("wifiIp").value = ipPublik;
+    }
+
+    function toggleFormTambahWifi(forceState) {
+      const box = $("formTambahWifiBox");
+      if (!box) return;
+      const nextOpen = typeof forceState === "boolean" ? forceState : (box.style.display === "none");
+      box.style.display = nextOpen ? "block" : "none";
+      if (nextOpen) {
+        $("tambahWifiCabang").value = $("wifiCabang").value || "MMBC-BGR";
+        $("wifiNama").value = "";
+        $("wifiIp").value = "";
+        $("wifiNama").focus();
+      }
+    }
 
     async function muatCabang() {
       const r = await api("branches?select=id,code,name,allow_public_ip&order=code.asc");
@@ -826,11 +1041,169 @@
       const r = await api("rpc/sinkronkan_harian_hplus1", { method:"POST", body:"{}" });
       m.className="box "+(r.ok?"ok":"err"); m.textContent=r.ok?"Sync H+1 berhasil.":"Gagal sync H+1.";
     }
-    async function simpanWifi() {
-      const b=mapCabang[$("wifiCabang").value], nama=$("wifiNama").value.trim(), ip=$("wifiIp").value.trim(), m=$("wifiMsg"); m.style.display="block";
-      if (!b||!nama||!ip) { m.className="box err"; m.textContent="Lengkapi data Wi-Fi."; return; }
-      const r = await api("office_networks", { method:"POST", body:JSON.stringify({branch_id:b.id,wifi_name:nama,public_ip:ip,is_active:true}) });
-      m.className="box "+(r.ok?"ok":"err"); m.textContent=r.ok?"IP Wi-Fi tersimpan.":"Gagal simpan IP.";
+
+    function kodeCabangDariId(branchId) {
+      const found = Object.values(mapCabang).find(b => String(b.id) === String(branchId));
+      return found ? found.code : "";
+    }
+
+    function isiDropdownWifiCabang(code) {
+      const b = mapCabang[code];
+      const sel = $("pilihWifiUpdate");
+      if (!sel) return;
+      const list = daftarWifi.filter(w => b && String(w.branch_id) === String(b.id));
+      if (!list.length) {
+        sel.innerHTML = `<option value="">-- Belum ada Wi-Fi di ${escAttr(code)} --</option>`;
+        $("infoWifiTerpilih").textContent = "Klik + Tambah Wi-Fi Baru di daftar bawah";
+        return;
+      }
+      sel.innerHTML = list.map(w => `<option value="${escAttr(w.id)}">${escAttr(w.wifi_name)} (${escAttr(w.public_ip||"-")})</option>`).join("");
+      onPilihWifiUpdate();
+    }
+
+    function onCabangWifiBerubah() {
+      const code = $("wifiCabang").value;
+      updateAdminLogoPreview("wifiLogoPreview", code);
+      isiDropdownWifiCabang(code);
+    }
+
+    function onPilihWifiUpdate() {
+      const id = $("pilihWifiUpdate").value;
+      const item = daftarWifi.find(w => String(w.id) === String(id));
+      if (!item) {
+        $("infoWifiTerpilih").textContent = "IP tersimpan: -";
+        return;
+      }
+      $("infoWifiTerpilih").innerHTML = `<b>${escAttr(item.wifi_name)}</b> · IP lama: <code>${escAttr(item.public_ip || "-")}</code>`;
+    }
+
+    async function muatDaftarWifiCabang() {
+      if (!Object.keys(mapCabang).length) await muatCabang();
+      const r = await api("office_networks?select=id,branch_id,wifi_name,public_ip,is_active&order=wifi_name.asc");
+      daftarWifi = r.ok ? await r.json() : [];
+
+      $("tbDaftarWifi").innerHTML = daftarWifi.map(w => {
+        const kd = kodeCabangDariId(w.branch_id) || "-";
+        return `<tr>
+          <td>${kd !== "-" ? renderBranchLogoBadge(kd) : escAttr(kd)}</td>
+          <td><b>${escAttr(w.wifi_name)}</b></td>
+          <td><code>${escAttr(w.public_ip || "-")}</code></td>
+          <td>${w.is_active ? "<span class='pill p-on'>Aktif</span>" : "<span class='pill p-off'>Nonaktif</span>"}</td>
+          <td><div class="flex-row" style="justify-content:center;gap:4px">
+            <button type="button" class="btn btn-p" style="padding:4px 8px;font-size:11px" onclick="pilihKeUpdateCepat('${escAttr(w.id)}')">Pilih Update</button>
+            <button type="button" class="btn" style="padding:4px 8px;font-size:11px" onclick="toggleAktifWifi('${escAttr(w.id)}',${!w.is_active})">${w.is_active?"Nonaktif":"Aktifkan"}</button>
+            <button type="button" class="btn btn-a" style="padding:4px 8px;font-size:11px" onclick="hapusWifiCabang('${escAttr(w.id)}','${escAttr(w.wifi_name)}','${escAttr(w.public_ip||"")}')">Hapus</button>
+          </div></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="5">Belum ada data Wi-Fi kantor.</td></tr>`;
+
+      isiDropdownWifiCabang($("wifiCabang").value);
+    }
+
+    function pilihKeUpdateCepat(wifiId) {
+      const item = daftarWifi.find(w => String(w.id) === String(wifiId));
+      if (!item) return;
+      const kd = kodeCabangDariId(item.branch_id);
+      if (kd) {
+        $("wifiCabang").value = kd;
+        updateAdminLogoPreview("wifiLogoPreview", kd);
+        isiDropdownWifiCabang(kd);
+      }
+      $("pilihWifiUpdate").value = String(item.id);
+      onPilihWifiUpdate();
+      $("wifiMsg").style.display = "none";
+      $("pilihWifiUpdate").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function perbaruiIpWifiTerpilih() {
+      const m = $("wifiMsg");
+      m.style.display = "block";
+      if (!ipPublik) await ambilIp();
+      const wifiId = $("pilihWifiUpdate").value;
+      const item = daftarWifi.find(w => String(w.id) === String(wifiId));
+      if (!item) {
+        m.className = "box err";
+        m.textContent = "Pilih nama Wi-Fi terlebih dahulu atau tambahkan Wi-Fi baru.";
+        return;
+      }
+      if (!ipPublik) {
+        m.className = "box err";
+        m.textContent = "IP publik tidak terdeteksi. Klik Cek Ulang IP atau cek koneksi internet.";
+        return;
+      }
+      const r = await api(`office_networks?id=eq.${encodeURIComponent(item.id)}`, {
+        method: "PATCH",
+        headers: { ...hPost, Prefer: "return=representation" },
+        body: JSON.stringify({ public_ip: ipPublik, is_active: true })
+      });
+      if (r.ok) {
+        m.className = "box ok";
+        m.textContent = `IP Wi-Fi "${item.wifi_name}" berhasil diperbarui menjadi ${ipPublik}.`;
+        await muatDaftarWifiCabang();
+        $("pilihWifiUpdate").value = String(item.id);
+        onPilihWifiUpdate();
+      } else {
+        m.className = "box err";
+        m.textContent = "Gagal memperbarui IP Wi-Fi di database.";
+      }
+    }
+
+    async function simpanWifiBaru() {
+      const code = $("tambahWifiCabang").value;
+      const b = mapCabang[code];
+      const nama = $("wifiNama").value.trim();
+      const ip = $("wifiIp").value.trim();
+      const m = $("tambahWifiMsg");
+      m.style.display = "block";
+      if (!b || !nama || !ip) {
+        m.className = "box err";
+        m.textContent = "Pilih cabang, isi Nama Wi-Fi, dan isi Nomor IP.";
+        return;
+      }
+      const r = await api("office_networks", {
+        method: "POST",
+        headers: { ...hPost, Prefer: "return=representation" },
+        body: JSON.stringify({ branch_id: b.id, wifi_name: nama, public_ip: ip, is_active: true })
+      });
+      if (r.ok) {
+        const created = await r.json();
+        m.className = "box ok";
+        m.textContent = `Wi-Fi "${nama}" (${ip}) berhasil ditambahkan ke ${code}.`;
+        $("wifiNama").value = "";
+        $("wifiIp").value = "";
+        toggleFormTambahWifi(false);
+        await muatDaftarWifiCabang();
+        if ($("wifiCabang").value === code && created?.[0]?.id) {
+          $("pilihWifiUpdate").value = String(created[0].id);
+          onPilihWifiUpdate();
+        }
+      } else {
+        m.className = "box err";
+        m.textContent = "Gagal menyimpan Wi-Fi baru.";
+      }
+    }
+
+    async function hapusWifiCabang(wifiId, namaWifi, ipWifi) {
+      if (!confirm(`Hapus Wi-Fi "${namaWifi}" (${ipWifi || "-"})?`)) return;
+      const m = $("tambahWifiMsg");
+      m.style.display = "block";
+      const r = await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, { method: "DELETE" });
+      if (r.ok) {
+        m.className = "box ok";
+        m.textContent = `Wi-Fi "${namaWifi}" (${ipWifi || "-"}) telah dihapus.`;
+        await muatDaftarWifiCabang();
+      } else {
+        m.className = "box err";
+        m.textContent = "Gagal menghapus data Wi-Fi.";
+      }
+    }
+
+    async function toggleAktifWifi(wifiId, nextVal) {
+      await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ is_active: nextVal })
+      });
+      await muatDaftarWifiCabang();
     }
 
     async function bukaHalamanCabang(code, label) {
@@ -839,6 +1212,7 @@
       cabang=code; labelCabang=CAPSUP_CABANG[code] || label;
       qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
       setTema(code); showScr("scrStaf");
+      if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = `<div style="display:flex;justify-content:center">${renderLogoMark(code, "lg")}</div>`;
       updateJamBerjalan();
       $("judulCabang").textContent = labelCabang;
       $("stafAktifBadge").style.display="none";
@@ -869,6 +1243,7 @@
     async function tabAdmin(t) {
       ["Jaringan","Akses","Jadwal","Qr","Rekap"].forEach(k => { $("ad-"+k).classList.toggle("active", k===t); $("a-"+k).classList.toggle("active", k===t); });
       if (t==="Jaringan"||t==="Akses") setTema("MMBC-BGR");
+      if (t==="Jaringan") { tampilkanIpKeUi(); await muatDaftarWifiCabang(); }
       if (t==="Akses") { isiFormKredensialCabang(); renderTabelKredensialCabang(); }
       if (t==="Qr") buatQrCabang();
       if (t==="Jadwal") muatGridAdmin();
@@ -1346,6 +1721,8 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       isAdmin=sessionStorage.getItem("adm_ok")==="1";
+      updateCopyrightYear();
+      mountStaticBranchLogos();
       updateJamBerjalan();
       setInterval(updateJamBerjalan, 1000);
       setTema(""); perbaruiBadgeCabang(); perbaruiLinkWa(); ambilIp(); muatCabang();
