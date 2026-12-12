@@ -304,13 +304,11 @@
     <div id="a-Jaringan" class="panel active">
       <div class="card">
         <div class="card-head">
-          <div><h3 class="card-title">Mode Publik &amp; Sync H+1</h3><div class="card-desc">Atur mode akses jaringan cabang dan sinkronisasi jadwal harian.</div></div>
+          <div><h3 class="card-title">Mode Publik Cabang</h3><div class="card-desc">Atur mode akses jaringan cabang (IP kantor atau mode publik).</div></div>
           <div class="flex-row">
-            <button class="btn btn-soft btn-xs" onclick="syncHplus1()">Sync H+1</button>
             <button class="btn btn-soft btn-xs" onclick="muatCabang()">Refresh</button>
           </div>
         </div>
-        <div id="syncMsg" class="box" style="display:none"></div>
         <div class="tbl-wrap"><table><thead><tr><th>Logo</th><th>Kode</th><th>Unit</th><th>Mode</th><th>Aksi</th></tr></thead><tbody id="tbCabang"></tbody></table></div>
       </div>
 
@@ -933,11 +931,6 @@
     }
     async function togglePublik(code, val) {
       await api(`branches?code=eq.${encodeURIComponent(code)}`, { method:"PATCH", body:JSON.stringify({allow_public_ip:val}) }); muatCabang();
-    }
-    async function syncHplus1() {
-      $("syncMsg").style.display="block";
-      const r = await api("rpc/sinkronkan_harian_hplus1", { method:"POST", body:"{}" });
-      setBox("syncMsg", r.ok?"Sync H+1 berhasil.":"Gagal sync H+1.", r.ok?"ok":"err");
     }
     const kodeCabangDariId = branchId => Object.values(mapCabang).find(b => String(b.id)===String(branchId))?.code || "";
 
