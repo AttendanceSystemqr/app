@@ -75,7 +75,7 @@
     .screen,.panel{display:none}.screen.active,.panel.active{display:block}
     .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}
-    @media (max-width:820px){.grid-3,.branch-search-grid{grid-template-columns:1fr}}
+    @media (max-width:820px){.grid-3{grid-template-columns:1fr}}
     .b-card{padding:20px 16px;border-radius:16px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:152px;border:1px solid #cbd5e1;background:linear-gradient(155deg,#ffffff 0%,#eff6ff 55%,#bfdbfe 100%);border-top:4px solid #1d4ed8;border-bottom:3px solid #eab308;transition:.15s}
     .b-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,23,42,.1)}
     .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
@@ -84,6 +84,7 @@
     .subbar{padding:10px 14px;gap:6px}
     .rekap-inline-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .rekap-inline-controls select,.rekap-inline-controls input{width:auto;margin-top:0;padding:6px 10px;font-size:12.5px}
+    .rekap-section-title{margin:14px 0 6px;font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 
     .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#1e293b}
     .ip-dot{width:7px;height:7px;border-radius:999px;background:#475569}
@@ -115,8 +116,8 @@
     .ok{background:#f1f5f9;color:#0f172a;border-color:#94a3b8}
     .err{background:#f8fafc;color:#334155;border-color:#94a3b8}
 
-    .tbl-wrap{overflow-x:auto;margin-top:8px;border-radius:8px;border:1px solid var(--border)}
-    .tbl-scroll-y{max-height:360px;overflow-y:auto}.tbl-scroll-y thead th{position:sticky;top:0;z-index:2}
+    .tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:8px;border:1px solid var(--border)}
+    .tbl-scroll-y{max-height:380px;overflow-y:auto}.tbl-scroll-y thead th{position:sticky;top:0;z-index:2}
     table{width:100%;border-collapse:collapse;font-size:12px}
     th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:center;white-space:nowrap;vertical-align:middle}
     tbody tr:nth-child(even){background:#f8fafc}tr.row-selected{background:#f1f5f9!important}
@@ -134,12 +135,7 @@
     .thumb-btn:hover{transform:scale(1.06);border-color:#1e293b}
     .thumb-btn img{width:100%;height:100%;object-fit:cover;display:block}
 
-    .staff-block-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px;align-items:start}
-    .staff-block{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff}
-    .staff-block-head{background:#1e293b;color:#f8fafc;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .staff-block-sub{background:#f8fafc;padding:7px 12px;font-size:11px;color:#334155;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-    .branch-search-box{margin-top:8px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
-    .branch-search-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+    .branch-search-box{margin-top:8px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
     .qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
     .qr-item{border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
     .qr-item canvas,.qr-item img{margin:4px auto;display:block}
@@ -445,13 +441,13 @@
         <div class="card-head">
           <div class="flex-row">
             <span id="rekapAdminLogoBadge"></span>
-            <span class="card-desc" id="rekapModeLabel" style="margin:0">Rekap Kehadiran Bulanan</span>
+            <span class="card-desc" id="rekapModeLabel" style="margin:0">Rekap Bulanan Cabang</span>
           </div>
           <div class="rekap-inline-controls">
             <select id="fCabang" aria-label="Pilih Cabang" onchange="muatRekapAdmin()">
-              <option value="SKJ">SKJ (Fokus Hitung Jam)</option>
               <option value="MMBC-BGR">MMBC Bogor</option>
               <option value="MMBC-PDG">MMBC Padang</option>
+              <option value="SKJ">SKJ</option>
             </select>
             <select id="fBulanSelect" aria-label="Pilih Bulan" onchange="syncBulanDariSelect()"></select>
             <input id="fBulan" type="month" aria-label="Bulan dan Tahun" onchange="syncBulanDariInput()" />
@@ -462,42 +458,44 @@
           </div>
         </div>
 
-        <div id="areaSkjRekap">
-          <div class="branch-search-box">
-            <div class="flex-row" style="justify-content:space-between">
-              <div class="flex-row" style="flex:1;min-width:220px">
-                <input id="cariSkjInput" type="text" placeholder="Cari nama atau ID SKJ..." style="max-width:240px;margin:0" oninput="renderSkjView()" />
-                <label style="margin:0;display:inline-flex;align-items:center;gap:6px"><input id="chkSembunyiKosong" type="checkbox" style="width:auto;margin:0" checked onchange="renderSkjView()" /><span>Sembunyikan kosong</span></label>
-              </div>
-              <div class="flex-row">
-                <button id="btnModeSatu" class="btn btn-xs active" onclick="setModeSkj('single')">1 Staf</button>
-                <button id="btnModeSemua" class="btn btn-xs" onclick="setModeSkj('all')">Semua</button>
-                <button class="btn btn-soft btn-xs" onclick="exportExcelSkj('view')">Export Excel</button>
-              </div>
-            </div>
+        <div class="branch-search-box">
+          <div class="flex-row" style="justify-content:space-between">
+            <input id="cariRekapInput" type="text" placeholder="Cari nama atau ID staf..." style="max-width:260px;margin:0" oninput="renderRekapBulanan()" />
+            <button class="btn btn-soft btn-xs" onclick="exportExcelRekapBulanan()">Export Excel</button>
           </div>
-          <div class="tbl-wrap tbl-scroll-y"><table><thead><tr><th>Nama Staf</th><th>ID</th><th>Bulan</th><th>Hari Hadir</th><th>Total Jam</th><th>Estimasi Gaji</th><th>Detail</th></tr></thead><tbody id="tbRingkasanJam"></tbody></table></div>
-          <div id="blokRekapStaf" class="staff-block-grid"></div>
         </div>
 
-        <div id="areaCabangStatus" style="display:none">
-          <div class="branch-search-box">
-            <div class="flex-row" style="justify-content:space-between">
-              <strong id="judulCariStafCabang" style="font-size:13px">Laporan Kehadiran &amp; Status Bulanan</strong>
-              <div class="flex-row">
-                <button id="btnCabModeSatu" class="btn btn-xs active" onclick="setModeCabang('single')">1 Staf</button>
-                <button id="btnCabModeSemua" class="btn btn-xs" onclick="setModeCabang('all')">Semua</button>
-                <button class="btn btn-soft btn-xs" onclick="exportExcelCabang()">Export Excel</button>
-              </div>
-            </div>
-            <div class="branch-search-grid">
-              <div><label style="margin-top:0">Cari Nama / ID</label><input id="cariNamaStafInput" type="text" oninput="filterDropdownStafCabang()" /></div>
-              <div><label style="margin-top:0">Pilih Staf</label><select id="pilihStafCabangSelect" onchange="pilihDropdownStafCabang()"></select></div>
-              <div><label style="margin-top:0">Filter Status</label><select id="filterStatusCabangSelect" onchange="renderReportStafCabang()"><option value="ALL">Semua Status</option><option value="Terlambat">Terlambat</option><option value="Tidak Absen Masuk">Tidak Absen Masuk</option><option value="Tidak Absen Pulang">Tidak Absen Pulang</option><option value="Hadir Lengkap">Hadir Lengkap</option></select></div>
-            </div>
-          </div>
-          <div class="tbl-wrap tbl-scroll-y"><table><thead><tr><th>Staf</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Tanpa Masuk</th><th>Tanpa Pulang</th><th>Terlambat</th><th>Detail</th></tr></thead><tbody id="tbRingkasanCabang"></tbody></table></div>
-          <div id="reportStafCabangBox" class="staff-block-grid"></div>
+        <div class="rekap-section-title">
+          <span>Rekap Per Staf Per Bulan</span>
+          <span class="card-desc" id="infoRingkasanBulan" style="margin:0">-</span>
+        </div>
+        <div class="tbl-wrap tbl-scroll-y" style="max-height:290px">
+          <table>
+            <thead id="thRekapPerStaf"></thead>
+            <tbody id="tbRekapPerStaf"></tbody>
+          </table>
+        </div>
+
+        <div class="rekap-section-title">
+          <span>Semua Absen Masuk &amp; Pulang (1 Bulan)</span>
+          <span class="card-desc" id="infoJumlahAbsenBulan" style="margin:0">-</span>
+        </div>
+        <div class="tbl-wrap tbl-scroll-y" style="max-height:420px">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Nama Staf</th>
+                <th>Masuk</th>
+                <th>Pulang</th>
+                <th>Durasi</th>
+                <th>Status</th>
+                <th>Foto</th>
+                <th>Edit</th>
+              </tr>
+            </thead>
+            <tbody id="tbSemuaAbsenBulan"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -580,8 +578,7 @@
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",staff:[],sched:{},telat:{}}, editTarget=null;
-    let cabangStatusCache={cabang:"",ym:"",labelBulan:"",stafList:[],absenMap:{},jadwalMap:{},selectedId:"",mode:"single"};
-    let skjCache={listStaf:[],labelBln:"",ym:"",tarif:0,selectedId:"",mode:"single"};
+    let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
 
     const $ = id => document.getElementById(id);
     const tglWib = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -595,14 +592,7 @@
     const getLokasiAktif = () => ($("lokasiSelect")?.value || (isSkjCode(cabang) ? "Kedai" : "Kantor")).trim();
     const normCode = v => String(v || "").trim().toUpperCase();
     const normDate = v => String(v || "").slice(0, 10);
-    const ambilFotoRow = row =>
-  row?.foto_selfie ||
-  row?.foto_url ||
-  row?.selfie_url ||
-  row?.photo_url ||
-  row?.selfie ||
-  row?.foto ||
-  "";
+    const ambilFotoRow = row => row?.foto_selfie || row?.foto_url || row?.selfie_url || row?.photo_url || row?.selfie || row?.foto || "";
 
     function siapkanOpsiLokasiCabang(code) {
       const sel = $("lokasiSelect"); if (!sel) return;
@@ -764,7 +754,6 @@
       return Math.max(0,(b-a)-Math.max(0,Number(rehat)||0));
     };
     const fmtDurasi = min => { const m=Math.max(0,Math.round(Number(min)||0)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
-    const fmtRehat = min => Number(min)>0 ? fmtDurasi(min) : "-";
 
     const ambilSemuaKoreksi = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KOREKSI_KEY)||"{}")||{}; } catch { return {}; } };
     const getKoreksiRow = (code, tgl) => ambilSemuaKoreksi()[`${normCode(code)}_${normDate(tgl)}`] || null;
@@ -1178,150 +1167,199 @@
       }).join("") || `<tr><td colspan="9">Belum ada data log harian untuk ${labelCabang||cabang}</td></tr>`;
     }
 
-    function tentukanStatusBulananCabang(tgl, jadwalCode, jamMasuk, jamPulang, statusShift) {
-      const upSched=String(jadwalCode||"").toUpperCase(), rawStatus=String(statusShift||"").trim(), isLate=/terlambat|telat|late/i.test(rawStatus);
-      const shiftLabel=(jadwalCode&&jadwalCode!=="-")?String(jadwalCode):((rawStatus&&rawStatus!=="-")?rawStatus:"Hadir");
-      if (!jamMasuk && !jamPulang) {
-        if (["OFF","LIBUR"].includes(upSched)) return { label:"Libur", cls:"p-off", group:"Libur", isLate:false };
-        if (["CUTI","CD","CL"].includes(upSched)) return { label:"Cuti", cls:"p-cuti", group:"Libur", isLate:false };
-        return { label:"Tidak Absen Masuk", cls:"p-off", group:"Tidak Absen Masuk", isLate:false };
+    function formatStatusAbsenBulanan(jamMasuk, jamPulang, statusShift) {
+      const raw = String(statusShift || "").trim();
+      const isLate = /terlambat|telat|late/i.test(raw);
+      if (jamMasuk && !jamPulang) {
+        return { label: isLate ? "Telat · TAP" : "TAP", cls: "p-cuti", isLate, isTap: true };
       }
-      if (jamMasuk && !jamPulang) return { label:isLate?`${shiftLabel} · Terlambat & Tdk Pulang`:"Tidak Absen Pulang", cls:"p-cuti", group:"Tidak Absen Pulang", isLate };
-      if (!jamMasuk && jamPulang) return { label:"Tidak Absen Masuk", cls:"p-off", group:"Tidak Absen Masuk", isLate:false };
-      return isLate ? { label:`${shiftLabel} · Terlambat`, cls:"p-off", group:"Hadir Lengkap", isLate:true } : { label:shiftLabel, cls:"p-on", group:"Hadir Lengkap", isLate:false };
-    }
-    function setModeCabang(mode) { cabangStatusCache.mode=mode; $("btnCabModeSatu").classList.toggle("active",mode==="single"); $("btnCabModeSemua").classList.toggle("active",mode==="all"); renderReportStafCabang(); }
-    function pilihDetailCabang(stafId) { cabangStatusCache.selectedId=String(stafId); $("pilihStafCabangSelect").value=String(stafId); setModeCabang("single"); $("reportStafCabangBox").scrollIntoView({behavior:"smooth",block:"nearest"}); }
-    const pilihDropdownStafCabang = () => { cabangStatusCache.selectedId=$("pilihStafCabangSelect").value; renderReportStafCabang(); };
-    function hitungRekapStafCabang(st) {
-      const kd=normCode(st.staff_code), [y,m]=cabangStatusCache.ym.split("-").map(Number), days=new Date(y,m,0).getDate(), today=tglWib();
-      let jmlLengkap=0, jmlTanpaMasuk=0, jmlTanpaPulang=0, jmlTerlambat=0, jmlLibur=0; const rows=[];
-      for (let d=days; d>=1; d--) {
-        const tgl=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; if (tgl>today) continue;
-        const abs=(cabangStatusCache.absenMap[kd]||{})[tgl]||null, kor=getKoreksiRow(kd,tgl);
-        const jm=kor?.jam_masuk??abs?.jam_masuk??null, jp=kor?.jam_pulang??abs?.jam_pulang??null;
-        const fotoUrl=ambilFotoRow(abs);
-        const stInfo=tentukanStatusBulananCabang(tgl,(cabangStatusCache.jadwalMap[st.id]||{})[tgl]||"-",jm,jp,abs?.status_shift);
-        if (stInfo.group==="Tidak Absen Masuk") jmlTanpaMasuk++; else if (stInfo.group==="Tidak Absen Pulang") jmlTanpaPulang++; else if (stInfo.group==="Libur") jmlLibur++; else jmlLengkap++;
-        if (stInfo.isLate) jmlTerlambat++;
-        rows.push({ tgl, tglSingkat:`${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}/${String(y).slice(-2)}`, masuk:jm?fmtJamMenit(jm):"-", pulang:jp?fmtJamMenit(jp):"-", hasMasuk:Boolean(jm), hasPulang:Boolean(jp), fotoUrl, stInfo });
+      if (!jamMasuk && jamPulang) {
+        return { label: "Tanpa Masuk", cls: "p-off", isLate: false, isTap: false };
       }
-      return { jmlLengkap, jmlTanpaMasuk, jmlTanpaPulang, jmlTerlambat, jmlLibur, rows };
-    }
-    function filterDropdownStafCabang() {
-      const q=$("cariNamaStafInput").value.trim().toLowerCase(), sel=$("pilihStafCabangSelect");
-      const cocok=cabangStatusCache.stafList.filter(s=>String(s.full_name||"").toLowerCase().includes(q)||String(s.staff_code||"").toLowerCase().includes(q));
-      if (!cocok.length) { sel.innerHTML=`<option value="">-- Tidak ada --</option>`; $("tbRingkasanCabang").innerHTML=`<tr><td colspan="8">Nama staf tidak ditemukan.</td></tr>`; $("reportStafCabangBox").innerHTML=`<div class="box err">Nama staf tidak ditemukan.</div>`; return; }
-      sel.innerHTML=cocok.map(s=>`<option value="${escAttr(s.id)}">${escAttr(s.full_name)} (${escAttr(s.staff_code)})</option>`).join("");
-      if (!cocok.some(x=>String(x.id)===String(cabangStatusCache.selectedId))) cabangStatusCache.selectedId=String(cocok[0].id);
-      sel.value=cabangStatusCache.selectedId; renderReportStafCabang();
-    }
-    function renderReportStafCabang() {
-      const q=$("cariNamaStafInput").value.trim().toLowerCase(), filterStatus=$("filterStatusCabangSelect").value||"ALL", box=$("reportStafCabangBox");
-      const cocok=cabangStatusCache.stafList.filter(s=>String(s.full_name||"").toLowerCase().includes(q)||String(s.staff_code||"").toLowerCase().includes(q));
-      if (!cocok.length) { $("tbRingkasanCabang").innerHTML=`<tr><td colspan="8">Tidak ada data pada ${escAttr(cabangStatusCache.labelBulan)}</td></tr>`; box.innerHTML=`<div class="box err">Nama staf tidak ditemukan.</div>`; return; }
-      const ringkasan=cocok.map(s=>({st:s,rekap:hitungRekapStafCabang(s)}));
-      $("tbRingkasanCabang").innerHTML=ringkasan.map(({st,rekap})=>{
-        const isSel=cabangStatusCache.mode==="single"&&String(st.id)===String(cabangStatusCache.selectedId);
-        return `<tr class="${isSel?"row-selected":""}"><td class="sticky-n">${escAttr(st.full_name)}</td><td><b>${escAttr(st.staff_code)}</b></td><td>${escAttr(cabangStatusCache.labelBulan)}</td>
-          <td><b>${rekap.jmlLengkap} hr</b></td><td><span class="pill ${rekap.jmlTanpaMasuk>0?"p-on":""}">${rekap.jmlTanpaMasuk}x</span></td>
-          <td><span class="pill ${rekap.jmlTanpaPulang>0?"p-on":""}">${rekap.jmlTanpaPulang}x</span></td><td><span class="pill ${rekap.jmlTerlambat>0?"p-on":""}">${rekap.jmlTerlambat}x</span></td>
-          <td><button class="btn btn-xs ${isSel?"btn-p":""}" onclick="pilihDetailCabang('${escAttr(st.id)}')">${isSel?"Terpilih":"Detail"}</button></td></tr>`;
-      }).join("");
-      const cards=cabangStatusCache.mode==="single"?ringkasan.filter(x=>String(x.st.id)===String(cabangStatusCache.selectedId)):ringkasan;
-      box.innerHTML=cards.map(({st,rekap})=>{
-        const fRows=rekap.rows.filter(r=>filterStatus==="ALL"||(filterStatus==="Terlambat"?r.stInfo.isLate:r.stInfo.group===filterStatus));
-        const body=fRows.map(r=>`<tr><td>${r.tglSingkat}</td><td>${r.hasMasuk?r.masuk:"<span class='pill'>-</span>"}</td><td>${r.hasPulang?r.pulang:"<span class='pill'>-</span>"}</td><td>${renderFotoAdminCell(r.fotoUrl,st.full_name,r.tglSingkat)}</td><td><span class="pill ${r.stInfo.cls}">${escAttr(r.stInfo.label)}</span></td></tr>`).join("");
-        return `<div class="staff-block"><div class="staff-block-head"><div><div style="font-weight:700;font-size:14px">${escAttr(st.full_name)}</div><div style="font-size:11px;opacity:.85">${escAttr(st.staff_code)} · ${escAttr(cabangStatusCache.labelBulan)}</div></div><span class="pill p-on">${rekap.jmlLengkap} Hadir</span></div>
-          <div class="staff-block-sub"><span>Tanpa Masuk: <b>${rekap.jmlTanpaMasuk}</b></span><span>Tanpa Pulang: <b>${rekap.jmlTanpaPulang}</b></span><span>Terlambat: <b>${rekap.jmlTerlambat}</b></span></div>
-          <div class="tbl-wrap tbl-scroll-y" style="margin:0;border:none;border-radius:0"><table><thead><tr><th>Tanggal</th><th>Masuk</th><th>Pulang</th><th>Foto</th><th>Status</th></tr></thead><tbody>${body||`<tr><td colspan="5" style="color:var(--muted)">Tidak ada data</td></tr>`}</tbody></table></div></div>`;
-      }).join("");
-    }
-    function downloadXls(html, filename) {
-      const blob=new Blob(["\ufeff"+html],{type:"application/vnd.ms-excel;charset=utf-8;"}), url=URL.createObjectURL(blob), a=document.createElement("a");
-      a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    }
-    function exportExcelCabang() {
-      const q=$("cariNamaStafInput").value.trim().toLowerCase(), filterStatus=$("filterStatusCabangSelect").value||"ALL";
-      const cocok=cabangStatusCache.stafList.filter(s=>String(s.full_name||"").toLowerCase().includes(q)||String(s.staff_code||"").toLowerCase().includes(q));
-      if (!cocok.length) return alert("Tidak ada data untuk di-export.");
-      const sum=cocok.map(st=>{const r=hitungRekapStafCabang(st);return `<tr><td>${escExcel(st.full_name)}</td><td>${escExcel(st.staff_code)}</td><td>${escExcel(cabangStatusCache.labelBulan)}</td><td>${r.jmlLengkap}</td><td>${r.jmlTanpaMasuk}</td><td>${r.jmlTanpaPulang}</td><td>${r.jmlTerlambat}</td><td>${r.jmlLibur}</td></tr>`;}).join("");
-      const det=[];
-      cocok.forEach(st=>hitungRekapStafCabang(st).rows.filter(r=>filterStatus==="ALL"||(filterStatus==="Terlambat"?r.stInfo.isLate:r.stInfo.group===filterStatus)).forEach(r=>det.push(`<tr><td>${escExcel(st.staff_code)}</td><td>${escExcel(st.full_name)}</td><td>${escExcel(cabangStatusCache.labelBulan)}</td><td>${escExcel(r.tgl)}</td><td>${escExcel(r.masuk)}</td><td>${escExcel(r.pulang)}</td><td>${escExcel(r.stInfo.label)}</td><td>${escExcel(r.fotoUrl||"-")}</td></tr>`)));
-      downloadXls(`<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr><th>Staf</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Tanpa Masuk</th><th>Tanpa Pulang</th><th>Terlambat</th><th>Libur/Cuti</th></tr></thead><tbody>${sum}</tbody></table><br/><table border="1"><thead><tr><th>ID</th><th>Nama</th><th>Bulan</th><th>Tanggal</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Link Foto</th></tr></thead><tbody>${det.join("")}</tbody></table></body></html>`,`Rekap_${cabangStatusCache.cabang||"Cabang"}_${cabangStatusCache.ym||ymWib()}.xls`);
+      if (isLate) {
+        return { label: raw || "Terlambat", cls: "p-off", isLate: true, isTap: false };
+      }
+      return { label: raw && raw !== "-" ? raw : "Hadir", cls: "p-on", isLate: false, isTap: false };
     }
 
-    function setModeSkj(mode) { skjCache.mode=mode; $("btnModeSatu").classList.toggle("active",mode==="single"); $("btnModeSemua").classList.toggle("active",mode==="all"); renderSkjView(); }
-    function pilihDetailSkj(idStaf) { skjCache.selectedId=idStaf; setModeSkj("single"); $("blokRekapStaf").scrollIntoView({behavior:"smooth",block:"nearest"}); }
-    function exportExcelSkj(scope="view", targetStaffId="") {
-      const q=$("cariSkjInput").value.trim().toLowerCase(), hideEmpty=$("chkSembunyiKosong").checked;
-      let list=skjCache.listStaf.filter(st=>String(st.nama_staf||"").toLowerCase().includes(q)||String(st.id_staf||"").toLowerCase().includes(q));
-      if (targetStaffId) list=list.filter(st=>st.id_staf===targetStaffId);
-      else if (scope==="view"&&skjCache.mode==="single"&&skjCache.selectedId) list=list.filter(st=>st.id_staf===skjCache.selectedId);
-      if (!list.length) return alert("Tidak ada data SKJ.");
-      const sum=list.map(st=>{const jd=Number((st.totalMenit/60).toFixed(2));return `<tr><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.id_staf)}</td><td>${escExcel(st.bulan)}</td><td>${st.hariHadir}</td><td>${fmtDurasi(st.totalMenit)}</td><td>${jd}</td><td>${skjCache.tarif}</td><td>${skjCache.tarif>0?Math.round(jd*skjCache.tarif):0}</td></tr>`;}).join("");
-      const det=[];
-      list.forEach(st=>(hideEmpty?st.logs.filter(lg=>lg.jam_masuk||lg.jam_pulang||Number(lg.rehat_menit||0)>0):st.logs).forEach(lg=>det.push(`<tr><td>${escExcel(st.id_staf)}</td><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.bulan)}</td><td>${escExcel(lg.tanggal)}</td><td>${lg.jam_masuk?fmtJamMenit(lg.jam_masuk):"-"}</td><td>${lg.jam_pulang?fmtJamMenit(lg.jam_pulang):"-"}</td><td>${Number(lg.rehat_menit||0)}</td><td>${lg.menit>0?fmtDurasi(lg.menit):"00:00"}</td><td>${lg.menit>0?Number((lg.menit/60).toFixed(2)):0}</td><td>${escExcel(ambilFotoRow(lg)||"-")}</td></tr>`)));
-      downloadXls(`<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr><th>Nama</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Jam</th><th>Desimal</th><th>Tarif</th><th>Gaji</th></tr></thead><tbody>${sum}</tbody></table><br/><table border="1"><thead><tr><th>ID</th><th>Nama</th><th>Bulan</th><th>Tanggal</th><th>In</th><th>Out</th><th>Rehat</th><th>Total</th><th>Desimal</th><th>Link Foto</th></tr></thead><tbody>${det.join("")}</tbody></table></body></html>`,`Rekap_SKJ_${targetStaffId?targetStaffId+"_":""}${skjCache.ym||ymWib()}.xls`);
+    function downloadXls(html, filename) {
+      const blob = new Blob(["\ufeff"+html],{type:"application/vnd.ms-excel;charset=utf-8;"}), url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
-    function renderSkjView() {
-      const q=$("cariSkjInput").value.trim().toLowerCase(), hideEmpty=$("chkSembunyiKosong").checked;
-      const filtered=skjCache.listStaf.filter(st=>String(st.nama_staf||"").toLowerCase().includes(q)||String(st.id_staf||"").toLowerCase().includes(q));
-      if (!filtered.some(s=>s.id_staf===skjCache.selectedId)) skjCache.selectedId=filtered[0]?.id_staf||"";
-      $("tbRingkasanJam").innerHTML=filtered.map(st=>{
-        const isSel=skjCache.mode==="single"&&st.id_staf===skjCache.selectedId, gaji=skjCache.tarif>0?rp(Math.round((st.totalMenit/60)*skjCache.tarif)):"-";
-        return `<tr class="${isSel?"row-selected":""}"><td class="sticky-n">${escAttr(st.nama_staf)}</td><td><b>${escAttr(st.id_staf)}</b></td><td>${escAttr(st.bulan)}</td><td>${st.hariHadir} hr</td><td><b>${fmtDurasi(st.totalMenit)}</b></td><td><b>${gaji}</b></td><td><button class="btn btn-xs ${isSel?"btn-p":""}" onclick="pilihDetailSkj('${escAttr(st.id_staf)}')">${isSel?"Terpilih":"Detail"}</button></td></tr>`;
-      }).join("")||`<tr><td colspan="7">Tidak ada data pada ${skjCache.labelBln}</td></tr>`;
-      const targetList=skjCache.mode==="single"?filtered.filter(st=>st.id_staf===skjCache.selectedId):filtered;
-      $("blokRekapStaf").innerHTML=targetList.map(st=>{
-        const logs=hideEmpty?st.logs.filter(lg=>lg.jam_masuk||lg.jam_pulang||Number(lg.rehat_menit||0)>0):st.logs;
-        const rows=logs.map(lg=>{
-          const fotoUrl=ambilFotoRow(lg);
-          return `<tr><td>${lg.tanggal}</td><td>${fmtJamMenit(lg.jam_masuk)}</td><td>${fmtJamMenit(lg.jam_pulang)}</td><td>${fmtRehat(lg.rehat_menit)}</td><td><b>${lg.menit>0?fmtDurasi(lg.menit):"-"}</b></td><td>${renderFotoAdminCell(fotoUrl,st.nama_staf,lg.tanggal)}</td><td><button class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(st.id_staf)}','${escAttr(st.nama_staf)}','${escAttr(lg.tanggal)}','${escAttr(lg.jam_masuk||"")}','${escAttr(lg.jam_pulang||"")}',${Number(lg.rehat_menit||0)})">Edit</button></td></tr>`;
-        }).join("");
-        return `<div class="staff-block"><div class="staff-block-head"><div><div style="font-weight:700;font-size:14px">${escAttr(st.nama_staf)}</div><div style="font-size:11px;opacity:.8">${escAttr(st.id_staf)} · ${escAttr(skjCache.labelBln)}</div></div><div class="flex-row" style="gap:6px"><button class="btn btn-soft btn-xs" onclick="exportExcelSkj('staff','${escAttr(st.id_staf)}')">Excel</button><span class="pill p-on">${fmtDurasi(st.totalMenit)}</span></div></div>
-          <div class="staff-block-sub"><span>Bulan: <b>${escAttr(skjCache.labelBln)}</b></span><span>Hadir: <b>${st.hariHadir} hari</b></span></div>
-          <div class="tbl-wrap tbl-scroll-y" style="margin:0;border:none;border-radius:0"><table><thead><tr><th>Tanggal</th><th>In</th><th>Out</th><th>Rehat</th><th>Total</th><th>Foto</th><th>Edit</th></tr></thead><tbody>${rows||`<tr><td colspan="7" style="color:var(--muted)">Tidak ada data</td></tr>`}</tbody></table></div></div>`;
+
+    function renderRekapBulanan() {
+      const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
+      const showGaji = rekapBulanCache.isSkj && rekapBulanCache.tarif > 0;
+
+      const summaryFiltered = rekapBulanCache.staffSummary.filter(st =>
+        !q || String(st.nama_staf || "").toLowerCase().includes(q) || String(st.id_staf || "").toLowerCase().includes(q)
+      );
+
+      $("thRekapPerStaf").innerHTML = `<tr>
+        <th>Nama Staf</th>
+        <th>ID</th>
+        <th>Bulan</th>
+        <th>Hadir</th>
+        <th>Telat</th>
+        <th>TAP</th>
+        <th>Total Jam</th>
+        ${showGaji ? `<th>Estimasi Gaji</th>` : ``}
+      </tr>`;
+
+      $("tbRekapPerStaf").innerHTML = summaryFiltered.map(st => {
+        const jamDesimal = Number((st.totalMenit / 60).toFixed(2));
+        const gajiStr = rp(Math.round(jamDesimal * rekapBulanCache.tarif));
+        return `<tr>
+          <td class="sticky-n">${escAttr(st.nama_staf)}</td>
+          <td><b>${escAttr(st.id_staf)}</b></td>
+          <td>${escAttr(rekapBulanCache.labelBln)}</td>
+          <td><b>${st.hadir}</b></td>
+          <td><span class="pill ${st.telat > 0 ? "p-on" : ""}">${st.telat}</span></td>
+          <td><span class="pill ${st.tap > 0 ? "p-cuti" : ""}">${st.tap}</span></td>
+          <td><b>${fmtDurasi(st.totalMenit)}</b></td>
+          ${showGaji ? `<td><b>${gajiStr}</b></td>` : ``}
+        </tr>`;
+      }).join("") || `<tr><td colspan="${showGaji ? 8 : 7}">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+
+      const absenFiltered = rekapBulanCache.absenRows.filter(r =>
+        !q || String(r.nama_staf || "").toLowerCase().includes(q) || String(r.id_staf || "").toLowerCase().includes(q)
+      );
+
+      $("tbSemuaAbsenBulan").innerHTML = absenFiltered.map(r => {
+        const durStr = r.menit > 0 ? fmtDurasi(r.menit) : "-";
+        return `<tr>
+          <td>${escAttr(r.tanggal)}</td>
+          <td class="sticky-n">${escAttr(r.nama_staf)} <span style="font-weight:400;color:var(--muted)">(${escAttr(r.id_staf)})</span></td>
+          <td>${r.jam_masuk ? fmtJamMenit(r.jam_masuk) : `<span class="pill">-</span>`}</td>
+          <td>${r.jam_pulang ? fmtJamMenit(r.jam_pulang) : `<span class="pill">-</span>`}</td>
+          <td><b>${durStr}</b></td>
+          <td><span class="pill ${r.statusInfo.cls}">${escAttr(r.statusInfo.label)}</span></td>
+          <td>${renderFotoAdminCell(r.fotoUrl, r.nama_staf, r.tanggal)}</td>
+          <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(r.id_staf)}','${escAttr(r.nama_staf)}','${escAttr(r.tanggal)}','${escAttr(r.jam_masuk||"")}','${escAttr(r.jam_pulang||"")}',${Number(r.rehat_menit||0)})">Edit</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="8">Belum ada data absen masuk/pulang pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+
+      if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${CAPSUP_CABANG[rekapBulanCache.cabang] || rekapBulanCache.cabang} · ${rekapBulanCache.labelBln} (${summaryFiltered.length} staf)`;
+      if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${absenFiltered.length} catatan absen`;
+    }
+
+    function exportExcelRekapBulanan() {
+      const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
+      const summaryFiltered = rekapBulanCache.staffSummary.filter(st =>
+        !q || String(st.nama_staf || "").toLowerCase().includes(q) || String(st.id_staf || "").toLowerCase().includes(q)
+      );
+      const absenFiltered = rekapBulanCache.absenRows.filter(r =>
+        !q || String(r.nama_staf || "").toLowerCase().includes(q) || String(r.id_staf || "").toLowerCase().includes(q)
+      );
+      if (!summaryFiltered.length && !absenFiltered.length) return alert("Tidak ada data untuk di-export.");
+
+      const showGaji = rekapBulanCache.isSkj && rekapBulanCache.tarif > 0;
+      const sumHtml = summaryFiltered.map(st => {
+        const jamDes = Number((st.totalMenit / 60).toFixed(2));
+        const gaji = Math.round(jamDes * rekapBulanCache.tarif);
+        return `<tr><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.id_staf)}</td><td>${escExcel(rekapBulanCache.labelBln)}</td><td>${st.hadir}</td><td>${st.telat}</td><td>${st.tap}</td><td>${fmtDurasi(st.totalMenit)}</td>${showGaji ? `<td>${gaji}</td>` : ``}</tr>`;
       }).join("");
+
+      const detHtml = absenFiltered.map(r =>
+        `<tr><td>${escExcel(r.tanggal)}</td><td>${escExcel(r.nama_staf)}</td><td>${escExcel(r.id_staf)}</td><td>${r.jam_masuk ? fmtJamMenit(r.jam_masuk) : "-"}</td><td>${r.jam_pulang ? fmtJamMenit(r.jam_pulang) : "-"}</td><td>${r.menit > 0 ? fmtDurasi(r.menit) : "-"}</td><td>${escExcel(r.statusInfo.label)}</td><td>${escExcel(r.fotoUrl || "-")}</td></tr>`
+      ).join("");
+
+      downloadXls(
+        `<html><head><meta charset="UTF-8"/></head><body>
+          <table border="1"><thead><tr><th>Nama Staf</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji ? `<th>Estimasi Gaji</th>` : ``}</tr></thead><tbody>${sumHtml}</tbody></table>
+          <br/>
+          <table border="1"><thead><tr><th>Tanggal</th><th>Nama Staf</th><th>ID</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Link Foto</th></tr></thead><tbody>${detHtml}</tbody></table>
+        </body></html>`,
+        `Rekap_${rekapBulanCache.cabang}_${rekapBulanCache.ym || ymWib()}.xls`
+      );
     }
 
     async function muatRekapAdmin() {
-      const c=$("fCabang").value||"SKJ"; setTema(c);
-      if ($("rekapAdminLogoBadge")) $("rekapAdminLogoBadge").innerHTML=renderBranchLogoBadge(c);
-      const isSkjMode=String(c).toUpperCase()==="SKJ", ym=$("fBulan").value||$("fBulanSelect")?.value||ymWib();
+      const c = $("fCabang").value || "MMBC-BGR";
+      setTema(c);
+      if ($("rekapAdminLogoBadge")) $("rekapAdminLogoBadge").innerHTML = renderBranchLogoBadge(c);
+
+      const ym = $("fBulan").value || $("fBulanSelect")?.value || ymWib();
       siapkanDropdownBulanRekap(ym);
-      const labelBln=namaBulanYm(ym), tarif=Math.max(0,Number($("tarifPerJam").value)||0);
-      const [y,m]=ym.split("-").map(Number), days=new Date(y,m,0).getDate(), d1=`${y}-${String(m).padStart(2,"0")}-01`, d2=`${y}-${String(m).padStart(2,"0")}-${String(days).padStart(2,"0")}`;
-      $("areaSkjRekap").style.display=isSkjMode?"block":"none"; $("areaCabangStatus").style.display=isSkjMode?"none":"block";
-      if ($("wrapTarifJam")) $("wrapTarifJam").style.display=isSkjMode?"inline-flex":"none";
-      if ($("rekapModeLabel")) $("rekapModeLabel").textContent=isSkjMode?`Rekap Jam Kerja & Estimasi Gaji · ${labelBln}`:`Rekap Kehadiran & Status · ${labelBln}`;
+
+      const isSkjMode = String(c).toUpperCase() === "SKJ";
+      const labelBln = namaBulanYm(ym);
+      const tarif = Math.max(0, Number($("tarifPerJam")?.value) || 0);
+      if ($("wrapTarifJam")) $("wrapTarifJam").style.display = isSkjMode ? "inline-flex" : "none";
+      if ($("rekapModeLabel")) $("rekapModeLabel").textContent = `Rekap Bulanan · ${CAPSUP_CABANG[c] || c} (${labelBln})`;
+
+      const [y, m] = ym.split("-").map(Number);
+      const days = new Date(y, m, 0).getDate();
+      const d1 = `${y}-${String(m).padStart(2, "0")}-01`;
+      const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
+
       if (!mapCabang[c]?.id) await muatCabang();
-      const bId=mapCabang[c]?.id||"";
-      const stRes=await api("staff?select=id,staff_code,full_name,branch_id,is_active&order=staff_code.asc");
-      const activeStaff=(stRes.ok?await stRes.json():[]).filter(s=>s.is_active!==false);
-      const fStaff=activeStaff.filter(s=>(bId&&String(s.branch_id)===String(bId))||cocokCabang(s,c));
-      const staffList=fStaff.length?fStaff:activeStaff.filter(s=>cocokCabang(s,c));
-      const rkRes=await api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc`);
-      const rows=(rkRes.ok?await rkRes.json():[]).filter(x=>cocokCabang(x,c));
-      if (!isSkjMode) {
-        const scRes=await api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`);
-        const jadwalMap={}; (scRes.ok?await scRes.json():[]).forEach(x=>(jadwalMap[x.staff_id]||={})[normDate(x.work_date)]=x.shift_code);
-        const absenMap={}; rows.forEach(x=>{const kd=normCode(x.id_staf||x.staff_code), tg=normDate(x.tanggal); if(kd&&tg)(absenMap[kd]||={})[tg]=x;});
-        cabangStatusCache={cabang:c,ym,labelBulan:labelBln,stafList:staffList,absenMap,jadwalMap,selectedId:staffList[0]?.id?String(staffList[0].id):"",mode:cabangStatusCache.mode||"single"};
-        $("judulCariStafCabang").textContent=`Laporan Kehadiran & Status Bulanan · ${labelBln}`;
-        filterDropdownStafCabang(); return;
-      }
-      const grup={};
-      staffList.forEach(s=>{const kd=normCode(s.staff_code); if(!kd)return; grup[kd]={id_staf:kd,nama_staf:s.full_name||kd,bulan:labelBln,hariHadir:0,totalMenit:0,logs:[]};});
-      rows.forEach(x=>{
-        const kd=normCode(x.id_staf||x.staff_code), tg=normDate(x.tanggal); if(!kd||!tg)return;
-        grup[kd]||={id_staf:kd,nama_staf:x.nama_staf||x.full_name||kd,bulan:labelBln,hariHadir:0,totalMenit:0,logs:[]};
-        const kor=getKoreksiRow(kd,tg), jm=kor?.jam_masuk??x.jam_masuk, jp=kor?.jam_pulang??x.jam_pulang, rm=kor?.rehat_menit??0, menit=hitungMenitKerja(jm,jp,rm);
-        if (jm) grup[kd].hariHadir+=1; grup[kd].totalMenit+=menit;
-        grup[kd].logs.push({...x,tanggal:tg,jam_masuk:jm,jam_pulang:jp,rehat_menit:rm,menit});
+      const bId = mapCabang[c]?.id || "";
+
+      const stRes = await api("staff?select=id,staff_code,full_name,branch_id,is_active&order=staff_code.asc");
+      const activeStaff = (stRes.ok ? await stRes.json() : []).filter(s => s.is_active !== false);
+      const fStaff = activeStaff.filter(s => (bId && String(s.branch_id) === String(bId)) || cocokCabang(s, c));
+      const staffList = fStaff.length ? fStaff : activeStaff.filter(s => cocokCabang(s, c));
+
+      const rkRes = await api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc`);
+      const rawRows = (rkRes.ok ? await rkRes.json() : []).filter(x => cocokCabang(x, c));
+
+      const grup = {};
+      staffList.forEach(s => {
+        const kd = normCode(s.staff_code);
+        if (!kd) return;
+        grup[kd] = { id_staf: kd, nama_staf: s.full_name || kd, hadir: 0, telat: 0, tap: 0, totalMenit: 0 };
       });
-      skjCache={...skjCache,listStaf:Object.values(grup),labelBln,ym,tarif}; renderSkjView();
+
+      const absenRows = [];
+      rawRows.forEach(x => {
+        const kd = normCode(x.id_staf || x.staff_code);
+        const tg = normDate(x.tanggal);
+        if (!kd || !tg) return;
+
+        const nama = x.nama_staf || x.full_name || grup[kd]?.nama_staf || kd;
+        grup[kd] ||= { id_staf: kd, nama_staf: nama, hadir: 0, telat: 0, tap: 0, totalMenit: 0 };
+        if (!grup[kd].nama_staf && nama) grup[kd].nama_staf = nama;
+
+        const kor = getKoreksiRow(kd, tg);
+        const jm = kor?.jam_masuk ?? x.jam_masuk;
+        const jp = kor?.jam_pulang ?? x.jam_pulang;
+        const rm = kor?.rehat_menit ?? 0;
+        const menit = hitungMenitKerja(jm, jp, rm);
+        const statusInfo = formatStatusAbsenBulanan(jm, jp, x.status_shift);
+        const fotoUrl = ambilFotoRow(x);
+
+        if (jm) grup[kd].hadir += 1;
+        if (statusInfo.isLate) grup[kd].telat += 1;
+        if (statusInfo.isTap) grup[kd].tap += 1;
+        grup[kd].totalMenit += menit;
+
+        absenRows.push({
+          tanggal: tg,
+          id_staf: kd,
+          nama_staf: nama,
+          jam_masuk: jm,
+          jam_pulang: jp,
+          rehat_menit: rm,
+          menit,
+          statusInfo,
+          fotoUrl
+        });
+      });
+
+      rekapBulanCache = {
+        cabang: c,
+        ym,
+        labelBln,
+        isSkj: isSkjMode,
+        tarif,
+        staffSummary: Object.values(grup),
+        absenRows
+      };
+
+      renderRekapBulanan();
     }
+
     async function ambilGrid(bCode, ym) {
       if (!mapCabang[bCode]?.id) await muatCabang();
       const [y,m]=(ym||ymWib()).split("-").map(Number), days=new Date(y,m,0).getDate(), d1=`${y}-${String(m).padStart(2,"0")}-01`, d2=`${y}-${String(m).padStart(2,"0")}-${days}`, bId=mapCabang[bCode]?.id||"";
