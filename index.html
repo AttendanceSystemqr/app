@@ -1382,22 +1382,27 @@
     }
 
     async function muatRekapStaf() {
-      const skj = isSkjCode(cabang);
-      $("thLogStaf").innerHTML = `<th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>${skj?"Jam Kerja":"Foto Selfie"}</th>`;
+      $("thLogStaf").innerHTML = `<th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
       try {
         const r = await api(`v_rekap_absensi?tanggal=eq.${tglWib()}`);
         const rows = (r.ok ? await r.json() : []).filter(x => cocokCabang(x, cabang));
         $("tbRekapStaf").innerHTML = rows.map(x => {
           const idStaf = normCode(x.id_staf || x.staff_code), tglRow = normDate(x.tanggal);
-          const kor = getKoreksiRow(idStaf, tglRow), jm = x.jam_masuk, jp = x.jam_pulang;
-          const m = hitungMenitKerja(jm, jp, kor?.rehat_menit ?? 0);
-          return `<tr><td><span class="pill p-ket">${escAttr(tglRow)}</span></td><td><span class="pill p-ket">${escAttr(x.nama_staf||idStaf)}</span></td><td>${escAttr(fmtJamMenit(jm))}</td><td>${escAttr(fmtJamMenit(jp))}</td><td><span class="pill">${escAttr(x.status_shift||"-")}</span></td><td><span class="pill p-ket">${escAttr(x.lokasi||x.location_note||"-")}</span></td><td>${skj?`<span class="pill p-on">${m>0?escAttr(fmtDurasi(m)):"-"}</span>`:`<span class="pill p-priv">Privat</span>`}</td></tr>`;
+          const jm = x.jam_masuk, jp = x.jam_pulang;
+          return `<tr>
+            <td><span class="pill p-ket">${escAttr(tglRow)}</span></td>
+            <td><span class="pill p-ket">${escAttr(x.nama_staf||idStaf)}</span></td>
+            <td>${escAttr(fmtJamMenit(jm))}</td>
+            <td>${escAttr(fmtJamMenit(jp))}</td>
+            <td><span class="pill">${escAttr(x.status_shift||"-")}</span></td>
+            <td><span class="pill p-ket">${escAttr(x.lokasi||x.location_note||"-")}</span></td>
+            <td><span class="pill p-priv">Privat</span></td>
+          </tr>`;
         }).join("") || `<tr><td colspan="7"><span class="pill">Belum ada data log harian untuk ${escAttr(labelCabang||cabang)}</span></td></tr>`;
       } catch {
         $("tbRekapStaf").innerHTML = `<tr><td colspan="7"><span class="pill">Gagal memuat log harian.</span></td></tr>`;
       }
     }
-
     function bersihkanLabelTerlambat(rawStatus, jamMasuk, jamPulang) {
       const cleaned = String(rawStatus || "")
         .replace(/\s*[·|-]\s*(terlambat|telat|late)\b/ig, "")
