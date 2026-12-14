@@ -1596,36 +1596,50 @@
       }
       return { ok: true, pesan: `${totalTersimpan} jadwal tersimpan.` };
     }
+async function klikSel(staffId, workDate, cur) {
+  if (!isAdmin || isSavingGrid) return;
+  isSavingGrid = true;
+  try {
+    const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+    const seq = b === "SKJ"
+      ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
+      : (b === "MMBC-PDG" ? ["Off", "Cuti", "CD", "CL", "T", "TLT", "S1", "S2"] : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
+    const curClean = String(cur || "").trim();
+    const idx = seq.findIndex(v => v.toLowerCase() === curClean.toLowerCase());
+    const nxt = (curClean === "-" || idx === -1) ? seq[0] : seq[(idx + 1) % seq.length];
+    const ymd = toYmd(workDate);
+    const sidNorm = normStaffId(staffId);
+    const stafObj = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === sidNorm);
+    const namaStaf = stafObj?.full_name || stafObj?.staff_code || staffId;
 
-    async function klikSel(staffId, workDate, cur) {
-      if (!isAdmin || isSavingGrid) return;
-      isSavingGrid = true;
-      try {
-        const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
-        const seq = b === "SKJ"
-          ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
-          : (b === "MMBC-PDG" ? ["Off", "Cuti", "CD", "CL", "T", "TLT", "S1", "S2"] : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
-        const curClean = String(cur || "").trim();
-        const idx = seq.findIndex(v => v.toLowerCase() === curClean.toLowerCase());
-        const nxt = (curClean === "-" || idx === -1) ? seq[0] : seq[(idx + 1) % seq.length];
-        const ymd = toYmd(workDate);
+    const data = await rpcAdmin("admin_upsert_schedules", {
+      p_rows: [{ staff_id: staffId, work_date: ymd, shift_code: nxt }]
+    });
+    if (data?.ok) {
+      const prevMap = gridAdminCache.map || {};
+      const prevStaffRow = { ...(prevMap[sidNorm] || {}) };
+      prevStaffRow[ymd] = nxt;
 
-        const data = await rpcAdmin("admin_upsert_schedules", {
-          p_rows: [{ staff_id: staffId, work_date: ymd, shift_code: nxt }]
-        });
-        if (data?.ok) {
-          (gridAdminCache.map[normStaffId(staffId)] ||= {})[ymd] = nxt;
-          setBox("gridMsg", `${ymd}: ${cur} → ${nxt}`, "ok");
-          await muatGridAdmin();
-        } else {
-          setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+      gridAdminCache = {
+        ...gridAdminCache,
+        map: {
+          ...prevMap,
+          [sidNorm]: prevStaffRow
         }
-      } finally {
-        isSavingGrid = false;
-      }
-    }
+      };
 
-    function renderGridHtml(data, editable = false, bCode = "") {
+      const { h, body } = renderGridHtml(gridAdminCache, true, b);
+      $("thGridAdmin").innerHTML = h;
+      $("tbGridAdmin").innerHTML = body;
+      setBox("gridMsg", `${namaStaf} · ${ymd}: ${cur} -> ${nxt}`, "ok");
+    } else {
+      setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+    }
+  } finally {
+    isSavingGrid = false;
+  }
+}
+        function renderGridHtml(data, editable = false, bCode = "") {
       const hideMakan = isSkjCode(bCode), today = tglWib();
       let h1 = `<tr><th class="sticky-n" rowspan="2">Nama</th><th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}`, h2 = `<tr>`;
       for (let d = 1; d <= data.days; d++) {
