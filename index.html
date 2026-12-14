@@ -117,13 +117,16 @@
     .err{background:#f8fafc;color:#334155;border-color:#94a3b8}
 
     .tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:8px;border:1px solid var(--border)}
-    .tbl-scroll-y{max-height:380px;overflow-y:auto}.tbl-scroll-y thead th{position:sticky;top:0;z-index:2}
+    .tbl-scroll-y{max-height:380px;overflow-y:auto}.tbl-scroll-y thead th{position:sticky;top:0;z-index:3}
     table{width:100%;border-collapse:collapse;font-size:12px}
     th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:center;white-space:nowrap;vertical-align:middle}
     tbody tr:nth-child(even){background:#f8fafc}tr.row-selected{background:#f1f5f9!important}
     thead th{background:#1e293b;color:#f8fafc;font-weight:600}thead tr:nth-child(2) th{background:#334155;color:#f1f5f9}
     .th-wknd{background:#334155!important;color:#e2e8f0!important}.th-today{background:#0f172a!important;color:#fff!important}
-    .sticky-n{position:sticky;left:0;background:#fff;z-index:2;text-align:left;font-weight:600}thead .sticky-n{background:#1e293b;z-index:3}
+
+    .sticky-n{position:sticky;left:0;background:#fff;z-index:2;text-align:left;font-weight:600;box-shadow:2px 0 5px rgba(15,23,42,.06)}
+    thead th.sticky-n{background:#1e293b;z-index:4}
+    thead tr:nth-child(2) th.sticky-n{background:#334155;z-index:4}
     tbody tr:nth-child(even) .sticky-n{background:#f8fafc}
     tr.row-selected .sticky-n{background:#f1f5f9!important}
 
@@ -175,7 +178,7 @@
   <div id="scrCabang" class="screen active">
     <div class="card live-banner">
       <div>
-        <div class="live-clock-main"><span>🕒</span><span id="waktuBerandaRealTime">12 Desember 2026 · 00:00:00 WIB</span></div>
+        <div class="live-clock-main"><span>🕒</span><span id="waktuBerandaRealTime">14 Desember 2026 · 00:00:00 WIB</span></div>
         <div class="live-prompt-sub">Pilih untuk memulai scan QR &amp; Foto selfie</div>
       </div>
     </div>
@@ -202,7 +205,7 @@
     <div class="card staf-header-card">
       <div id="stafHeaderLogoWrap"></div>
       <h2 id="judulCabang" class="staf-title-center">MMBC BOGOR</h2>
-      <div class="staf-clock-pill"><span>🕒</span><span id="jamBerjalan">12 Desember 2026 · 00:00:00 WIB</span></div>
+      <div class="staf-clock-pill"><span>🕒</span><span id="jamBerjalan">14 Desember 2026 · 00:00:00 WIB</span></div>
       <div id="stafAktifBadge" class="staf-active-strip">
         <div>Staf: <strong id="lblStafAktif">-</strong></div>
         <button class="btn btn-soft btn-xs" onclick="resetSesiCabang()">Scan Ulang QR</button>
@@ -267,7 +270,7 @@
           <div class="card-head">
             <h3 class="card-title">Jadwal Bulanan</h3>
             <div class="flex-row">
-              <input id="blnStaf" type="month" style="width:auto;margin:0" onchange="muatGridStaf()" />
+              <select id="blnStafSelect" aria-label="Bulan Jadwal Staf" style="width:auto;margin:0" onchange="muatGridStaf()"></select>
               <button class="btn btn-soft btn-xs" onclick="muatGridStaf()">Refresh</button>
             </div>
           </div>
@@ -298,7 +301,7 @@
     <div class="card subbar flex-row">
       <button id="ad-Jaringan" class="btn active" onclick="tabAdmin('Jaringan')">Jaringan &amp; IP</button>
       <button id="ad-Akses" class="btn" onclick="tabAdmin('Akses')">Akses Cabang</button>
-      <button id="ad-Jadwal" class="btn" onclick="tabAdmin('Jadwal')">Grid Jadwal</button>
+      <button id="ad-Jadwal" class="btn" onclick="tabAdmin('Jadwal')">Jadwal Bulanan</button>
       <button id="ad-Qr" class="btn" onclick="tabAdmin('Qr')">QR Code Cabang</button>
       <button id="ad-Rekap" class="btn" onclick="tabAdmin('Rekap')">Rekap &amp; Jam Kerja</button>
     </div>
@@ -405,12 +408,12 @@
           <div class="flex-row" id="gridAdminLogoBadge"></div>
           <div class="flex-row">
             <select id="gridCabang" style="width:auto;margin:0" onchange="muatGridAdmin()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
-            <input id="blnAdmin" type="month" style="width:auto;margin:0" onchange="muatGridAdmin()" />
+            <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal" style="width:auto;margin:0" onchange="muatGridAdmin()"></select>
             <button class="btn btn-p" onclick="isiDefaultBulan()">Isi Default Sebulan</button>
           </div>
         </div>
         <div id="gridMsg" class="box" style="display:none"></div>
-        <div class="tbl-wrap"><table><thead id="thGridAdmin"></thead><tbody id="tbGridAdmin"></tbody></table></div>
+        <div class="tbl-wrap tbl-scroll-y" style="max-height:460px"><table><thead id="thGridAdmin"></thead><tbody id="tbGridAdmin"></tbody></table></div>
       </div>
     </div>
 
@@ -441,8 +444,7 @@
               <option value="MMBC-PDG">MMBC Padang</option>
               <option value="SKJ">SKJ</option>
             </select>
-            <select id="fBulanSelect" aria-label="Pilih Bulan" onchange="syncBulanDariSelect()"></select>
-            <input id="fBulan" type="month" aria-label="Bulan dan Tahun" onchange="syncBulanDariInput()" />
+            <select id="fBulanSelect" aria-label="Pilih Bulan dan Tahun" onchange="muatRekapAdmin()"></select>
             <span id="wrapTarifJam" style="display:none">
               <input id="tarifPerJam" type="number" min="0" step="100" value="0" placeholder="Tarif/jam" aria-label="Tarif per Jam" style="width:110px;margin-top:0;padding:6px 9px;font-size:12.5px" oninput="muatRekapAdmin()" />
             </span>
@@ -452,7 +454,7 @@
 
         <div class="branch-search-box">
           <div class="flex-row" style="justify-content:space-between">
-            <input id="cariRekapInput" type="text" placeholder="Cari nama atau ID staf..." style="max-width:260px;margin:0" oninput="renderRekapBulanan()" />
+            <input id="cariRekapInput" type="text" placeholder="Cari nama staf..." style="max-width:260px;margin:0" oninput="renderRekapBulanan()" />
             <button class="btn btn-soft btn-xs" onclick="exportExcelRekapBulanan()">Export Excel</button>
           </div>
         </div>
@@ -477,7 +479,7 @@
             <thead>
               <tr>
                 <th>Tanggal</th>
-                <th>Nama Staf</th>
+                <th class="sticky-n">Nama Staf</th>
                 <th>Masuk</th>
                 <th>Pulang</th>
                 <th>Durasi</th>
@@ -575,7 +577,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_n-ZSZIV0X583sTuy7zDqkw_hwCCaRev";
     const BUCKET = "selfie-absensi", CS_WA_NUMBER = "6287870967674";
     const STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1";
-    const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 25000;
+    const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 35000;
     const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SKJ": "SKJ-MALAYSIA" };
     const PREFIX_CABANG = { "MMBC-BGR": ["MMBC"], "MMBC-PDG": ["PDG"], "SKJ": ["SKJ"] };
     const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
@@ -695,9 +697,11 @@
       sel.value = opsi[0];
     }
 
-    function siapkanDropdownBulanRekap(targetYm="") {
-      const sel = $("fBulanSelect"), inp = $("fBulan"); if (!sel || !inp) return;
-      const baseYm = targetYm || inp.value || ymWib();
+    const namaBulanYm = ym => { const [y,m]=String(ym||ymWib()).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
+
+    function isiSelectBulan(selectId, targetYm="") {
+      const sel = $(selectId); if (!sel) return;
+      const baseYm = targetYm || sel.value || ymWib();
       const [yCur, mCur] = ymWib().split("-").map(Number);
       const list = [];
       for (let offset = -11; offset <= 1; offset++) {
@@ -708,20 +712,13 @@
       if (!list.includes(baseYm)) list.unshift(baseYm);
       sel.innerHTML = list.map(ym => `<option value="${escAttr(ym)}">${escAttr(namaBulanYm(ym))}</option>`).join("");
       sel.value = baseYm;
-      inp.value = baseYm;
     }
-    function syncBulanDariSelect() {
-      const sel = $("fBulanSelect"), inp = $("fBulan");
-      if (sel && inp && sel.value) inp.value = sel.value;
-      muatRekapAdmin();
-    }
-    function syncBulanDariInput() {
-      const sel = $("fBulanSelect"), inp = $("fBulan");
-      if (sel && inp && inp.value) {
-        if (![...sel.options].some(o => o.value === inp.value)) siapkanDropdownBulanRekap(inp.value);
-        else sel.value = inp.value;
-      }
-      muatRekapAdmin();
+
+    function siapkanSemuaDropdownBulan(targetYm="") {
+      const ym = targetYm || ymWib();
+      isiSelectBulan("fBulanSelect", ym);
+      isiSelectBulan("blnAdminSelect", ym);
+      isiSelectBulan("blnStafSelect", ym);
     }
 
     function togglePassVisibility(inputId, btnEl) {
@@ -837,7 +834,6 @@
     const tutupNotifSukses = () => $("modalSuksesAbsen").classList.remove("open");
     const keLogHarianDariNotif = () => { tutupNotifSukses(); tabStaf("Rekap"); };
 
-    const namaBulanYm = ym => { const [y,m]=String(ym||ymWib()).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
     const fmtJamMenit = val => { if(!val)return"-"; const m=String(val).trim().match(/^(\d{1,2}):(\d{2})/); return m?`${m[1].padStart(2,"0")}:${m[2]}`:String(val); };
     const hitungMenitKerja = (masuk, pulang, rehat=0) => {
       if(!masuk||!pulang)return 0;
@@ -1050,7 +1046,7 @@
       if (!isAdmin) { $("inUser").value=""; $("inPass").value=""; $("loginErr").style.display="none"; resetPassInputs(); $("modalLogin").classList.add("open"); return; }
       await tutupKamera(); await hentikanKameraSelfie();
       setTema("MMBC-BGR"); showScr("scrAdmin");
-      siapkanDropdownBulanRekap(ymWib()); $("blnAdmin").value ||= ymWib();
+      siapkanSemuaDropdownBulan(ymWib());
       if (!ipPublik) await ambilIp();
       tampilkanIpKeUi(); isiFormKredensialCabang();
       await muatCabang(); await muatDaftarWifiCabang(); muatGridAdmin(); buatQrCabang(); muatRekapAdmin();
@@ -1222,7 +1218,8 @@
       updateJamBerjalan(); $("judulCabang").textContent=labelCabang;
       $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
       siapkanOpsiLokasiCabang(code);
-      $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none"; $("blnStaf").value ||= ymWib();
+      $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
+      isiSelectBulan("blnStafSelect", ymWib());
       setTahapScanner("scan"); setBox("gerbangMsg","Klik Buka Kamera untuk scan QR staf.");
       await tabStaf("Scan"); muatRekapStaf(); muatGridStaf();
     }
@@ -1240,8 +1237,8 @@
       if (t==="Jaringan") { tampilkanIpKeUi(); await muatDaftarWifiCabang(); }
       if (t==="Akses") { isiFormKredensialCabang(); }
       if (t==="Qr") buatQrCabang();
-      if (t==="Jadwal") muatGridAdmin();
-      if (t==="Rekap") { siapkanDropdownBulanRekap($("fBulan").value||ymWib()); muatRekapAdmin(); }
+      if (t==="Jadwal") { isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || ymWib()); muatGridAdmin(); }
+      if (t==="Rekap") { isiSelectBulan("fBulanSelect", $("fBulanSelect")?.value || ymWib()); muatRekapAdmin(); }
     }
 
     async function bukaKamera() {
@@ -1404,37 +1401,61 @@
 
     function renderRekapBulanan() {
       const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
-      const showGaji = rekapBulanCache.isSkj && rekapBulanCache.tarif > 0;
+      const isSkjMode = rekapBulanCache.isSkj;
+      const showGaji = isSkjMode && rekapBulanCache.tarif > 0;
 
       const summaryFiltered = rekapBulanCache.staffSummary.filter(st =>
         !q || String(st.nama_staf || "").toLowerCase().includes(q) || String(st.id_staf || "").toLowerCase().includes(q)
       );
 
-      $("thRekapPerStaf").innerHTML = `<tr>
-        <th>Nama Staf</th>
-        <th>ID</th>
-        <th>Bulan</th>
-        <th>Hadir</th>
-        <th>Telat</th>
-        <th>TAP</th>
-        <th>Total Jam</th>
-        ${showGaji ? `<th>Estimasi Gaji</th>` : ``}
-      </tr>`;
-
-      $("tbRekapPerStaf").innerHTML = summaryFiltered.map(st => {
-        const jamDesimal = Number((st.totalMenit / 60).toFixed(2));
-        const gajiStr = rp(Math.round(jamDesimal * rekapBulanCache.tarif));
-        return `<tr>
-          <td class="sticky-n">${escAttr(st.nama_staf)}</td>
-          <td><b>${escAttr(st.id_staf)}</b></td>
-          <td>${escAttr(rekapBulanCache.labelBln)}</td>
-          <td><b>${st.hadir}</b></td>
-          <td><span class="pill ${st.telat > 0 ? "p-on" : ""}">${st.telat}</span></td>
-          <td><span class="pill ${st.tap > 0 ? "p-cuti" : ""}">${st.tap}</span></td>
-          <td><b>${fmtDurasi(st.totalMenit)}</b></td>
-          ${showGaji ? `<td><b>${escAttr(gajiStr)}</b></td>` : ``}
+      if (isSkjMode) {
+        $("thRekapPerStaf").innerHTML = `<tr>
+          <th class="sticky-n">Nama Staf</th>
+          <th>ID</th>
+          <th>Bulan</th>
+          <th>Hadir</th>
+          <th>Telat</th>
+          <th>TAP</th>
+          <th>Total Jam</th>
+          ${showGaji ? `<th>Estimasi Gaji</th>` : ``}
         </tr>`;
-      }).join("") || `<tr><td colspan="${showGaji ? 8 : 7}">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+
+        $("tbRekapPerStaf").innerHTML = summaryFiltered.map(st => {
+          const jamDesimal = Number((st.totalMenit / 60).toFixed(2));
+          const gajiStr = rp(Math.round(jamDesimal * rekapBulanCache.tarif));
+          return `<tr>
+            <td class="sticky-n">${escAttr(st.nama_staf)}</td>
+            <td><b>${escAttr(st.id_staf)}</b></td>
+            <td>${escAttr(rekapBulanCache.labelBln)}</td>
+            <td><b>${st.hadir}</b></td>
+            <td><span class="pill ${st.telat > 0 ? "p-on" : ""}">${st.telat}</span></td>
+            <td><span class="pill ${st.tap > 0 ? "p-cuti" : ""}">${st.tap}</span></td>
+            <td><b>${fmtDurasi(st.totalMenit)}</b></td>
+            ${showGaji ? `<td><b>${escAttr(gajiStr)}</b></td>` : ``}
+          </tr>`;
+        }).join("") || `<tr><td colspan="${showGaji ? 8 : 7}">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+      } else {
+        $("thRekapPerStaf").innerHTML = `<tr>
+          <th class="sticky-n">Nama Staf</th>
+          <th>Bulan</th>
+          <th>Hadir</th>
+          <th>Telat</th>
+          <th>TAP</th>
+          <th>Total Uang Makan</th>
+        </tr>`;
+
+        $("tbRekapPerStaf").innerHTML = summaryFiltered.map(st => {
+          const uangMakan = Number(st.hadir || 0) * UANG_MAKAN_HARIAN;
+          return `<tr>
+            <td class="sticky-n">${escAttr(st.nama_staf)}</td>
+            <td>${escAttr(rekapBulanCache.labelBln)}</td>
+            <td><b>${st.hadir}</b></td>
+            <td><span class="pill ${st.telat > 0 ? "p-on" : ""}">${st.telat}</span></td>
+            <td><span class="pill ${st.tap > 0 ? "p-cuti" : ""}">${st.tap}</span></td>
+            <td><b>${escAttr(rp(uangMakan))}</b></td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="6">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+      }
 
       const absenFiltered = rekapBulanCache.absenRows.filter(r =>
         !q || String(r.nama_staf || "").toLowerCase().includes(q) || String(r.id_staf || "").toLowerCase().includes(q)
@@ -1470,11 +1491,19 @@
       );
       if (!summaryFiltered.length && !absenFiltered.length) return alert("Tidak ada data untuk di-export.");
 
-      const showGaji = rekapBulanCache.isSkj && rekapBulanCache.tarif > 0;
+      const isSkjMode = rekapBulanCache.isSkj;
+      const showGaji = isSkjMode && rekapBulanCache.tarif > 0;
+      const sumHead = isSkjMode
+        ? `<tr><th>Nama Staf</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji ? `<th>Estimasi Gaji</th>` : ``}</tr>`
+        : `<tr><th>Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Uang Makan</th></tr>`;
+
       const sumHtml = summaryFiltered.map(st => {
-        const jamDes = Number((st.totalMenit / 60).toFixed(2));
-        const gaji = Math.round(jamDes * rekapBulanCache.tarif);
-        return `<tr><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.id_staf)}</td><td>${escExcel(rekapBulanCache.labelBln)}</td><td>${st.hadir}</td><td>${st.telat}</td><td>${st.tap}</td><td>${fmtDurasi(st.totalMenit)}</td>${showGaji ? `<td>${gaji}</td>` : ``}</tr>`;
+        if (isSkjMode) {
+          const jamDes = Number((st.totalMenit / 60).toFixed(2));
+          const gaji = Math.round(jamDes * rekapBulanCache.tarif);
+          return `<tr><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.id_staf)}</td><td>${escExcel(rekapBulanCache.labelBln)}</td><td>${st.hadir}</td><td>${st.telat}</td><td>${st.tap}</td><td>${fmtDurasi(st.totalMenit)}</td>${showGaji ? `<td>${gaji}</td>` : ``}</tr>`;
+        }
+        return `<tr><td>${escExcel(st.nama_staf)}</td><td>${escExcel(rekapBulanCache.labelBln)}</td><td>${st.hadir}</td><td>${st.telat}</td><td>${st.tap}</td><td>${Number(st.hadir || 0) * UANG_MAKAN_HARIAN}</td></tr>`;
       }).join("");
 
       const detHtml = absenFiltered.map(r =>
@@ -1483,7 +1512,7 @@
 
       downloadXls(
         `<html><head><meta charset="UTF-8"/></head><body>
-          <table border="1"><thead><tr><th>Nama Staf</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji ? `<th>Estimasi Gaji</th>` : ``}</tr></thead><tbody>${sumHtml}</tbody></table>
+          <table border="1"><thead>${sumHead}</thead><tbody>${sumHtml}</tbody></table>
           <br/>
           <table border="1"><thead><tr><th>Tanggal</th><th>Nama Staf</th><th>ID</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th><th>Link Foto</th></tr></thead><tbody>${detHtml}</tbody></table>
         </body></html>`,
@@ -1496,8 +1525,8 @@
       setTema(c);
       if ($("rekapAdminLogoBadge")) $("rekapAdminLogoBadge").innerHTML = renderBranchLogoBadge(c);
 
-      const ym = $("fBulan").value || $("fBulanSelect")?.value || ymWib();
-      siapkanDropdownBulanRekap(ym);
+      const ym = $("fBulanSelect")?.value || ymWib();
+      isiSelectBulan("fBulanSelect", ym);
 
       const isSkjMode = String(c).toUpperCase() === "SKJ";
       const labelBln = namaBulanYm(ym);
@@ -1624,9 +1653,16 @@
       }).join("");
       return {h:h1+h2,body};
     }
-    async function muatGridStaf() { const d=await ambilGrid(cabang,$("blnStaf").value), {h,body}=renderGridHtml(d,false,cabang); $("thGridStaf").innerHTML=h; $("tbGridStaf").innerHTML=body; }
+    async function muatGridStaf() {
+      const ym = $("blnStafSelect")?.value || ymWib();
+      isiSelectBulan("blnStafSelect", ym);
+      const d=await ambilGrid(cabang,ym), {h,body}=renderGridHtml(d,false,cabang);
+      $("thGridStaf").innerHTML=h; $("tbGridStaf").innerHTML=body;
+    }
     async function muatGridAdmin() {
-      const b=$("gridCabang").value, ym=$("blnAdmin").value||ymWib(); setTema(b);
+      const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || ymWib();
+      isiSelectBulan("blnAdminSelect", ym);
+      setTema(b);
       if ($("gridAdminLogoBadge")) $("gridAdminLogoBadge").innerHTML=renderBranchLogoBadge(b);
       const d=await ambilGrid(b,ym); gridAdminCache={branch:b,ym,...d};
       const {h,body}=renderGridHtml(d,true,b); $("thGridAdmin").innerHTML=h; $("tbGridAdmin").innerHTML=body;
@@ -1646,7 +1682,7 @@
     }
     async function isiDefaultBulan() {
       if (!isAdmin) return;
-      const b=$("gridCabang").value, ym=$("blnAdmin").value||ymWib(), d=await ambilGrid(b,ym), def=b==="SKJ"?"On":"S1", rows=[];
+      const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || ymWib(), d=await ambilGrid(b,ym), def=b==="SKJ"?"On":"S1", rows=[];
       d.staff.forEach(s=>{for(let day=1;day<=d.days;day++)rows.push({staff_id:s.id,work_date:`${d.y}-${String(d.m).padStart(2,"0")}-${String(day).padStart(2,"0")}`,shift_code:def});});
       const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
       if (data?.ok) {
@@ -1683,6 +1719,7 @@
       const savedAdmin = muatSesiAdminMemori();
       isAdmin = Boolean(savedAdmin?.username && savedAdmin?.password);
       adminSession = savedAdmin;
+      siapkanSemuaDropdownBulan(ymWib());
       updateCopyrightYear(); mountStaticBranchLogos(); updateJamBerjalan();
       setInterval(updateJamBerjalan, 1000);
       setTema(""); perbaruiBadgeCabang(); perbaruiLinkWa(); ambilIp(); muatCabang();
