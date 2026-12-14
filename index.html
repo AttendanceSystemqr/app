@@ -65,6 +65,18 @@
     .btn-xs{padding:4px 8px;font-size:11px;border-radius:7px}
     .full{width:100%;padding:10px;margin-top:8px;justify-content:center}
 
+    /* Kuas Jadwal Bulanan */
+    .kuas-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1}
+    .kuas-label{font-size:11.5px;font-weight:700;color:#334155;margin-right:2px}
+    .kuas-btn{padding:4px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:11.5px;font-weight:700;cursor:pointer;transition:.12s}
+    .kuas-btn:hover{background:#e2e8f0}
+    .kuas-btn.active{background:#1d4ed8;color:#ffffff;border-color:#1d4ed8;box-shadow:0 2px 6px rgba(29,78,216,.28)}
+    .kuas-btn.k-off.active{background:#dc2626;border-color:#dc2626}
+    .kuas-btn.k-cuti.active{background:#ea580c;border-color:#ea580c}
+    .kuas-btn.k-m.active{background:#0f172a;border-color:#0f172a}
+    .grid-paint-mode td.grid-cell-td{cursor:crosshair;user-select:none}
+    .pill.paint-pending{outline:2px solid #2563eb;transform:scale(1.06)}
+
     input,select{width:100%;padding:8px 10px;margin-top:4px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#fff;color:var(--ink)}
     input:focus,select:focus{outline:none;border-color:#475569}
     label{display:block;margin-top:10px;font-weight:600;font-size:12px;color:#334155}
@@ -155,6 +167,8 @@
     .pill.p-ket-mono{background:#f8fafc;color:#0f172a;border-color:#cbd5e1;font-family:Consolas,Monaco,monospace;font-size:10.5px}
     .p-on{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
     .p-s,.p-priv{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+    .pill.p-m{background:#e0e7ff;color:#1e1b4b;border-color:#a5b4fc}
+    .pill.p-s2{background:#ecfeff;color:#155e75;border-color:#a5f3fc}
     .pill.p-off{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
     .pill.p-cuti{background:#ffedd5;color:#9a3412;border-color:#fdba74}
 
@@ -412,8 +426,9 @@
             <button id="btnUndoDefaultBulan" class="btn btn-warn" style="display:none" onclick="kembalikanJadwalSebelumnya()">Kembalikan (Reset)</button>
           </div>
         </div>
+        <div id="kuasToolbar" class="kuas-bar"></div>
         <div id="gridMsg" class="box" style="display:none"></div>
-        <div class="tbl-wrap tbl-scroll-y" style="max-height:460px"><table><thead id="thGridAdmin"></thead><tbody id="tbGridAdmin"></tbody></table></div>
+        <div id="wrapGridAdmin" class="tbl-wrap tbl-scroll-y" style="max-height:460px"><table><thead id="thGridAdmin"></thead><tbody id="tbGridAdmin"></tbody></table></div>
       </div>
     </div>
 
@@ -608,9 +623,6 @@
     const hPost = { ...hGet, "Content-Type": "application/json" };
 
     // Default bulanan MMBC Padang:
-    // S1: Retna Susanti, Desi Murniati, Sesti Hafiza
-    // S2: Bobby A, M Akin, Gustrinaldi
-    // Untuk "Off" per minggu, tinggal klik sel tanggal yang diinginkan (seperti menandai di Google Sheet)
     const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
     const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
 
@@ -618,6 +630,8 @@
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{}}, editTarget=null;
     let backupJadwalBulan=null, isSavingGrid=false;
+    let kuasAktif = ""; // "" = Mode Klik Rotasi Cepat; selain "" = Mode Kuas (klik/drag langsung jadi status tsb)
+    let isDraggingKuas = false, pendingPaintMap = {};
     let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
 
     const $ = id => document.getElementById(id);
@@ -1596,50 +1610,157 @@
       }
       return { ok: true, pesan: `${totalTersimpan} jadwal tersimpan.` };
     }
-async function klikSel(staffId, workDate, cur) {
-  if (!isAdmin || isSavingGrid) return;
-  isSavingGrid = true;
-  try {
-    const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
-    const seq = b === "SKJ"
-      ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
-      : (b === "MMBC-PDG" ? ["Off", "Cuti", "CD", "CL", "T", "TLT", "S1", "S2"] : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
-    const curClean = String(cur || "").trim();
-    const idx = seq.findIndex(v => v.toLowerCase() === curClean.toLowerCase());
-    const nxt = (curClean === "-" || idx === -1) ? seq[0] : seq[(idx + 1) % seq.length];
-    const ymd = toYmd(workDate);
-    const sidNorm = normStaffId(staffId);
-    const stafObj = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === sidNorm);
-    const namaStaf = stafObj?.full_name || stafObj?.staff_code || staffId;
 
-    const data = await rpcAdmin("admin_upsert_schedules", {
-      p_rows: [{ staff_id: staffId, work_date: ymd, shift_code: nxt }]
-    });
-    if (data?.ok) {
-      const prevMap = gridAdminCache.map || {};
-      const prevStaffRow = { ...(prevMap[sidNorm] || {}) };
-      prevStaffRow[ymd] = nxt;
+    // Toolbar Kuas Cepat untuk mempercepat pembuatan jadwal bulanan (klik atau tahan & geser / drag)
+    function renderKuasToolbar(bCode) {
+      const bar = $("kuasToolbar"); if (!bar) return;
+      const b = String(bCode || gridAdminCache.branch || "MMBC-BGR").toUpperCase();
+      const daftarStatus = b === "SKJ"
+        ? ["On", "Off", "Cuti", "T", "TLT", "CD", "CL"]
+        : (b === "MMBC-PDG" ? ["S1", "S2", "Off", "Cuti", "T", "TLT", "CD", "CL"] : ["S2", "M", "S1", "Off", "Cuti", "T", "TLT", "S3", "CD", "CL"]);
 
-      gridAdminCache = {
-        ...gridAdminCache,
-        map: {
-          ...prevMap,
-          [sidNorm]: prevStaffRow
-        }
-      };
+      if (kuasAktif && !daftarStatus.some(s => s.toLowerCase() === kuasAktif.toLowerCase())) kuasAktif = "";
 
-      const { h, body } = renderGridHtml(gridAdminCache, true, b);
-      $("thGridAdmin").innerHTML = h;
-      $("tbGridAdmin").innerHTML = body;
-      setBox("gridMsg", `${namaStaf} · ${ymd}: ${cur} -> ${nxt}`, "ok");
-    } else {
-      setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+      const btns = daftarStatus.map(st => {
+        const up = st.toUpperCase();
+        const extraCls = up === "OFF" ? "k-off" : (up === "CUTI" ? "k-cuti" : (up === "M" ? "k-m" : ""));
+        const act = kuasAktif.toLowerCase() === st.toLowerCase() ? "active" : "";
+        return `<button type="button" class="kuas-btn ${extraCls} ${act}" onclick="pilihKuasJadwal('${escAttr(st)}')">${escAttr(st)}</button>`;
+      }).join("");
+
+      const hint = kuasAktif
+        ? `Mode Kuas <b>${escAttr(kuasAktif)}</b> aktif: klik atau tahan &amp; geser (drag) ke beberapa tanggal sekaligus.`
+        : `Mode Klik Normal: klik sel untuk ganti otomatis, atau pilih Kuas di samping untuk blok banyak tanggal sekaligus.`;
+
+      bar.innerHTML = `
+        <span class="kuas-label">Kuas Cepat:</span>
+        <button type="button" class="kuas-btn ${kuasAktif === "" ? "active" : ""}" onclick="pilihKuasJadwal('')">Klik Normal</button>
+        ${btns}
+        <span class="ket-note" style="margin:0 0 0 4px">${hint}</span>
+      `;
+      const wrap = $("wrapGridAdmin");
+      if (wrap) wrap.classList.toggle("grid-paint-mode", Boolean(kuasAktif));
     }
-  } finally {
-    isSavingGrid = false;
-  }
-}
-        function renderGridHtml(data, editable = false, bCode = "") {
+
+    function pilihKuasJadwal(statusVal) {
+      kuasAktif = String(statusVal || "");
+      renderKuasToolbar(gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR");
+    }
+
+    function tandaiSelKuas(staffId, workDate, pillEl) {
+      if (!isAdmin || !kuasAktif || isSavingGrid) return;
+      const ymd = toYmd(workDate);
+      const sidNorm = normStaffId(staffId);
+      const key = `${sidNorm}|${ymd}`;
+      const cur = ((gridAdminCache.map || {})[sidNorm] || {})[ymd] || "-";
+      if (String(cur).toLowerCase() === kuasAktif.toLowerCase() && !pendingPaintMap[key]) return;
+
+      pendingPaintMap[key] = { staff_id: staffId, work_date: ymd, shift_code: kuasAktif };
+      if (pillEl) {
+        const up = kuasAktif.toUpperCase();
+        const cls = up === "OFF" ? "p-off" : (up === "CUTI" ? "p-cuti" : (up === "TLT" ? "p-off" : (up === "M" ? "p-m" : (up === "S2" ? "p-s2" : (["CD", "CL", "T"].includes(up) ? "p-ket" : (up === "ON" ? "p-on" : "p-s"))))));
+        pillEl.className = `pill ${cls} paint-pending`;
+        pillEl.textContent = kuasAktif;
+      }
+    }
+
+    function mulaiDragSel(staffId, workDate, pillEl, ev) {
+      if (!isAdmin || !kuasAktif || isSavingGrid) return;
+      if (ev && ev.button !== 0) return;
+      isDraggingKuas = true;
+      pendingPaintMap = {};
+      tandaiSelKuas(staffId, workDate, pillEl);
+    }
+
+    function masukDragSel(staffId, workDate, pillEl) {
+      if (!isDraggingKuas || !kuasAktif) return;
+      tandaiSelKuas(staffId, workDate, pillEl);
+    }
+
+    async function selesaiDragSel() {
+      if (!isDraggingKuas) return;
+      isDraggingKuas = false;
+      const rows = Object.values(pendingPaintMap);
+      pendingPaintMap = {};
+      if (!rows.length || isSavingGrid) return;
+
+      isSavingGrid = true;
+      const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+      try {
+        setBox("gridMsg", `Menyimpan ${rows.length} jadwal (${kuasAktif})...`);
+        const data = await kirimBatchJadwal(rows, 60);
+        if (data?.ok) {
+          const nextMap = { ...(gridAdminCache.map || {}) };
+          rows.forEach(r => {
+            const sid = normStaffId(r.staff_id);
+            nextMap[sid] = { ...(nextMap[sid] || {}), [r.work_date]: r.shift_code };
+          });
+          gridAdminCache = { ...gridAdminCache, map: nextMap };
+          const { h, body } = renderGridHtml(gridAdminCache, true, b);
+          $("thGridAdmin").innerHTML = h;
+          $("tbGridAdmin").innerHTML = body;
+          setBox("gridMsg", `${rows.length} sel berhasil diubah menjadi "${kuasAktif}".`, "ok");
+        } else {
+          setBox("gridMsg", data?.pesan || "Gagal menyimpan perubahan jadwal.", "err");
+          const { h, body } = renderGridHtml(gridAdminCache, true, b);
+          $("thGridAdmin").innerHTML = h;
+          $("tbGridAdmin").innerHTML = body;
+        }
+      } finally {
+        isSavingGrid = false;
+      }
+    }
+
+    document.addEventListener("mouseup", () => { if (isDraggingKuas) selesaiDragSel(); });
+
+    async function klikSel(staffId, workDate, cur) {
+      if (!isAdmin || isSavingGrid || kuasAktif) return;
+      isSavingGrid = true;
+      try {
+        const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+        // Urutan klik normal diperbarui agar langsung ke shift inti (S2 -> M -> S1 -> Off -> Cuti)
+        const seq = b === "SKJ"
+          ? ["On", "Off", "Cuti", "T", "TLT", "CD", "CL"]
+          : (b === "MMBC-PDG"
+              ? ["S1", "S2", "Off", "Cuti", "T", "TLT", "CD", "CL"]
+              : ["S2", "M", "S1", "Off", "Cuti", "T", "TLT", "S3", "CD", "CL"]);
+        const curClean = String(cur || "").trim();
+        const idx = seq.findIndex(v => v.toLowerCase() === curClean.toLowerCase());
+        const nxt = (curClean === "-" || idx === -1) ? seq[0] : seq[(idx + 1) % seq.length];
+        const ymd = toYmd(workDate);
+        const sidNorm = normStaffId(staffId);
+        const stafObj = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === sidNorm);
+        const namaStaf = stafObj?.full_name || stafObj?.staff_code || staffId;
+
+        const data = await rpcAdmin("admin_upsert_schedules", {
+          p_rows: [{ staff_id: staffId, work_date: ymd, shift_code: nxt }]
+        });
+        if (data?.ok) {
+          const prevMap = gridAdminCache.map || {};
+          const prevStaffRow = { ...(prevMap[sidNorm] || {}) };
+          prevStaffRow[ymd] = nxt;
+
+          gridAdminCache = {
+            ...gridAdminCache,
+            map: {
+              ...prevMap,
+              [sidNorm]: prevStaffRow
+            }
+          };
+
+          const { h, body } = renderGridHtml(gridAdminCache, true, b);
+          $("thGridAdmin").innerHTML = h;
+          $("tbGridAdmin").innerHTML = body;
+          setBox("gridMsg", `${namaStaf} · ${ymd}: ${cur} -> ${nxt}`, "ok");
+        } else {
+          setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+        }
+      } finally {
+        isSavingGrid = false;
+      }
+    }
+
+    function renderGridHtml(data, editable = false, bCode = "") {
       const hideMakan = isSkjCode(bCode), today = tglWib();
       let h1 = `<tr><th class="sticky-n" rowspan="2">Nama</th><th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}`, h2 = `<tr>`;
       for (let d = 1; d <= data.days; d++) {
@@ -1664,8 +1785,12 @@ async function klikSel(staffId, workDate, cur) {
           if (up === "TLT") telatJadwal += 1;
           if (!nonMakanCodes.has(up)) hariUangMakan += 1;
 
-          const cls = up === "OFF" ? "p-off" : (up === "CUTI" ? "p-cuti" : (up === "TLT" ? "p-off" : (["CD", "CL", "T"].includes(up) ? "p-ket" : (up === "ON" ? "p-on" : "p-s"))));
-          cells += `<td><span class="pill ${cls}" ${editable ? `style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tglKey)}','${escAttr(k)}')"` : ""}>${escAttr(k)}</span></td>`;
+          const cls = up === "OFF" ? "p-off" : (up === "CUTI" ? "p-cuti" : (up === "TLT" ? "p-off" : (up === "M" ? "p-m" : (up === "S2" ? "p-s2" : (["CD", "CL", "T"].includes(up) ? "p-ket" : (up === "ON" ? "p-on" : "p-s"))))));
+          const editAttr = editable
+            ? `onmousedown="mulaiDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild,event)" onmouseenter="masukDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild)"`
+            : "";
+          const pillClickAttr = editable ? `style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tglKey)}','${escAttr(k)}')"` : "";
+          cells += `<td class="${editable ? "grid-cell-td" : ""}" ${editAttr}><span class="pill ${cls}" ${pillClickAttr}>${escAttr(k)}</span></td>`;
         }
 
         const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
@@ -1702,6 +1827,7 @@ async function klikSel(staffId, workDate, cur) {
       const b = $("gridCabang").value, ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("blnAdminSelect", ym); setTema(b);
       if ($("gridAdminLogoBadge")) $("gridAdminLogoBadge").innerHTML = renderBranchLogoBadge(b);
+      renderKuasToolbar(b);
       const d = await ambilGrid(b, ym); gridAdminCache = { branch: b, ym, ...d };
       perbaruiTombolUndoJadwal();
       const { h, body } = renderGridHtml(d, true, b); $("thGridAdmin").innerHTML = h; $("tbGridAdmin").innerHTML = body;
@@ -1710,20 +1836,29 @@ async function klikSel(staffId, workDate, cur) {
     async function isiDefaultBulan() {
       if (!isAdmin) return;
       const b = $("gridCabang").value, ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
-      const infoPdg = b === "MMBC-PDG" ? " (S1: Retna, Desi, Sesti · S2: Bobby, M Akin, Gustrinaldi)" : ` menjadi "${b === "SKJ" ? "On" : "S1"}"`;
-      if (!confirm(`Isi seluruh jadwal ${CAPSUP_CABANG[b] || b} bulan ${namaBulanYm(ym)}${infoPdg}?`)) return;
+      const infoCabang = b === "MMBC-PDG"
+        ? " (S1: Retna, Desi, Sesti · S2: Bobby, M Akin, Gustrinaldi)"
+        : (b === "MMBC-BGR" ? " (Sukron Mamun ke bawah langsung S2, di atasnya S1)" : ` menjadi "On"`);
+      if (!confirm(`Isi seluruh jadwal ${CAPSUP_CABANG[b] || b} bulan ${namaBulanYm(ym)}${infoCabang}?`)) return;
 
       const d = await ambilGrid(b, ym), rows = [], snapshotRows = [];
+      let mulaiSukronBgr = false;
+
       d.staff.forEach((s, staffIdx) => {
         const sid = normStaffId(s.id);
+        const namaNorm = String(s.full_name || "").trim().toLowerCase().replace(/\s+/g, " ");
+        if (b === "MMBC-BGR" && namaNorm.includes("sukron mamun")) mulaiSukronBgr = true;
+
         for (let day = 1; day <= d.days; day++) {
           const workDate = `${d.y}-${String(d.m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
           const prevShift = ((d.map || {})[sid] || {})[workDate];
           if (prevShift && prevShift !== "-") snapshotRows.push({ staff_id: s.id, work_date: workDate, shift_code: prevShift });
 
-          const shiftVal = b === "MMBC-PDG"
-            ? tentukanShiftDefaultPdg(s, staffIdx)
-            : (b === "SKJ" ? "On" : "S1");
+          let shiftVal = "S1";
+          if (b === "MMBC-PDG") shiftVal = tentukanShiftDefaultPdg(s, staffIdx);
+          else if (b === "SKJ") shiftVal = "On";
+          else if (b === "MMBC-BGR") shiftVal = mulaiSukronBgr ? "S2" : "S1";
+
           rows.push({ staff_id: s.id, work_date: workDate, shift_code: shiftVal });
         }
       });
