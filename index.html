@@ -607,10 +607,10 @@
     const hGet = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const hPost = { ...hGet, "Content-Type": "application/json" };
 
-    // Aturan default bulanan khusus MMBC Padang:
+    // Default bulanan MMBC Padang:
     // S1: Retna Susanti, Desi Murniati, Sesti Hafiza
     // S2: Bobby A, M Akin, Gustrinaldi
-    // + 1 hari Off per minggu (setiap kelipatan 7 hari mulai index libur per staf)
+    // Untuk "Off" per minggu, tinggal klik sel tanggal yang diinginkan (seperti menandai di Google Sheet)
     const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
     const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
 
@@ -646,20 +646,11 @@
       return s.slice(0, 10);
     }
 
-    function tentukanShiftDefaultPdg(staffObj, dayIndex0, staffIndex0) {
+    function tentukanShiftDefaultPdg(staffObj, staffIndex0) {
       const namaNorm = String(staffObj?.full_name || "").trim().toLowerCase().replace(/\s+/g, " ");
-      let shiftKerja = "S1";
-      if (PDG_SHIFT_S2_NAMES.some(n => namaNorm === n || namaNorm.startsWith(n + " "))) {
-        shiftKerja = "S2";
-      } else if (PDG_SHIFT_S1_NAMES.some(n => namaNorm === n || namaNorm.startsWith(n + " "))) {
-        shiftKerja = "S1";
-      } else {
-        shiftKerja = (staffIndex0 % 2 === 1) ? "S2" : "S1";
-      }
-      // 1 hari libur ("Off") setiap 7 hari (mingguan), digeser per staf agar tidak bentrok semua di hari yang sama
-      const hariOffDiMinggu = (staffIndex0 * 2) % 7;
-      const isOff = (dayIndex0 % 7) === hariOffDiMinggu;
-      return isOff ? "Off" : shiftKerja;
+      if (PDG_SHIFT_S2_NAMES.some(n => namaNorm === n || namaNorm.startsWith(n + " "))) return "S2";
+      if (PDG_SHIFT_S1_NAMES.some(n => namaNorm === n || namaNorm.startsWith(n + " "))) return "S1";
+      return (staffIndex0 % 2 === 1) ? "S2" : "S1";
     }
 
     function getPeriodeOktober(ymStr) {
@@ -1613,7 +1604,7 @@
         const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
         const seq = b === "SKJ"
           ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
-          : (b === "MMBC-PDG" ? ["S1", "S2", "Off", "Cuti", "CD", "CL", "T", "TLT"] : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
+          : (b === "MMBC-PDG" ? ["Off", "Cuti", "CD", "CL", "T", "TLT", "S1", "S2"] : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
         const curClean = String(cur || "").trim();
         const idx = seq.findIndex(v => v.toLowerCase() === curClean.toLowerCase());
         const nxt = (curClean === "-" || idx === -1) ? seq[0] : seq[(idx + 1) % seq.length];
@@ -1705,7 +1696,7 @@
     async function isiDefaultBulan() {
       if (!isAdmin) return;
       const b = $("gridCabang").value, ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
-      const infoPdg = b === "MMBC-PDG" ? " (S1: Retna, Desi, Sesti · S2: Bobby, M Akin, Gustrinaldi · 1x Off/minggu)" : ` menjadi "${b === "SKJ" ? "On" : "S1"}"`;
+      const infoPdg = b === "MMBC-PDG" ? " (S1: Retna, Desi, Sesti · S2: Bobby, M Akin, Gustrinaldi)" : ` menjadi "${b === "SKJ" ? "On" : "S1"}"`;
       if (!confirm(`Isi seluruh jadwal ${CAPSUP_CABANG[b] || b} bulan ${namaBulanYm(ym)}${infoPdg}?`)) return;
 
       const d = await ambilGrid(b, ym), rows = [], snapshotRows = [];
@@ -1717,7 +1708,7 @@
           if (prevShift && prevShift !== "-") snapshotRows.push({ staff_id: s.id, work_date: workDate, shift_code: prevShift });
 
           const shiftVal = b === "MMBC-PDG"
-            ? tentukanShiftDefaultPdg(s, day - 1, staffIdx)
+            ? tentukanShiftDefaultPdg(s, staffIdx)
             : (b === "SKJ" ? "On" : "S1");
           rows.push({ staff_id: s.id, work_date: workDate, shift_code: shiftVal });
         }
