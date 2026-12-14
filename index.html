@@ -157,8 +157,8 @@
     thead th{background:#1e293b;color:#f8fafc;font-weight:600}thead tr:nth-child(2) th{background:#334155;color:#f1f5f9}
     .th-wknd{background:#334155!important;color:#e2e8f0!important}.th-today{background:#0f172a!important;color:#fff!important}
 
-    /* Garis pemisah tipis berwarna hitam antar-minggu (awal minggu / Senin) */
-    th.wk-sep, td.wk-sep{border-left:1.5px solid #0f172a!important}
+    /* Garis pemisah tipis hitam: batas awal minggu (Senin) & batas awal tanggal 1 setelah rekap */
+    th.wk-sep, td.wk-sep{border-left:1px solid #0f172a!important}
 
     .sticky-n{position:sticky;left:0;background:#fff;z-index:2;text-align:left;font-weight:600;box-shadow:2px 0 5px rgba(15,23,42,.06)}
     thead th.sticky-n{background:#1e293b;z-index:4}
@@ -625,7 +625,6 @@
     const hGet = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const hPost = { ...hGet, "Content-Type": "application/json" };
 
-    // Default bulanan MMBC Padang:
     const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
     const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
 
@@ -633,7 +632,7 @@
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{}}, editTarget=null;
     let backupJadwalBulan=null, isSavingGrid=false;
-    let kuasAktif = ""; // "" = Mode Klik Rotasi Cepat; selain "" = Mode Kuas (klik/drag langsung jadi status tsb)
+    let kuasAktif = "";
     let isDraggingKuas = false, pendingPaintMap = {};
     let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
 
@@ -1614,7 +1613,6 @@
       return { ok: true, pesan: `${totalTersimpan} jadwal tersimpan.` };
     }
 
-    // Toolbar Kuas Cepat untuk mempercepat pembuatan jadwal bulanan (klik atau tahan & geser / drag)
     function renderKuasToolbar(bCode) {
       const bar = $("kuasToolbar"); if (!bar) return;
       const b = String(bCode || gridAdminCache.branch || "MMBC-BGR").toUpperCase();
@@ -1721,7 +1719,6 @@
       isSavingGrid = true;
       try {
         const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
-        // Urutan klik normal diperbarui agar langsung ke shift inti (S2 -> M -> S1 -> Off -> Cuti)
         const seq = b === "SKJ"
           ? ["On", "Off", "Cuti", "T", "TLT", "CD", "CL"]
           : (b === "MMBC-PDG"
@@ -1766,13 +1763,13 @@
     function renderGridHtml(data, editable = false, bCode = "") {
       const hideMakan = isSkjCode(bCode), today = tglWib();
       let h1 = `<tr><th class="sticky-n" rowspan="2">Nama</th><th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}`, h2 = `<tr>`;
-      const weekSepDay = new Set();
+      const weekSepDay = new Set([1]); // Tanggal 1 selalu dapat garis tipis di sebelah kirinya
 
       for (let d = 1; d <= data.days; d++) {
         const tgl = `${data.y}-${String(data.m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, w = new Date(`${tgl}T00:00:00`).getDay();
-        const isWeekStart = (w === 1 && d > 1);
-        if (isWeekStart) weekSepDay.add(d);
-        const sepCls = isWeekStart ? " wk-sep" : "";
+        const isWeekSep = (d === 1 || (w === 1 && d > 1));
+        if (isWeekSep) weekSepDay.add(d);
+        const sepCls = isWeekSep ? " wk-sep" : "";
         const cls = (tgl === today ? "th-today" : ((w === 0 || w === 6) ? "th-wknd" : "")) + sepCls;
         h1 += `<th class="${cls}">${HARI_ID[w]}</th>`;
         h2 += `<th class="${cls}">${String(d).padStart(2, "0")}/${String(data.m).padStart(2, "0")}</th>`;
