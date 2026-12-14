@@ -607,6 +607,13 @@
     const hGet = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const hPost = { ...hGet, "Content-Type": "application/json" };
 
+    // Aturan default bulanan khusus MMBC Padang:
+    // S1: Retna Susanti, Desi Murniati, Sesti Hafiza
+    // S2: Bobby A, M Akin, Gustrinaldi
+    // + 1 hari Off per minggu (setiap kelipatan 7 hari mulai index libur per staf)
+    const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
+    const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
+
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{}}, editTarget=null;
@@ -637,6 +644,22 @@
         return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
       }
       return s.slice(0, 10);
+    }
+
+    function tentukanShiftDefaultPdg(staffObj, dayIndex0, staffIndex0) {
+      const namaNorm = String(staffObj?.full_name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      let shiftKerja = "S1";
+      if (PDG_SHIFT_S2_NAMES.some(n => namaNorm === n || namaNorm.startsWith(n + " "))) {
+        shiftKerja = "S2";
+      } else if (PDG_SHIFT_S1_NAMES.some(n => namaNorm === n || namaNorm.startsWith(n + " "))) {
+        shiftKerja = "S1";
+      } else {
+        shiftKerja = (staffIndex0 % 2 === 1) ? "S2" : "S1";
+      }
+      // 1 hari libur ("Off") setiap 7 hari (mingguan), digeser per staf agar tidak bentrok semua di hari yang sama
+      const hariOffDiMinggu = (staffIndex0 * 2) % 7;
+      const isOff = (dayIndex0 % 7) === hariOffDiMinggu;
+      return isOff ? "Off" : shiftKerja;
     }
 
     function getPeriodeOktober(ymStr) {
@@ -1572,7 +1595,7 @@
       }
     }
 
-    async function kirimBatchJadwal(rows, chunkSize = 80) {
+    async function kirimBatchJadwal(rows, chunkSize = 50) {
       let totalTersimpan = 0;
       for (let i = 0; i < rows.length; i += chunkSize) {
         const chunk = rows.slice(i, i + chunkSize);
@@ -1590,17 +1613,18 @@
         const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
         const seq = b === "SKJ"
           ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
-          : (b === "MMBC-PDG" ? ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "TLT"] : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
+          : (b === "MMBC-PDG" ? ["S1", "S2", "Off", "Cuti", "CD", "CL", "T", "TLT"] : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
         const curClean = String(cur || "").trim();
         const idx = seq.findIndex(v => v.toLowerCase() === curClean.toLowerCase());
         const nxt = (curClean === "-" || idx === -1) ? seq[0] : seq[(idx + 1) % seq.length];
+        const ymd = toYmd(workDate);
 
         const data = await rpcAdmin("admin_upsert_schedules", {
-          p_rows: [{ staff_id: staffId, work_date: toYmd(workDate), shift_code: nxt }]
+          p_rows: [{ staff_id: staffId, work_date: ymd, shift_code: nxt }]
         });
         if (data?.ok) {
-          (gridAdminCache.map[normStaffId(staffId)] ||= {})[toYmd(workDate)] = nxt;
-          setBox("gridMsg", `${toYmd(workDate)}: ${cur} → ${nxt}`, "ok");
+          (gridAdminCache.map[normStaffId(staffId)] ||= {})[ymd] = nxt;
+          setBox("gridMsg", `${ymd}: ${cur} → ${nxt}`, "ok");
           await muatGridAdmin();
         } else {
           setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
@@ -1680,25 +1704,30 @@
 
     async function isiDefaultBulan() {
       if (!isAdmin) return;
-      const b = $("gridCabang").value, ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN, def = b === "SKJ" ? "On" : "S1";
-      if (!confirm(`Isi seluruh jadwal ${CAPSUP_CABANG[b] || b} bulan ${namaBulanYm(ym)} menjadi "${def}"?`)) return;
+      const b = $("gridCabang").value, ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
+      const infoPdg = b === "MMBC-PDG" ? " (S1: Retna, Desi, Sesti · S2: Bobby, M Akin, Gustrinaldi · 1x Off/minggu)" : ` menjadi "${b === "SKJ" ? "On" : "S1"}"`;
+      if (!confirm(`Isi seluruh jadwal ${CAPSUP_CABANG[b] || b} bulan ${namaBulanYm(ym)}${infoPdg}?`)) return;
 
       const d = await ambilGrid(b, ym), rows = [], snapshotRows = [];
-      d.staff.forEach(s => {
+      d.staff.forEach((s, staffIdx) => {
         const sid = normStaffId(s.id);
         for (let day = 1; day <= d.days; day++) {
           const workDate = `${d.y}-${String(d.m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
           const prevShift = ((d.map || {})[sid] || {})[workDate];
           if (prevShift && prevShift !== "-") snapshotRows.push({ staff_id: s.id, work_date: workDate, shift_code: prevShift });
-          rows.push({ staff_id: s.id, work_date: workDate, shift_code: def });
+
+          const shiftVal = b === "MMBC-PDG"
+            ? tentukanShiftDefaultPdg(s, day - 1, staffIdx)
+            : (b === "SKJ" ? "On" : "S1");
+          rows.push({ staff_id: s.id, work_date: workDate, shift_code: shiftVal });
         }
       });
 
-      const data = await kirimBatchJadwal(rows, 80);
+      const data = await kirimBatchJadwal(rows, 50);
       if (data?.ok) {
         backupJadwalBulan = snapshotRows.length ? { branch: b, ym, rows: snapshotRows } : null;
         perbaruiTombolUndoJadwal();
-        setBox("gridMsg", `${data.pesan || `Tersimpan ${rows.length} jadwal default (${def}).`}${snapshotRows.length ? " Klik 'Kembalikan (Reset)' jika tidak sengaja terklik." : ""}`, "ok");
+        setBox("gridMsg", `${data.pesan || `Tersimpan ${rows.length} jadwal default.`}${snapshotRows.length ? " Klik 'Kembalikan (Reset)' jika tidak sengaja terklik." : ""}`, "ok");
         await muatGridAdmin();
       } else {
         setBox("gridMsg", data?.pesan || "Gagal menyimpan jadwal default.", "err");
@@ -1708,7 +1737,7 @@
     async function kembalikanJadwalSebelumnya() {
       if (!isAdmin || !backupJadwalBulan?.rows?.length) return;
       if (!confirm(`Kembalikan jadwal ${CAPSUP_CABANG[backupJadwalBulan.branch]||backupJadwalBulan.branch} (${namaBulanYm(backupJadwalBulan.ym)}) ke kondisi sebelum Isi Default?`)) return;
-      const data = await kirimBatchJadwal(backupJadwalBulan.rows, 80);
+      const data = await kirimBatchJadwal(backupJadwalBulan.rows, 50);
       if (data?.ok) {
         backupJadwalBulan = null; perbaruiTombolUndoJadwal();
         setBox("gridMsg", "Jadwal berhasil dikembalikan ke kondisi sebelumnya.", "ok");
