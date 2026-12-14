@@ -158,7 +158,9 @@
     .pill.p-ket{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe;font-weight:600}
     .pill.p-ket-mono{background:#f8fafc;color:#0f172a;border-color:#cbd5e1;font-family:Consolas,Monaco,monospace;font-size:10.5px}
     .p-on{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
-    .p-off,.p-cuti,.p-s,.p-priv{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+    .p-s,.p-priv{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+    .pill.p-off{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+    .pill.p-cuti{background:#ffedd5;color:#9a3412;border-color:#fdba74}
 
     .thumb-btn{padding:0;border:1px solid #94a3b8;border-radius:7px;overflow:hidden;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:#0f172a;cursor:pointer;transition:.15s}
     .thumb-btn:hover{transform:scale(1.06);border-color:#1e293b}
@@ -611,7 +613,7 @@
 
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
-    let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",staff:[],sched:{},telat:{}}, editTarget=null;
+    let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{}}, editTarget=null;
     let backupJadwalBulan=null;
     let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
 
@@ -960,7 +962,6 @@
         tutupEditAbsen();
         await muatRekapAdmin();
       } else {
-        // Fallback simpan lokal jika RPC belum dipasang
         all[key] = {
           ...prev,
           rehat_menit: nextRehat,
@@ -1714,174 +1715,178 @@
       renderRekapBulanan();
     }
 
-async function ambilGrid(bCode, ym) {
-  if (!mapCabang[bCode]?.id) await muatCabang();
-  const [y, m] = (ym || BULAN_MULAI_DROPDOWN).split("-").map(Number);
-  const days = new Date(y, m, 0).getDate();
-  const d1 = `${y}-${String(m).padStart(2, "0")}-01`;
-  const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
-  const bId = mapCabang[bCode]?.id || "";
-  const periodeOkt = getPeriodeOktober(ym);
-  const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
+    async function ambilGrid(bCode, ym) {
+      if (!mapCabang[bCode]?.id) await muatCabang();
+      const [y, m] = (ym || BULAN_MULAI_DROPDOWN).split("-").map(Number);
+      const days = new Date(y, m, 0).getDate();
+      const d1 = `${y}-${String(m).padStart(2, "0")}-01`;
+      const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
+      const bId = mapCabang[bCode]?.id || "";
+      const periodeOkt = getPeriodeOktober(ym);
+      const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
 
-  try {
-    const [stRes, scRes, scPeriodeRes, rkRes] = await Promise.all([
-      api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`),
-      api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`),
-      api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`),
-      api(`v_rekap_absensi?select=id_staf,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`)
-    ]);
-    const st = stRes.ok ? await stRes.json() : [];
-    const sc = scRes.ok ? await scRes.json() : [];
-    const scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
-    const rk = rkRes.ok ? await rkRes.json() : [];
+      try {
+        const [stRes, scRes, scPeriodeRes, rkRes] = await Promise.all([
+          api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`),
+          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`),
+          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`),
+          api(`v_rekap_absensi?select=id_staf,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`)
+        ]);
+        const st = stRes.ok ? await stRes.json() : [];
+        const sc = scRes.ok ? await scRes.json() : [];
+        const scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
+        const rk = rkRes.ok ? await rkRes.json() : [];
 
-    const map = {};
-    (sc || []).forEach(x => {
-      const codeVal = String(x.shift_code || "").trim();
-      if (bCode === "MMBC-PDG" && codeVal.toUpperCase() === "S3") return;
-      (map[x.staff_id] ||= {})[normDate(x.work_date)] = codeVal || "-";
-    });
+        const map = {};
+        (sc || []).forEach(x => {
+          const codeVal = String(x.shift_code || "").trim();
+          if (bCode === "MMBC-PDG" && codeVal.toUpperCase() === "S3") return;
+          (map[x.staff_id] ||= {})[normDate(x.work_date)] = codeVal || "-";
+        });
 
-    const cutiTerpakaiPeriode = {};
-    const tabungLiburPeriode = {};
-    (scPeriode || []).forEach(x => {
-      const up = String(x.shift_code || "").trim().toUpperCase();
-      if (up === "CUTI") {
-        cutiTerpakaiPeriode[x.staff_id] = (cutiTerpakaiPeriode[x.staff_id] || 0) + 1;
-      } else if (up === "T") {
-        tabungLiburPeriode[x.staff_id] = (tabungLiburPeriode[x.staff_id] || 0) + 1;
-      }
-      // CD dan CL tidak mengurangi sisa cuti tahunan
-    });
+        const cutiTerpakaiPeriode = {};
+        const tabungLiburPeriode = {};
+        (scPeriode || []).forEach(x => {
+          const up = String(x.shift_code || "").trim().toUpperCase();
+          if (up === "CUTI") {
+            cutiTerpakaiPeriode[x.staff_id] = (cutiTerpakaiPeriode[x.staff_id] || 0) + 1;
+          } else if (up === "T") {
+            tabungLiburPeriode[x.staff_id] = (tabungLiburPeriode[x.staff_id] || 0) + 1;
+          }
+        });
 
-    const telat = {}, hadir = {};
-    (rk || []).forEach(x => {
-      const kd = normCode(x.id_staf || x.staff_code);
-      if (String(x.status_shift || "").toLowerCase().includes("terlambat") || String(x.status_shift || "").toUpperCase().includes("TLT")) {
-        telat[kd] = (telat[kd] || 0) + 1;
-      }
-      if (x.jam_masuk) hadir[kd] = (hadir[kd] || 0) + 1;
-    });
+        const telat = {}, hadir = {};
+        (rk || []).forEach(x => {
+          const kd = normCode(x.id_staf || x.staff_code);
+          if (String(x.status_shift || "").toLowerCase().includes("terlambat") || String(x.status_shift || "").toUpperCase().includes("TLT")) {
+            telat[kd] = (telat[kd] || 0) + 1;
+          }
+          if (x.jam_masuk) hadir[kd] = (hadir[kd] || 0) + 1;
+        });
 
-    return {
-      y, m, days,
-      staff: st || [],
-      map,
-      cutiTerpakaiPeriode,
-      tabungLiburPeriode,
-      periodeStartYear: periodeOkt.startYear,
-      telat,
-      hadir
-    };
-  } catch {
-    return {
-      y, m, days,
-      staff: [],
-      map: {},
-      cutiTerpakaiPeriode: {},
-      tabungLiburPeriode: {},
-      periodeStartYear: 2026,
-      telat: {},
-      hadir: {}
-    };
-  }
-}
-
-function renderGridHtml(data, editable = false, bCode = "") {
-  const hideMakan = isSkjCode(bCode), today = tglWib();
-  let h1 = `<tr><th class="sticky-n" rowspan="2">Nama</th><th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}`, h2 = `<tr>`;
-  for (let d = 1; d <= data.days; d++) {
-    const tgl = `${data.y}-${String(data.m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, w = new Date(`${tgl}T00:00:00`).getDay();
-    const cls = tgl === today ? "th-today" : ((w === 0 || w === 6) ? "th-wknd" : "");
-    h1 += `<th class="${cls}">${HARI_ID[w]}</th>`;
-    h2 += `<th class="${cls}">${String(d).padStart(2, "0")}/${String(data.m).padStart(2, "0")}</th>`;
-  }
-  h1 += `</tr>`;
-  h2 += `</tr>`;
-
-  const nonMakanCodes = new Set(["OFF", "CUTI", "CD", "CL", "-"]);
-
-  const body = data.staff.map(s => {
-    const kd = normCode(s.staff_code);
-    let hariUangMakan = 0, telatJadwal = 0, cells = "";
-
-    for (let d = 1; d <= data.days; d++) {
-      const tgl = `${data.y}-${String(data.m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      let k = (data.map[s.id] || {})[tgl] || "-";
-      if (bCode === "MMBC-PDG" && String(k).toUpperCase() === "S3") k = "S1";
-      const up = String(k).trim().toUpperCase();
-
-      if (up === "TLT") {
-        telatJadwal += 1;
-      }
-      if (!nonMakanCodes.has(up)) {
-        hariUangMakan += 1;
-      }
-
-      const cls = (up === "OFF" || up === "TLT")
-        ? "p-off"
-        : (["CUTI", "CD", "CL", "T"].includes(up) ? "p-cuti" : (up === "ON" ? "p-on" : "p-s"));
-
-      cells += `<td><span class="pill ${cls}" ${editable ? `style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tgl)}','${escAttr(k)}')"` : ""}>${escAttr(k)}</span></td>`;
-    }
-
-    const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
-    const terpakai = Number((data.cutiTerpakaiPeriode || {})[s.id] || 0);
-    const tambahan = Number((data.tabungLiburPeriode || {})[s.id] || 0);
-    const sisaCuti = Math.max(0, kuotaAwal - terpakai + tambahan);
-
-    const totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
-    const totalUangMakan = hariUangMakan * UANG_MAKAN_HARIAN;
-
-    return `<tr>
-      <td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name || s.staff_code || "-")}</span></td>
-      <td><span class="pill p-cuti">${sisaCuti} hr</span></td>
-      <td><span class="pill ${totalTelat > 0 ? "p-on" : ""}">${totalTelat}x</span></td>
-      ${hideMakan ? "" : `<td><span class="pill p-ket">${escAttr(rp(totalUangMakan))}</span></td>`}
-      ${cells}
-    </tr>`;
-  }).join("");
-
-  return { h: h1 + h2, body };
-}
-
-async function klikSel(staffId, workDate, cur) {
-  if (!isAdmin) return;
-  const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
-  const seq = b === "SKJ"
-    ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
-    : (b === "MMBC-PDG"
-        ? ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "TLT"]
-        : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
-
-  const idx = seq.findIndex(v => v.toLowerCase() === String(cur || "").trim().toLowerCase());
-  const nxt = seq[(idx + 1) % seq.length];
-
-  const rows = [];
-  (gridAdminCache.staff || []).forEach(s => {
-    for (let day = 1; day <= (gridAdminCache.days || 31); day++) {
-      const tgl = `${gridAdminCache.y}-${String(gridAdminCache.m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      let shiftVal = ((gridAdminCache.map || {})[s.id] || {})[tgl];
-      if (String(s.id) === String(staffId) && tgl === workDate) {
-        shiftVal = nxt;
-      } else if (b === "MMBC-PDG" && String(shiftVal || "").toUpperCase() === "S3") {
-        shiftVal = "S1";
-      }
-      if (shiftVal && shiftVal !== "-") {
-        rows.push({ staff_id: s.id, work_date: tgl, shift_code: shiftVal });
+        return {
+          y, m, days,
+          staff: st || [],
+          map,
+          cutiTerpakaiPeriode,
+          tabungLiburPeriode,
+          periodeStartYear: periodeOkt.startYear,
+          telat,
+          hadir
+        };
+      } catch {
+        return {
+          y, m, days,
+          staff: [],
+          map: {},
+          cutiTerpakaiPeriode: {},
+          tabungLiburPeriode: {},
+          periodeStartYear: 2026,
+          telat: {},
+          hadir: {}
+        };
       }
     }
-  });
 
-  const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
-  if (data?.ok) {
-    setBox("gridMsg", `${workDate}: ${cur} → ${nxt}`, "ok");
-    await muatGridAdmin();
-  } else {
-    setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
-  }
-}
+    function renderGridHtml(data, editable = false, bCode = "") {
+      const hideMakan = isSkjCode(bCode), today = tglWib();
+      let h1 = `<tr><th class="sticky-n" rowspan="2">Nama</th><th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}`, h2 = `<tr>`;
+      for (let d = 1; d <= data.days; d++) {
+        const tgl = `${data.y}-${String(data.m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, w = new Date(`${tgl}T00:00:00`).getDay();
+        const cls = tgl === today ? "th-today" : ((w === 0 || w === 6) ? "th-wknd" : "");
+        h1 += `<th class="${cls}">${HARI_ID[w]}</th>`;
+        h2 += `<th class="${cls}">${String(d).padStart(2, "0")}/${String(data.m).padStart(2, "0")}</th>`;
+      }
+      h1 += `</tr>`;
+      h2 += `</tr>`;
+
+      const nonMakanCodes = new Set(["OFF", "CUTI", "CD", "CL", "-"]);
+
+      const body = data.staff.map(s => {
+        const kd = normCode(s.staff_code);
+        let hariUangMakan = 0, telatJadwal = 0, cells = "";
+
+        for (let d = 1; d <= data.days; d++) {
+          const tgl = `${data.y}-${String(data.m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          let k = (data.map[s.id] || {})[tgl] || "-";
+          if (bCode === "MMBC-PDG" && String(k).toUpperCase() === "S3") k = "S1";
+          const up = String(k).trim().toUpperCase();
+
+          if (up === "TLT") {
+            telatJadwal += 1;
+          }
+          if (!nonMakanCodes.has(up)) {
+            hariUangMakan += 1;
+          }
+
+          const cls = up === "OFF"
+            ? "p-off"
+            : (up === "CUTI"
+                ? "p-cuti"
+                : (up === "TLT"
+                    ? "p-off"
+                    : (["CD", "CL", "T"].includes(up) ? "p-ket" : (up === "ON" ? "p-on" : "p-s"))));
+
+          cells += `<td><span class="pill ${cls}" ${editable ? `style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tgl)}','${escAttr(k)}')"` : ""}>${escAttr(k)}</span></td>`;
+        }
+
+        const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
+        const terpakai = Number((data.cutiTerpakaiPeriode || {})[s.id] || 0);
+        const tambahan = Number((data.tabungLiburPeriode || {})[s.id] || 0);
+        const sisaCuti = Math.max(0, kuotaAwal - terpakai + tambahan);
+
+        const totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
+        const totalUangMakan = hariUangMakan * UANG_MAKAN_HARIAN;
+
+        return `<tr>
+          <td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name || s.staff_code || "-")}</span></td>
+          <td><span class="pill p-cuti">${sisaCuti} hr</span></td>
+          <td><span class="pill ${totalTelat > 0 ? "p-on" : ""}">${totalTelat}x</span></td>
+          ${hideMakan ? "" : `<td><span class="pill p-ket">${escAttr(rp(totalUangMakan))}</span></td>`}
+          ${cells}
+        </tr>`;
+      }).join("");
+
+      return { h: h1 + h2, body };
+    }
+
+    async function klikSel(staffId, workDate, cur) {
+      if (!isAdmin) return;
+      const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+      const seq = b === "SKJ"
+        ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
+        : (b === "MMBC-PDG"
+            ? ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "TLT"]
+            : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
+
+      const idx = seq.findIndex(v => v.toLowerCase() === String(cur || "").trim().toLowerCase());
+      const nxt = seq[(idx + 1) % seq.length];
+
+      const rows = [];
+      (gridAdminCache.staff || []).forEach(s => {
+        for (let day = 1; day <= (gridAdminCache.days || 31); day++) {
+          const tgl = `${gridAdminCache.y}-${String(gridAdminCache.m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          let shiftVal = ((gridAdminCache.map || {})[s.id] || {})[tgl];
+          if (String(s.id) === String(staffId) && tgl === workDate) {
+            shiftVal = nxt;
+          } else if (b === "MMBC-PDG" && String(shiftVal || "").toUpperCase() === "S3") {
+            shiftVal = "S1";
+          }
+          if (shiftVal && shiftVal !== "-") {
+            rows.push({ staff_id: s.id, work_date: tgl, shift_code: shiftVal });
+          }
+        }
+      });
+
+      const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
+      if (data?.ok) {
+        setBox("gridMsg", `${workDate}: ${cur} → ${nxt}`, "ok");
+        await muatGridAdmin();
+      } else {
+        setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+      }
+    }
+
     async function muatGridStaf() {
       const ym = $("blnStafSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("blnStafSelect", ym);
@@ -1909,7 +1914,7 @@ async function klikSel(staffId, workDate, cur) {
       perbaruiTombolUndoJadwal();
       const {h,body}=renderGridHtml(d,true,b); $("thGridAdmin").innerHTML=h; $("tbGridAdmin").innerHTML=body;
     }
-    
+
     async function isiDefaultBulan() {
       if (!isAdmin) return;
       const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN, def=b==="SKJ"?"On":"S1";
