@@ -157,6 +157,9 @@
     thead th{background:#1e293b;color:#f8fafc;font-weight:600}thead tr:nth-child(2) th{background:#334155;color:#f1f5f9}
     .th-wknd{background:#334155!important;color:#e2e8f0!important}.th-today{background:#0f172a!important;color:#fff!important}
 
+    /* Garis pemisah tipis berwarna hitam antar-minggu (awal minggu / Senin) */
+    th.wk-sep, td.wk-sep{border-left:1.5px solid #0f172a!important}
+
     .sticky-n{position:sticky;left:0;background:#fff;z-index:2;text-align:left;font-weight:600;box-shadow:2px 0 5px rgba(15,23,42,.06)}
     thead th.sticky-n{background:#1e293b;z-index:4}
     thead tr:nth-child(2) th.sticky-n{background:#334155;z-index:4}
@@ -1763,9 +1766,14 @@
     function renderGridHtml(data, editable = false, bCode = "") {
       const hideMakan = isSkjCode(bCode), today = tglWib();
       let h1 = `<tr><th class="sticky-n" rowspan="2">Nama</th><th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}`, h2 = `<tr>`;
+      const weekSepDay = new Set();
+
       for (let d = 1; d <= data.days; d++) {
         const tgl = `${data.y}-${String(data.m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, w = new Date(`${tgl}T00:00:00`).getDay();
-        const cls = tgl === today ? "th-today" : ((w === 0 || w === 6) ? "th-wknd" : "");
+        const isWeekStart = (w === 1 && d > 1);
+        if (isWeekStart) weekSepDay.add(d);
+        const sepCls = isWeekStart ? " wk-sep" : "";
+        const cls = (tgl === today ? "th-today" : ((w === 0 || w === 6) ? "th-wknd" : "")) + sepCls;
         h1 += `<th class="${cls}">${HARI_ID[w]}</th>`;
         h2 += `<th class="${cls}">${String(d).padStart(2, "0")}/${String(data.m).padStart(2, "0")}</th>`;
       }
@@ -1786,11 +1794,12 @@
           if (!nonMakanCodes.has(up)) hariUangMakan += 1;
 
           const cls = up === "OFF" ? "p-off" : (up === "CUTI" ? "p-cuti" : (up === "TLT" ? "p-off" : (up === "M" ? "p-m" : (up === "S2" ? "p-s2" : (["CD", "CL", "T"].includes(up) ? "p-ket" : (up === "ON" ? "p-on" : "p-s"))))));
+          const tdCls = [editable ? "grid-cell-td" : "", weekSepDay.has(d) ? "wk-sep" : ""].filter(Boolean).join(" ");
           const editAttr = editable
             ? `onmousedown="mulaiDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild,event)" onmouseenter="masukDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild)"`
             : "";
           const pillClickAttr = editable ? `style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tglKey)}','${escAttr(k)}')"` : "";
-          cells += `<td class="${editable ? "grid-cell-td" : ""}" ${editAttr}><span class="pill ${cls}" ${pillClickAttr}>${escAttr(k)}</span></td>`;
+          cells += `<td class="${tdCls}" ${editAttr}><span class="pill ${cls}" ${pillClickAttr}>${escAttr(k)}</span></td>`;
         }
 
         const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
