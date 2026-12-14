@@ -1850,43 +1850,49 @@
       return { h: h1 + h2, body };
     }
 
-    async function klikSel(staffId, workDate, cur) {
-      if (!isAdmin) return;
-      const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
-      const seq = b === "SKJ"
-        ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
-        : (b === "MMBC-PDG"
-            ? ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "TLT"]
-            : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
+    let isSavingGrid = false;
 
-      const idx = seq.findIndex(v => v.toLowerCase() === String(cur || "").trim().toLowerCase());
-      const nxt = seq[(idx + 1) % seq.length];
+async function klikSel(staffId, workDate, cur) {
+  if (!isAdmin || isSavingGrid) return;
+  isSavingGrid = true;
+  try {
+    const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+    const seq = b === "SKJ"
+      ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
+      : (b === "MMBC-PDG"
+          ? ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "TLT"]
+          : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
 
-      const rows = [];
-      (gridAdminCache.staff || []).forEach(s => {
-        for (let day = 1; day <= (gridAdminCache.days || 31); day++) {
-          const tgl = `${gridAdminCache.y}-${String(gridAdminCache.m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-          let shiftVal = ((gridAdminCache.map || {})[s.id] || {})[tgl];
-          if (String(s.id) === String(staffId) && tgl === workDate) {
-            shiftVal = nxt;
-          } else if (b === "MMBC-PDG" && String(shiftVal || "").toUpperCase() === "S3") {
-            shiftVal = "S1";
-          }
-          if (shiftVal && shiftVal !== "-") {
-            rows.push({ staff_id: s.id, work_date: tgl, shift_code: shiftVal });
-          }
+    const idx = seq.findIndex(v => v.toLowerCase() === String(cur || "").trim().toLowerCase());
+    const nxt = seq[(idx + 1) % seq.length];
+
+    const rows = [];
+    (gridAdminCache.staff || []).forEach(s => {
+      for (let day = 1; day <= (gridAdminCache.days || 31); day++) {
+        const tgl = `${gridAdminCache.y}-${String(gridAdminCache.m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        let shiftVal = ((gridAdminCache.map || {})[s.id] || {})[tgl];
+        if (String(s.id) === String(staffId) && tgl === workDate) {
+          shiftVal = nxt;
+        } else if (b === "MMBC-PDG" && String(shiftVal || "").toUpperCase() === "S3") {
+          shiftVal = "S1";
         }
-      });
-
-      const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
-      if (data?.ok) {
-        setBox("gridMsg", `${workDate}: ${cur} → ${nxt}`, "ok");
-        await muatGridAdmin();
-      } else {
-        setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+        if (shiftVal && shiftVal !== "-") {
+          rows.push({ staff_id: s.id, work_date: tgl, shift_code: shiftVal });
+        }
       }
-    }
+    });
 
+    const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
+    if (data?.ok) {
+      setBox("gridMsg", `${workDate}: ${cur} → ${nxt}`, "ok");
+      await muatGridAdmin();
+    } else {
+      setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+    }
+  } finally {
+    isSavingGrid = false;
+  }
+}
     async function muatGridStaf() {
       const ym = $("blnStafSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("blnStafSelect", ym);
