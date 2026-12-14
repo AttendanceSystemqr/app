@@ -1804,18 +1804,32 @@
       const {h,body}=renderGridHtml(d,true,b); $("thGridAdmin").innerHTML=h; $("tbGridAdmin").innerHTML=body;
     }
     async function klikSel(staffId, workDate, cur) {
-      if (!isAdmin) return;
-      const seq=gridAdminCache.branch==="SKJ"?["On","Off","Cuti"]:["S1","Off","Cuti","S2","S3"], nxt=seq[(seq.indexOf(cur)+1)%seq.length];
-      const data = await rpcAdmin("admin_upsert_schedules", {
-        p_rows: [{ staff_id: staffId, work_date: workDate, shift_code: nxt }]
-      });
-      if (data?.ok) {
-        setBox("gridMsg", `${workDate}: ${cur} → ${nxt}`, "ok");
-        await muatGridAdmin();
-      } else {
-        setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+  if (!isAdmin) return;
+  const seq = gridAdminCache.branch === "SKJ" ? ["On", "Off", "Cuti"] : ["S1", "Off", "Cuti", "S2", "S3"];
+  const nxt = seq[(seq.indexOf(cur) + 1) % seq.length];
+
+  const rows = [];
+  (gridAdminCache.staff || []).forEach(s => {
+    for (let day = 1; day <= (gridAdminCache.days || 31); day++) {
+      const tgl = `${gridAdminCache.y}-${String(gridAdminCache.m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const existing = ((gridAdminCache.map || {})[s.id] || {})[tgl];
+      const shiftVal = (String(s.id) === String(staffId) && tgl === workDate)
+        ? nxt
+        : (existing && existing !== "-" ? existing : null);
+      if (shiftVal) {
+        rows.push({ staff_id: s.id, work_date: tgl, shift_code: shiftVal });
       }
     }
+  });
+
+  const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
+  if (data?.ok) {
+    setBox("gridMsg", `${workDate}: ${cur} → ${nxt}`, "ok");
+    await muatGridAdmin();
+  } else {
+    setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+  }
+}
     async function isiDefaultBulan() {
       if (!isAdmin) return;
       const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN, def=b==="SKJ"?"On":"S1";
