@@ -1714,80 +1714,128 @@
 
       renderRekapBulanan();
     }
+async function ambilGrid(bCode, ym) {
+  if (!mapCabang[bCode]?.id) await muatCabang();
+  const [y, m] = (ym || BULAN_MULAI_DROPDOWN).split("-").map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const d1 = `${y}-${String(m).padStart(2, "0")}-01`;
+  const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
+  const bId = mapCabang[bCode]?.id || "";
+  const periodeOkt = getPeriodeOktober(ym);
+  const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
 
-    async function ambilGrid(bCode, ym) {
-      if (!mapCabang[bCode]?.id) await muatCabang();
-      const [y, m] = (ym || BULAN_MULAI_DROPDOWN).split("-").map(Number);
-      const days = new Date(y, m, 0).getDate();
-      const d1 = `${y}-${String(m).padStart(2, "0")}-01`;
-      const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
-      const bId = mapCabang[bCode]?.id || "";
-      const periodeOkt = getPeriodeOktober(ym);
-      const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
+  try {
+    const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`);
+    const rkPromise = api(`v_rekap_absensi?select=id_staf,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`);
 
-      try {
-        const [stRes, scRes, scPeriodeRes, rkRes] = await Promise.all([
-          api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`),
-          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`),
-          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`),
-          api(`v_rekap_absensi?select=id_staf,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`)
-        ]);
-        const st = stRes.ok ? await stRes.json() : [];
-        const sc = scRes.ok ? await scRes.json() : [];
-        const scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
-        const rk = rkRes.ok ? await rkRes.json() : [];
+    let sc = [];
+    let scPeriode = [];
 
-        const map = {};
-        (sc || []).forEach(x => {
-          const codeVal = String(x.shift_code || "").trim();
-          if (bCode === "MMBC-PDG" && codeVal.toUpperCase() === "S3") return;
-          (map[x.staff_id] ||= {})[normDate(x.work_date)] = codeVal || "-";
-        });
-
-        const cutiTerpakaiPeriode = {};
-        const tabungLiburPeriode = {};
-        (scPeriode || []).forEach(x => {
-          const up = String(x.shift_code || "").trim().toUpperCase();
-          if (up === "CUTI") {
-            cutiTerpakaiPeriode[x.staff_id] = (cutiTerpakaiPeriode[x.staff_id] || 0) + 1;
-          } else if (up === "T") {
-            tabungLiburPeriode[x.staff_id] = (tabungLiburPeriode[x.staff_id] || 0) + 1;
-          }
-        });
-
-        const telat = {}, hadir = {};
-        (rk || []).forEach(x => {
-          const kd = normCode(x.id_staf || x.staff_code);
-          if (String(x.status_shift || "").toLowerCase().includes("terlambat") || String(x.status_shift || "").toUpperCase().includes("TLT")) {
-            telat[kd] = (telat[kd] || 0) + 1;
-          }
-          if (x.jam_masuk) hadir[kd] = (hadir[kd] || 0) + 1;
-        });
-
-        return {
-          y, m, days,
-          staff: st || [],
-          map,
-          cutiTerpakaiPeriode,
-          tabungLiburPeriode,
-          periodeStartYear: periodeOkt.startYear,
-          telat,
-          hadir
-        };
-      } catch {
-        return {
-          y, m, days,
-          staff: [],
-          map: {},
-          cutiTerpakaiPeriode: {},
-          tabungLiburPeriode: {},
-          periodeStartYear: 2026,
-          telat: {},
-          hadir: {}
-        };
-      }
+    if (isAdmin) {
+      const [rpcBulan, rpcPeriode] = await Promise.all([
+        rpcAdmin("admin_get_schedules", { p_start_date: d1, p_end_date: d2 }),
+        rpcAdmin("admin_get_schedules", { p_start_date: cutiStart, p_end_date: d2 })
+      ]);
+      sc = Array.isArray(rpcBulan) ? rpcBulan : [];
+      scPeriode = Array.isArray(rpcPeriode) ? rpcPeriode : [];
+    } else {
+      const [scRes, scPeriodeRes] = await Promise.all([
+        api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`),
+        api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`)
+      ]);
+      sc = scRes.ok ? await scRes.json() : [];
+      scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
     }
 
+    const [stRes, rkRes] = await Promise.all([stPromise, rkPromise]);
+    const st = stRes.ok ? await stRes.json() : [];
+    const rk = rkRes.ok ? await rkRes.json() : [];
+
+    const map = {};
+    (sc || []).forEach(x => {
+      const codeVal = String(x.shift_code || "").trim();
+      if (bCode === "MMBC-PDG" && codeVal.toUpperCase() === "S3") return;
+      (map[x.staff_id] ||= {})[normDate(x.work_date)] = codeVal || "-";
+    });
+
+    const cutiTerpakaiPeriode = {};
+    const tabungLiburPeriode = {};
+    (scPeriode || []).forEach(x => {
+      const up = String(x.shift_code || "").trim().toUpperCase();
+      if (up === "CUTI") {
+        cutiTerpakaiPeriode[x.staff_id] = (cutiTerpakaiPeriode[x.staff_id] || 0) + 1;
+      } else if (up === "T") {
+        tabungLiburPeriode[x.staff_id] = (tabungLiburPeriode[x.staff_id] || 0) + 1;
+      }
+    });
+
+    const telat = {}, hadir = {};
+    (rk || []).forEach(x => {
+      const kd = normCode(x.id_staf || x.staff_code);
+      if (String(x.status_shift || "").toLowerCase().includes("terlambat") || String(x.status_shift || "").toUpperCase().includes("TLT")) {
+        telat[kd] = (telat[kd] || 0) + 1;
+      }
+      if (x.jam_masuk) hadir[kd] = (hadir[kd] || 0) + 1;
+    });
+
+    return {
+      y, m, days,
+      staff: st || [],
+      map,
+      cutiTerpakaiPeriode,
+      tabungLiburPeriode,
+      periodeStartYear: periodeOkt.startYear,
+      telat,
+      hadir
+    };
+  } catch {
+    return {
+      y, m, days,
+      staff: [],
+      map: {},
+      cutiTerpakaiPeriode: {},
+      tabungLiburPeriode: {},
+      periodeStartYear: 2026,
+      telat: {},
+      hadir: {}
+    };
+  }
+}
+
+let isSavingGrid = false;
+async function klikSel(staffId, workDate, cur) {
+  if (!isAdmin || isSavingGrid) return;
+  isSavingGrid = true;
+  try {
+    const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+    const seq = b === "SKJ"
+      ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
+      : (b === "MMBC-PDG"
+          ? ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "TLT"]
+          : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
+
+    const curClean = String(cur || "").trim();
+    const idx = seq.findIndex(v => v.toLowerCase() === curClean.toLowerCase());
+    const nxt = (curClean === "-" || idx === -1) ? seq[0] : seq[(idx + 1) % seq.length];
+
+    const payloadRows = [{
+      staff_id: staffId,
+      work_date: workDate,
+      shift_code: nxt
+    }];
+
+    const data = await rpcAdmin("admin_upsert_schedules", { p_rows: payloadRows });
+    if (data?.ok) {
+      (gridAdminCache.map[staffId] ||= {})[workDate] = nxt;
+      setBox("gridMsg", `${workDate}: ${cur} → ${nxt}`, "ok");
+      await muatGridAdmin();
+    } else {
+      setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+    }
+  } finally {
+    isSavingGrid = false;
+  }
+}
     function renderGridHtml(data, editable = false, bCode = "") {
       const hideMakan = isSkjCode(bCode), today = tglWib();
       let h1 = `<tr><th class="sticky-n" rowspan="2">Nama</th><th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}`, h2 = `<tr>`;
@@ -1849,49 +1897,7 @@
 
       return { h: h1 + h2, body };
     }
-let isSavingGrid = false;
-
-async function klikSel(staffId, workDate, cur) {
-  if (!isAdmin || isSavingGrid) return;
-  isSavingGrid = true;
-  try {
-    const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
-    const seq = b === "SKJ"
-      ? ["On", "Off", "Cuti", "CD", "CL", "T", "TLT"]
-      : (b === "MMBC-PDG"
-          ? ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "TLT"]
-          : ["S1", "Off", "Cuti", "CD", "CL", "T", "S2", "S3", "TLT"]);
-
-    const idx = seq.findIndex(v => v.toLowerCase() === String(cur || "").trim().toLowerCase());
-    const nxt = seq[(idx + 1) % seq.length];
-
-    const rows = [];
-    (gridAdminCache.staff || []).forEach(s => {
-      for (let day = 1; day <= (gridAdminCache.days || 31); day++) {
-        const tgl = `${gridAdminCache.y}-${String(gridAdminCache.m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-        let shiftVal = ((gridAdminCache.map || {})[s.id] || {})[tgl];
-        if (String(s.id) === String(staffId) && tgl === workDate) {
-          shiftVal = nxt;
-        } else if (b === "MMBC-PDG" && String(shiftVal || "").toUpperCase() === "S3") {
-          shiftVal = "S1";
-        }
-        if (shiftVal && shiftVal !== "-") {
-          rows.push({ staff_id: s.id, work_date: tgl, shift_code: shiftVal });
-        }
-      }
-    });
-
-    const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
-    if (data?.ok) {
-      setBox("gridMsg", `${workDate}: ${cur} → ${nxt}`, "ok");
-      await muatGridAdmin();
-    } else {
-      setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
-    }
-  } finally {
-    isSavingGrid = false;
-  }
-}
+    
     async function muatGridStaf() {
       const ym = $("blnStafSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("blnStafSelect", ym);
