@@ -23,9 +23,10 @@
     .card-title{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
     .card-desc{font-size:12px;color:var(--muted);margin-top:2px}
     .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:4px solid var(--p);background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
-    .brand-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-    .brand-title{margin:0;font-size:20px;font-weight:800;color:#0f296b}
+    .brand-hero{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:0}
+    .brand-title{margin:0;font-size:20px;font-weight:800;color:#0f296b;line-height:1.2}
     .brand-sub{font-size:12px;color:#475569;margin-top:2px}
+    .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
     .logo-badge{width:64px;height:64px;border-radius:999px;padding:3px;background:linear-gradient(135deg,#fde047 0%,#eab308 45%,#ffffff 75%,#d97706 100%);box-shadow:0 6px 16px rgba(15,23,42,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .logo-badge.sm{width:42px;height:42px;padding:2px}.logo-badge.lg{width:82px;height:82px;padding:3px}
@@ -54,7 +55,7 @@
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px}
 
-    .btn{padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-weight:600;cursor:pointer;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s;line-height:1.25}
+    .btn{padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-weight:600;cursor:pointer;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s;line-height:1.25;white-space:nowrap}
     .btn:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
     .btn.active,.btn-p{background:#1e293b;color:#ffffff;border-color:#1e293b}
     .btn.active:hover,.btn-p:hover{background:#0f172a;border-color:#0f172a}
@@ -80,7 +81,7 @@
     .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
     .badge-open{background:#e2e8f0;color:#0f172a}
 
-    .subbar{padding:10px 14px;gap:6px}
+    .subbar{padding:8px 10px;gap:6px;display:flex;align-items:center;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
     .rekap-inline-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .rekap-inline-controls select,.rekap-inline-controls input{width:auto;margin-top:0;padding:6px 10px;font-size:12.5px}
     .rekap-section-title{margin:14px 0 6px;font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -115,6 +116,21 @@
     .box{margin-top:10px;padding:9px 12px;border-radius:8px;font-size:12.5px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b}
     .ok{background:#f1f5f9;color:#0f172a;border-color:#94a3b8}
     .err{background:#f8fafc;color:#334155;border-color:#94a3b8}
+
+    @media (max-width:640px){
+      body{margin:10px auto;padding:0 10px 36px}
+      .card{padding:13px 14px;border-radius:12px}
+      .topbar{gap:10px}
+      .brand-hero{gap:10px;align-items:center}
+      .topbar .logo-badge{width:52px;height:52px;padding:2px}
+      .topbar .logo-main-txt{font-size:10.5px}
+      .topbar .logo-sub-txt{font-size:6.5px}
+      .brand-title{font-size:16.5px}
+      .brand-sub{font-size:11.5px}
+      .topbar-actions{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+      .topbar-actions .btn{justify-content:center;padding:8px 10px;font-size:12px}
+      .subbar .btn{padding:6px 10px;font-size:11.5px}
+    }
 
     .tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:8px;border:1px solid var(--border)}
     .tbl-scroll-y{max-height:380px;overflow-y:auto}.tbl-scroll-y thead th{position:sticky;top:0;z-index:3}
@@ -167,7 +183,7 @@
         <div class="brand-sub" id="topSubTitle">Scan QR Code &amp; Foto Selfie</div>
       </div>
     </div>
-    <div class="flex-row">
+    <div class="topbar-actions">
       <button id="btnBack" class="btn" style="display:none" onclick="keBeranda()">Kembali</button>
       <a id="btnBantuanWaBeranda" class="btn btn-soft" href="#" target="_blank" rel="noopener noreferrer">Bantuan CS</a>
       <button id="navAdmin" class="btn active" onclick="keAdmin()">Panel Admin</button>
@@ -228,7 +244,6 @@
             <button id="btnTutupKamera" class="btn btn-m" disabled onclick="tutupKamera()">Matikan Kamera</button>
           </div>
           <div id="qrReader"></div>
-          <div id="gerbangMsg" class="box">Klik Buka Kamera untuk scan QR staf.</div>
         </div>
 
         <div class="card" id="panelSelfieCard" style="display:none">
@@ -298,7 +313,7 @@
   </div>
 
   <div id="scrAdmin" class="screen">
-    <div class="card subbar flex-row">
+    <div class="card subbar">
       <button id="ad-Jaringan" class="btn active" onclick="tabAdmin('Jaringan')">Jaringan &amp; IP</button>
       <button id="ad-Akses" class="btn" onclick="tabAdmin('Akses')">Akses Cabang</button>
       <button id="ad-Jadwal" class="btn" onclick="tabAdmin('Jadwal')">Jadwal Bulanan</button>
@@ -578,6 +593,7 @@
     const BUCKET = "selfie-absensi", CS_WA_NUMBER = "6287870967674";
     const STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1";
     const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 35000;
+    const BULAN_MULAI_DROPDOWN = "2026-12", BULAN_AKHIR_DROPDOWN = "2027-12";
     const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SKJ": "SKJ-MALAYSIA" };
     const PREFIX_CABANG = { "MMBC-BGR": ["MMBC"], "MMBC-PDG": ["PDG"], "SKJ": ["SKJ"] };
     const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
@@ -707,25 +723,38 @@
       sel.value = opsi[0];
     }
 
-    const namaBulanYm = ym => { const [y,m]=String(ym||ymWib()).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
+    const namaBulanYm = ym => { const [y,m]=String(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
 
-    function isiSelectBulan(selectId, targetYm="") {
-      const sel = $(selectId); if (!sel) return;
-      const baseYm = targetYm || sel.value || ymWib();
-      const [yCur, mCur] = ymWib().split("-").map(Number);
+    function isiSelectBulan(selectId, targetYm = "") {
+      const sel = $(selectId);
+      if (!sel) return;
+
+      const [yStart, mStart] = BULAN_MULAI_DROPDOWN.split("-").map(Number);
+      const [yEnd, mEnd] = BULAN_AKHIR_DROPDOWN.split("-").map(Number);
+
       const list = [];
-      for (let offset = -11; offset <= 1; offset++) {
-        const dt = new Date(yCur, (mCur - 1) + offset, 1);
-        const ym = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
-        list.push(ym);
+      let y = yStart;
+      let m = mStart;
+      while (y < yEnd || (y === yEnd && m <= mEnd)) {
+        list.push(`${y}-${String(m).padStart(2, "0")}`);
+        m += 1;
+        if (m > 12) {
+          m = 1;
+          y += 1;
+        }
       }
-      if (!list.includes(baseYm)) list.unshift(baseYm);
-      sel.innerHTML = list.map(ym => `<option value="${escAttr(ym)}">${escAttr(namaBulanYm(ym))}</option>`).join("");
-      sel.value = baseYm;
+
+      const preferred = targetYm || sel.value || BULAN_MULAI_DROPDOWN;
+      const selectedVal = list.includes(preferred) ? preferred : BULAN_MULAI_DROPDOWN;
+
+      sel.innerHTML = list
+        .map(ym => `<option value="${escAttr(ym)}">${escAttr(namaBulanYm(ym))}</option>`)
+        .join("");
+      sel.value = selectedVal;
     }
 
-    function siapkanSemuaDropdownBulan(targetYm="") {
-      const ym = targetYm || ymWib();
+    function siapkanSemuaDropdownBulan(targetYm = BULAN_MULAI_DROPDOWN) {
+      const ym = targetYm || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("fBulanSelect", ym);
       isiSelectBulan("blnAdminSelect", ym);
       isiSelectBulan("blnStafSelect", ym);
@@ -1026,7 +1055,7 @@
       $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
       siapkanOpsiLokasiCabang(cabang);
       $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
-      setTahapScanner("scan"); setBox("gerbangMsg","Klik Buka Kamera untuk scan QR staf."); await bukaKamera();
+      setTahapScanner("scan"); await bukaKamera();
     }
     function setTema(code) {
       document.body.classList.toggle("theme-skj", String(code).toUpperCase()==="SKJ");
@@ -1056,7 +1085,7 @@
       if (!isAdmin) { $("inUser").value=""; $("inPass").value=""; $("loginErr").style.display="none"; resetPassInputs(); $("modalLogin").classList.add("open"); return; }
       await tutupKamera(); await hentikanKameraSelfie();
       setTema("MMBC-BGR"); showScr("scrAdmin");
-      siapkanSemuaDropdownBulan(ymWib());
+      siapkanSemuaDropdownBulan(BULAN_MULAI_DROPDOWN);
       if (!ipPublik) await ambilIp();
       tampilkanIpKeUi(); isiFormKredensialCabang();
       await muatCabang(); await muatDaftarWifiCabang(); muatGridAdmin(); buatQrCabang(); muatRekapAdmin();
@@ -1229,8 +1258,8 @@
       $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
       siapkanOpsiLokasiCabang(code);
       $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
-      isiSelectBulan("blnStafSelect", ymWib());
-      setTahapScanner("scan"); setBox("gerbangMsg","Klik Buka Kamera untuk scan QR staf.");
+      isiSelectBulan("blnStafSelect", BULAN_MULAI_DROPDOWN);
+      setTahapScanner("scan");
       await tabStaf("Scan"); muatRekapStaf(); muatGridStaf();
     }
     async function tabStaf(t) {
@@ -1247,8 +1276,8 @@
       if (t==="Jaringan") { tampilkanIpKeUi(); await muatDaftarWifiCabang(); }
       if (t==="Akses") { isiFormKredensialCabang(); }
       if (t==="Qr") buatQrCabang();
-      if (t==="Jadwal") { isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || ymWib()); muatGridAdmin(); }
-      if (t==="Rekap") { isiSelectBulan("fBulanSelect", $("fBulanSelect")?.value || ymWib()); muatRekapAdmin(); }
+      if (t==="Jadwal") { isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN); muatGridAdmin(); }
+      if (t==="Rekap") { isiSelectBulan("fBulanSelect", $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN); muatRekapAdmin(); }
     }
 
     async function bukaKamera() {
@@ -1262,7 +1291,7 @@
         }, () => {});
       } catch (err) {
         scanning = false; $("btnBukaKamera").disabled = false; $("btnTutupKamera").disabled = true;
-        setBox("gerbangMsg", `Kamera scan gagal dibuka: ${err?.message||"izin kamera ditolak"}.`, "err");
+        alert(`Kamera scan gagal dibuka: ${err?.message||"izin kamera ditolak"}.`);
       }
     }
     async function tutupKamera() {
@@ -1312,11 +1341,10 @@
     const ulangFotoLive = async () => { fotoSudahDiambil=false; blobFoto=null; await mulaiKameraSelfie(); };
 
     async function verifikasiQrCabang(code) {
-      if (!qrMilikCabang(code, cabang)) { setBox("gerbangMsg", `QR ${code} bukan milik ${labelCabang}.`, "err"); await bukaKamera(); return; }
+      if (!qrMilikCabang(code, cabang)) { alert(`QR ${code} bukan milik ${labelCabang}.`); await bukaKamera(); return; }
       if (!ipPublik) await ambilIp();
-      setBox("gerbangMsg", `Memvalidasi ${code}...`);
       const d = await panggilRpcPublik("cek_status_absensi", {p_branch_code:cabang,p_staff_code:code,p_client_ip:ipPublik});
-      if (!d?.status) { setBox("gerbangMsg", d?.pesan||"QR tidak valid atau jaringan belum sesuai.", "err"); await bukaKamera(); return; }
+      if (!d?.status) { alert(d?.pesan||"QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
       qrKode=code; namaStafAktif=d.nama||code;
       siapkanOpsiLokasiCabang(cabang);
       $("stafAktifBadge").style.display="flex";
@@ -1353,7 +1381,7 @@
 
     async function muatRekapStaf() {
       const skj = isSkjCode(cabang);
-      $("thLogStaf").innerHTML = `<th>Tanggal</th><th>Cabang</th><th>ID</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>${skj?"Jam Kerja":"Foto Selfie"}</th>`;
+      $("thLogStaf").innerHTML = `<th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>${skj?"Jam Kerja":"Foto Selfie"}</th>`;
       try {
         const r = await api(`v_rekap_absensi?tanggal=eq.${tglWib()}`);
         const rows = (r.ok ? await r.json() : []).filter(x => cocokCabang(x, cabang));
@@ -1361,10 +1389,10 @@
           const idStaf = normCode(x.id_staf || x.staff_code), tglRow = normDate(x.tanggal);
           const kor = getKoreksiRow(idStaf, tglRow), jm = x.jam_masuk, jp = x.jam_pulang;
           const m = hitungMenitKerja(jm, jp, kor?.rehat_menit ?? 0);
-          return `<tr><td>${escAttr(tglRow)}</td><td>${escAttr(x.cabang||labelCabang||cabang)}</td><td><b>${escAttr(idStaf)}</b></td><td>${escAttr(x.nama_staf||idStaf)}</td><td>${escAttr(fmtJamMenit(jm))}</td><td>${escAttr(fmtJamMenit(jp))}</td><td><span class="pill">${escAttr(x.status_shift||"-")}</span></td><td>${escAttr(x.lokasi||x.location_note||"-")}</td><td>${skj?`<b>${m>0?escAttr(fmtDurasi(m)):"-"}</b>`:`<span class="pill p-priv">Privat</span>`}</td></tr>`;
-        }).join("") || `<tr><td colspan="9">Belum ada data log harian untuk ${escAttr(labelCabang||cabang)}</td></tr>`;
+          return `<tr><td>${escAttr(tglRow)}</td><td>${escAttr(x.nama_staf||idStaf)}</td><td>${escAttr(fmtJamMenit(jm))}</td><td>${escAttr(fmtJamMenit(jp))}</td><td><span class="pill">${escAttr(x.status_shift||"-")}</span></td><td>${escAttr(x.lokasi||x.location_note||"-")}</td><td>${skj?`<b>${m>0?escAttr(fmtDurasi(m)):"-"}</b>`:`<span class="pill p-priv">Privat</span>`}</td></tr>`;
+        }).join("") || `<tr><td colspan="7">Belum ada data log harian untuk ${escAttr(labelCabang||cabang)}</td></tr>`;
       } catch {
-        $("tbRekapStaf").innerHTML = `<tr><td colspan="9">Gagal memuat log harian.</td></tr>`;
+        $("tbRekapStaf").innerHTML = `<tr><td colspan="7">Gagal memuat log harian.</td></tr>`;
       }
     }
 
@@ -1526,7 +1554,7 @@
           <br/>
           <table border="1"><thead><tr><th>Tanggal</th><th>Nama Staf</th><th>ID</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th><th>Link Foto</th></tr></thead><tbody>${detHtml}</tbody></table>
         </body></html>`,
-        `Rekap_${rekapBulanCache.cabang}_${rekapBulanCache.ym || ymWib()}.xls`
+        `Rekap_${rekapBulanCache.cabang}_${rekapBulanCache.ym || BULAN_MULAI_DROPDOWN}.xls`
       );
     }
 
@@ -1535,7 +1563,7 @@
       setTema(c);
       if ($("rekapAdminLogoBadge")) $("rekapAdminLogoBadge").innerHTML = renderBranchLogoBadge(c);
 
-      const ym = $("fBulanSelect")?.value || ymWib();
+      const ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("fBulanSelect", ym);
 
       const isSkjMode = String(c).toUpperCase() === "SKJ";
@@ -1625,7 +1653,7 @@
 
     async function ambilGrid(bCode, ym) {
       if (!mapCabang[bCode]?.id) await muatCabang();
-      const [y,m]=(ym||ymWib()).split("-").map(Number), days=new Date(y,m,0).getDate(), d1=`${y}-${String(m).padStart(2,"0")}-01`, d2=`${y}-${String(m).padStart(2,"0")}-${days}`, bId=mapCabang[bCode]?.id||"";
+      const [y,m]=(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number), days=new Date(y,m,0).getDate(), d1=`${y}-${String(m).padStart(2,"0")}-01`, d2=`${y}-${String(m).padStart(2,"0")}-${days}`, bId=mapCabang[bCode]?.id||"";
       try {
         const [stRes, scRes, rkRes] = await Promise.all([
           api(`staff?select=id,staff_code,full_name&is_active=eq.true${bId?`&branch_id=eq.${bId}`:""}&order=staff_code.asc`),
@@ -1656,22 +1684,24 @@
         const kd=normCode(s.staff_code); let cuti=0, kerja=0, cells="";
         for (let d=1; d<=data.days; d++) {
           const tgl=`${data.y}-${String(data.m).padStart(2,"0")}-${String(d).padStart(2,"0")}`, k=(data.map[s.id]||{})[tgl]||"-", up=String(k).toUpperCase();
-          if (["CUTI","CD","CL"].includes(up)) cuti++; if (["S1","S2","S3","M","L","ON"].includes(up)) kerja++;
+          if (["CUTI","CD","CL"].includes(up)) cuti++;
+          if (["S1","S2","S3","M","L","ON","HADIR"].includes(up)) kerja++;
           const cls=up==="OFF"?"p-off":(["CUTI","CD","CL"].includes(up)?"p-cuti":(up==="ON"?"p-on":"p-s"));
           cells+=`<td><span class="pill ${cls}" ${editable?`style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tgl)}','${escAttr(k)}')"` :""}>${escAttr(k)}</span></td>`;
         }
-        return `<tr><td class="sticky-n">${escAttr(s.full_name||s.staff_code||"-")}</td><td><span class="pill p-cuti">${Math.max(0,KUOTA_CUTI_AWAL-cuti)} hr</span></td><td><span class="pill ${(data.telat[kd]||0)>0?"p-on":""}">${data.telat[kd]||0}x</span></td>${hideMakan?"":`<td><b>${escAttr(rp((data.hadir[kd]||kerja)*UANG_MAKAN_HARIAN))}</b></td>`}${cells}</tr>`;
+        const jmlHadir = Object.prototype.hasOwnProperty.call(data.hadir, kd) ? data.hadir[kd] : kerja;
+        return `<tr><td class="sticky-n">${escAttr(s.full_name||s.staff_code||"-")}</td><td><span class="pill p-cuti">${Math.max(0,KUOTA_CUTI_AWAL-cuti)} hr</span></td><td><span class="pill ${(data.telat[kd]||0)>0?"p-on":""}">${data.telat[kd]||0}x</span></td>${hideMakan?"":`<td><b>${escAttr(rp(jmlHadir*UANG_MAKAN_HARIAN))}</b></td>`}${cells}</tr>`;
       }).join("");
       return {h:h1+h2,body};
     }
     async function muatGridStaf() {
-      const ym = $("blnStafSelect")?.value || ymWib();
+      const ym = $("blnStafSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("blnStafSelect", ym);
       const d=await ambilGrid(cabang,ym), {h,body}=renderGridHtml(d,false,cabang);
       $("thGridStaf").innerHTML=h; $("tbGridStaf").innerHTML=body;
     }
     async function muatGridAdmin() {
-      const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || ymWib();
+      const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("blnAdminSelect", ym);
       setTema(b);
       if ($("gridAdminLogoBadge")) $("gridAdminLogoBadge").innerHTML=renderBranchLogoBadge(b);
@@ -1693,7 +1723,7 @@
     }
     async function isiDefaultBulan() {
       if (!isAdmin) return;
-      const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || ymWib(), d=await ambilGrid(b,ym), def=b==="SKJ"?"On":"S1", rows=[];
+      const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN, d=await ambilGrid(b,ym), def=b==="SKJ"?"On":"S1", rows=[];
       d.staff.forEach(s=>{for(let day=1;day<=d.days;day++)rows.push({staff_id:s.id,work_date:`${d.y}-${String(d.m).padStart(2,"0")}-${String(day).padStart(2,"0")}`,shift_code:def});});
       const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
       if (data?.ok) {
@@ -1730,7 +1760,7 @@
       const savedAdmin = muatSesiAdminMemori();
       isAdmin = Boolean(savedAdmin?.username && savedAdmin?.password);
       adminSession = savedAdmin;
-      siapkanSemuaDropdownBulan(ymWib());
+      siapkanSemuaDropdownBulan(BULAN_MULAI_DROPDOWN);
       updateCopyrightYear(); mountStaticBranchLogos(); updateJamBerjalan();
       setInterval(updateJamBerjalan, 1000);
       setTema(""); perbaruiBadgeCabang(); perbaruiLinkWa(); ambilIp(); muatCabang();
