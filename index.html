@@ -604,6 +604,16 @@
     const normDate = v => String(v || "").slice(0, 10);
     const ambilFotoRow = row => row?.foto_selfie || row?.foto_url || row?.selfie_url || row?.photo_url || row?.selfie || row?.foto || "";
 
+    function isHadirSahRow(jamMasuk, statusLabel = "", statusMode = "asli") {
+      if (!jamMasuk) return false;
+      const st = String(statusLabel || "").trim().toLowerCase();
+      const nonHadir = ["tidak hadir", "alpha", "alpa", "cuti", "off", "libur", "izin", "sakit"];
+      if (nonHadir.some(k => st === k || st.startsWith(k + " ") || st.includes("tidak hadir"))) {
+        return false;
+      }
+      return statusMode === "hadir" || Boolean(jamMasuk);
+    }
+
     async function bacaJsonAman(res, fallbackMsg="Respons server tidak valid.") {
       const txt = await res.text();
       if (!txt) return res.ok ? {} : { ok: false, pesan: `${fallbackMsg} (HTTP ${res.status})` };
@@ -1578,7 +1588,8 @@
           const statusInfo = formatStatusAbsenBulanan(jm, jp, x.status_shift, statusMode);
           const fotoUrl = ambilFotoRow(x);
 
-          if (jm) grup[kd].hadir += 1;
+          const hadirSah = isHadirSahRow(jm, statusInfo.label, statusMode);
+          if (hadirSah) grup[kd].hadir += 1;
           if (statusInfo.isLate) grup[kd].telat += 1;
           if (statusInfo.isTap) grup[kd].tap += 1;
           grup[kd].totalMenit += menit;
