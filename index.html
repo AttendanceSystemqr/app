@@ -81,9 +81,9 @@
     .badge-lock{margin-top:8px;font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
     .badge-open{background:#e2e8f0;color:#0f172a}
 
-    .subbar{padding:8px 10px;gap:6px;display:flex;align-items:center;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
-    .rekap-inline-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .rekap-inline-controls select,.rekap-inline-controls input{width:auto;margin-top:0;padding:6px 10px;font-size:12.5px}
+    .subbar{padding:10px 12px;gap:8px;display:flex;align-items:center;flex-wrap:wrap}
+    .rekap-inline-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+    .rekap-inline-controls select,.rekap-inline-controls input{width:auto;margin-top:0;padding:7px 10px;font-size:12.5px}
     .rekap-section-title{margin:14px 0 6px;font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
     .ket-note{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
 
@@ -127,9 +127,15 @@
       .topbar .logo-sub-txt{font-size:6.5px}
       .brand-title{font-size:16.5px}
       .brand-sub{font-size:11.5px}
-      .topbar-actions{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+      .topbar-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
       .topbar-actions .btn{justify-content:center;padding:8px 10px;font-size:12px}
-      .subbar .btn{padding:6px 10px;font-size:11.5px}
+      .subbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+      .subbar .btn{justify-content:center;padding:8px 8px;font-size:11.5px}
+      .subbar .btn:last-child{grid-column:1 / -1}
+      .rekap-inline-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+      .rekap-inline-controls select,.rekap-inline-controls input,.rekap-inline-controls .btn{width:100%!important;justify-content:center;padding:8px 8px!important;font-size:12px!important}
+      .rekap-inline-controls .btn-p{grid-column:1 / -1}
+      .rekap-section-title{flex-direction:column;align-items:flex-start;gap:2px}
     }
 
     .tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:8px;border:1px solid var(--border)}
@@ -449,10 +455,6 @@
     <div id="a-Rekap" class="panel">
       <div class="card">
         <div class="card-head">
-          <div class="flex-row">
-            <span id="rekapAdminLogoBadge"></span>
-            <span class="card-desc" id="rekapModeLabel" style="margin:0">Rekap Bulanan Cabang</span>
-          </div>
           <div class="rekap-inline-controls">
             <select id="fCabang" aria-label="Pilih Cabang" onchange="muatRekapAdmin()">
               <option value="MMBC-BGR">MMBC Bogor</option>
@@ -1561,7 +1563,6 @@
     async function muatRekapAdmin() {
       const c = $("fCabang").value || "MMBC-BGR";
       setTema(c);
-      if ($("rekapAdminLogoBadge")) $("rekapAdminLogoBadge").innerHTML = renderBranchLogoBadge(c);
 
       const ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("fBulanSelect", ym);
@@ -1570,7 +1571,6 @@
       const labelBln = namaBulanYm(ym);
       const tarif = Math.max(0, Number($("tarifPerJam")?.value) || 0);
       if ($("wrapTarifJam")) $("wrapTarifJam").style.display = isSkjMode ? "inline-flex" : "none";
-      if ($("rekapModeLabel")) $("rekapModeLabel").textContent = `Rekap Bulanan · ${CAPSUP_CABANG[c] || c} (${labelBln})`;
 
       const [y, m] = ym.split("-").map(Number);
       const days = new Date(y, m, 0).getDate();
