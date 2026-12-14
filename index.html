@@ -63,6 +63,8 @@
     .btn-g:hover,.btn-m:hover,.btn-soft:hover{background:#e2e8f0;color:#0f172a}
     .btn-a,.btn-soft-danger{background:#ffffff;color:#475569;border:1px solid #cbd5e1}
     .btn-a:hover,.btn-soft-danger:hover{background:#f1f5f9;color:#0f172a;border-color:#94a3b8}
+    .btn-warn{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+    .btn-warn:hover{background:#fde68a;color:#78350f}
     .btn-xs{padding:4px 8px;font-size:11px;border-radius:7px}
     .full{width:100%;padding:10px;margin-top:8px;justify-content:center}
 
@@ -406,9 +408,10 @@
         <div class="card-head">
           <div class="flex-row" id="gridAdminLogoBadge"></div>
           <div class="flex-row">
-            <select id="gridCabang" style="width:auto;margin:0" onchange="muatGridAdmin()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
-            <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal" style="width:auto;margin:0" onchange="muatGridAdmin()"></select>
+            <select id="gridCabang" style="width:auto;margin:0" onchange="onFilterGridAdminChange()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
+            <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal" style="width:auto;margin:0" onchange="onFilterGridAdminChange()"></select>
             <button class="btn btn-p" onclick="isiDefaultBulan()">Isi Default Sebulan</button>
+            <button id="btnUndoDefaultBulan" class="btn btn-warn" style="display:none" onclick="kembalikanJadwalSebelumnya()">Kembalikan (Reset)</button>
           </div>
         </div>
         <div id="gridMsg" class="box" style="display:none"></div>
@@ -537,11 +540,11 @@
       </div>
 
       <label>Keterangan</label>
-      <input id="editKeterangan" type="text" maxlength="160" placeholder="Contoh: Ke bank" />
+      <input id="editKeterangan" type="text" maxlength="160" placeholder="Contoh: Konfirmasi WA - kendala jaringan" />
       <div class="ket-note">Jam masuk dan jam pulang dikunci (tidak dapat diedit).</div>
 
       <div class="flex-row" style="margin-top:12px">
-        <button class="btn btn-p" style="flex:1;justify-content:center" onclick="simpanEditAbsenAdmin()">Simpan</button>
+        <button id="btnSimpanKoreksi" class="btn btn-p" style="flex:1;justify-content:center" onclick="simpanEditAbsenAdmin()">Simpan</button>
         <button class="btn btn-m" onclick="hapusEditAbsenAdmin()">Reset</button>
         <button class="btn" onclick="tutupEditAbsen()">Batal</button>
       </div>
@@ -609,6 +612,7 @@
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",staff:[],sched:{},telat:{}}, editTarget=null;
+    let backupJadwalBulan=null;
     let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
 
     const $ = id => document.getElementById(id);
@@ -624,6 +628,15 @@
     const normCode = v => String(v || "").trim().toUpperCase();
     const normDate = v => String(v || "").slice(0, 10);
     const ambilFotoRow = row => row?.foto_selfie || row?.foto_url || row?.selfie_url || row?.photo_url || row?.selfie || row?.foto || "";
+
+    function getPeriodeOktober(ymStr) {
+      const [y, m] = String(ymStr || BULAN_MULAI_DROPDOWN).split("-").map(Number);
+      const startYear = m >= 10 ? y : (y - 1);
+      return {
+        startYear,
+        startDate: `${startYear}-10-01`
+      };
+    }
 
     function isHadirSahRow(jamMasuk, statusLabel = "", statusMode = "asli") {
       if (!jamMasuk) return false;
@@ -917,7 +930,7 @@
 
     const tutupEditAbsen = () => { editTarget = null; $("modalEditAbsen").classList.remove("open"); };
 
-    function simpanEditAbsenAdmin() {
+    async function simpanEditAbsenAdmin() {
       if (!isAdmin || !editTarget) return;
       const key = `${editTarget.staffCode}_${editTarget.tanggal}`;
       const all = ambilSemuaKoreksi();
@@ -928,24 +941,52 @@
       const nextKet = ($("editKeterangan").value || "").trim();
       const nextStatusMode = $("editStatusPilihan")?.value || "tidak_terlambat";
 
-      all[key] = {
-        ...prev,
-        rehat_menit: nextRehat,
-        keterangan: nextKet,
-        status_mode: nextStatusMode
-      };
-      localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all));
-      tutupEditAbsen();
-      muatRekapAdmin();
+      const btn = $("btnSimpanKoreksi");
+      if (btn) { btn.disabled = true; btn.textContent = "Menyimpan..."; }
+
+      const resRpc = await rpcAdmin("admin_koreksi_absensi", {
+        p_staff_code: editTarget.staffCode,
+        p_attendance_date: editTarget.tanggal,
+        p_status_mode: nextStatusMode,
+        p_keterangan: nextKet,
+        p_rehat_menit: nextRehat
+      });
+
+      if (btn) { btn.disabled = false; btn.textContent = "Simpan"; }
+
+      if (resRpc?.ok) {
+        delete all[key];
+        localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all));
+        tutupEditAbsen();
+        await muatRekapAdmin();
+      } else {
+        // Fallback simpan lokal jika RPC belum dipasang
+        all[key] = {
+          ...prev,
+          rehat_menit: nextRehat,
+          keterangan: nextKet,
+          status_mode: nextStatusMode
+        };
+        localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all));
+        tutupEditAbsen();
+        await muatRekapAdmin();
+      }
     }
 
-    function hapusEditAbsenAdmin() {
+    async function hapusEditAbsenAdmin() {
       if (!isAdmin || !editTarget) return;
       const all = ambilSemuaKoreksi();
       delete all[`${editTarget.staffCode}_${editTarget.tanggal}`];
       localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all));
+      await rpcAdmin("admin_koreksi_absensi", {
+        p_staff_code: editTarget.staffCode,
+        p_attendance_date: editTarget.tanggal,
+        p_status_mode: "asli",
+        p_keterangan: "",
+        p_rehat_menit: 0
+      });
       tutupEditAbsen();
-      muatRekapAdmin();
+      await muatRekapAdmin();
     }
 
     function getAuthCabangObj(bCode) {
@@ -1278,7 +1319,11 @@
       if (t==="Jaringan") { tampilkanIpKeUi(); await muatDaftarWifiCabang(); }
       if (t==="Akses") { isiFormKredensialCabang(); }
       if (t==="Qr") buatQrCabang();
-      if (t==="Jadwal") { isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN); muatGridAdmin(); }
+      if (t==="Jadwal") {
+        await panggilRpcPublik("reset_cuti_tahunan_oktober", {});
+        isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN);
+        muatGridAdmin();
+      }
       if (t==="Rekap") { isiSelectBulan("fBulanSelect", $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN); muatRekapAdmin(); }
     }
 
@@ -1591,8 +1636,19 @@
         const fStaff = activeStaff.filter(s => (bId && String(s.branch_id) === String(bId)) || cocokCabang(s, c));
         const staffList = fStaff.length ? fStaff : activeStaff.filter(s => cocokCabang(s, c));
 
-        const rkRes = await api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc`);
+        const [rkRes, lgRes] = await Promise.all([
+          api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc`),
+          api(`attendance_logs?select=staff_id,attendance_date,is_late,result_label,admin_note,break_minutes&attendance_date=gte.${d1}&attendance_date=lte.${d2}`)
+        ]);
         const rawRows = (rkRes.ok ? await rkRes.json() : []).filter(x => cocokCabang(x, c));
+        const logRows = lgRes.ok ? await lgRes.json() : [];
+        const staffIdToCode = {};
+        staffList.forEach(s => { staffIdToCode[String(s.id)] = normCode(s.staff_code); });
+        const dbLogMap = {};
+        (logRows || []).forEach(l => {
+          const kd = staffIdToCode[String(l.staff_id)];
+          if (kd) dbLogMap[`${kd}_${normDate(l.attendance_date)}`] = l;
+        });
 
         const grup = {};
         staffList.forEach(s => {
@@ -1612,13 +1668,15 @@
           if (!grup[kd].nama_staf && nama) grup[kd].nama_staf = nama;
 
           const kor = getKoreksiRow(kd, tg);
+          const dbLog = dbLogMap[`${kd}_${tg}`];
           const jm = x.jam_masuk;
           const jp = x.jam_pulang;
-          const rm = isSkjMode ? Math.max(0, Number(kor?.rehat_menit ?? 0)) : 0;
-          const ket = kor?.keterangan ?? x.keterangan ?? x.catatan ?? x.notes ?? "";
-          const statusMode = kor?.status_mode || "asli";
+          const rm = isSkjMode ? Math.max(0, Number(kor?.rehat_menit ?? dbLog?.break_minutes ?? 0)) : 0;
+          const ket = kor?.keterangan ?? dbLog?.admin_note ?? x.keterangan ?? x.catatan ?? x.notes ?? "";
+          const rawStatus = dbLog?.result_label || x.status_shift;
+          const statusMode = kor?.status_mode || (dbLog && dbLog.is_late === false && /terlambat|telat/i.test(String(x.status_shift || "")) ? "tidak_terlambat" : "asli");
           const menit = hitungMenitKerja(jm, jp, rm);
-          const statusInfo = formatStatusAbsenBulanan(jm, jp, x.status_shift, statusMode);
+          const statusInfo = formatStatusAbsenBulanan(jm, jp, rawStatus, statusMode);
           const fotoUrl = ambilFotoRow(x);
 
           const hadirSah = isHadirSahRow(jm, statusInfo.label, statusMode);
@@ -1659,21 +1717,38 @@
     async function ambilGrid(bCode, ym) {
       if (!mapCabang[bCode]?.id) await muatCabang();
       const [y,m]=(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number), days=new Date(y,m,0).getDate(), d1=`${y}-${String(m).padStart(2,"0")}-01`, d2=`${y}-${String(m).padStart(2,"0")}-${days}`, bId=mapCabang[bCode]?.id||"";
+      const periodeOkt = getPeriodeOktober(ym);
+      const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
       try {
-        const [stRes, scRes, rkRes] = await Promise.all([
-          api(`staff?select=id,staff_code,full_name&is_active=eq.true${bId?`&branch_id=eq.${bId}`:""}&order=staff_code.asc`),
+        const [stRes, scRes, scPeriodeRes, rkRes] = await Promise.all([
+          api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId?`&branch_id=eq.${bId}`:""}&order=staff_code.asc`),
           api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`),
+          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`),
           api(`v_rekap_absensi?select=id_staf,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`)
         ]);
         const st = stRes.ok ? await stRes.json() : [];
         const sc = scRes.ok ? await scRes.json() : [];
+        const scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
         const rk = rkRes.ok ? await rkRes.json() : [];
+
         const map={}; (sc||[]).forEach(x=>(map[x.staff_id]||={})[normDate(x.work_date)]=x.shift_code);
+        const cutiTerpakaiPeriode = {};
+        (scPeriode||[]).forEach(x => {
+          const up = String(x.shift_code || "").toUpperCase();
+          if (["CUTI","CD","CL"].includes(up)) {
+            cutiTerpakaiPeriode[x.staff_id] = (cutiTerpakaiPeriode[x.staff_id] || 0) + 1;
+          }
+        });
+
         const telat={}, hadir={};
-        (rk||[]).forEach(x=>{const kd=normCode(x.id_staf||x.staff_code);if(String(x.status_shift||"").includes("Terlambat"))telat[kd]=(telat[kd]||0)+1;if(x.jam_masuk)hadir[kd]=(hadir[kd]||0)+1;});
-        return {y,m,days,staff:st||[],map,telat,hadir};
+        (rk||[]).forEach(x=>{
+          const kd=normCode(x.id_staf||x.staff_code);
+          if(String(x.status_shift||"").includes("Terlambat")) telat[kd]=(telat[kd]||0)+1;
+          if(x.jam_masuk) hadir[kd]=(hadir[kd]||0)+1;
+        });
+        return {y,m,days,staff:st||[],map,cutiTerpakaiPeriode,periodeStartYear:periodeOkt.startYear,telat,hadir};
       } catch {
-        return {y,m,days,staff:[],map:{},telat:{},hadir:{}};
+        return {y,m,days,staff:[],map:{},cutiTerpakaiPeriode:{},periodeStartYear:2026,telat:{},hadir:{}};
       }
     }
     function renderGridHtml(data, editable=false, bCode="") {
@@ -1686,16 +1761,18 @@
       }
       h1+=`</tr>`; h2+=`</tr>`;
       const body=data.staff.map(s=>{
-        const kd=normCode(s.staff_code); let cuti=0, kerja=0, cells="";
+        const kd=normCode(s.staff_code); let kerja=0, cells="";
         for (let d=1; d<=data.days; d++) {
           const tgl=`${data.y}-${String(data.m).padStart(2,"0")}-${String(d).padStart(2,"0")}`, k=(data.map[s.id]||{})[tgl]||"-", up=String(k).toUpperCase();
-          if (["CUTI","CD","CL"].includes(up)) cuti++;
           if (["S1","S2","S3","M","L","ON","HADIR"].includes(up)) kerja++;
           const cls=up==="OFF"?"p-off":(["CUTI","CD","CL"].includes(up)?"p-cuti":(up==="ON"?"p-on":"p-s"));
           cells+=`<td><span class="pill ${cls}" ${editable?`style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tgl)}','${escAttr(k)}')"` :""}>${escAttr(k)}</span></td>`;
         }
+        const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
+        const terpakai = Number((data.cutiTerpakaiPeriode || {})[s.id] || 0);
+        const sisaCuti = Math.max(0, kuotaAwal - terpakai);
         const jmlHadir = Object.prototype.hasOwnProperty.call(data.hadir, kd) ? data.hadir[kd] : kerja;
-        return `<tr><td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||s.staff_code||"-")}</span></td><td><span class="pill p-cuti">${Math.max(0,KUOTA_CUTI_AWAL-cuti)} hr</span></td><td><span class="pill ${(data.telat[kd]||0)>0?"p-on":""}">${data.telat[kd]||0}x</span></td>${hideMakan?"":`<td><span class="pill p-ket">${escAttr(rp(jmlHadir*UANG_MAKAN_HARIAN))}</span></td>`}${cells}</tr>`;
+        return `<tr><td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||s.staff_code||"-")}</span></td><td><span class="pill p-cuti">${sisaCuti} hr</span></td><td><span class="pill ${(data.telat[kd]||0)>0?"p-on":""}">${data.telat[kd]||0}x</span></td>${hideMakan?"":`<td><span class="pill p-ket">${escAttr(rp(jmlHadir*UANG_MAKAN_HARIAN))}</span></td>`}${cells}</tr>`;
       }).join("");
       return {h:h1+h2,body};
     }
@@ -1705,12 +1782,25 @@
       const d=await ambilGrid(cabang,ym), {h,body}=renderGridHtml(d,false,cabang);
       $("thGridStaf").innerHTML=h; $("tbGridStaf").innerHTML=body;
     }
+    function perbaruiTombolUndoJadwal() {
+      const btn = $("btnUndoDefaultBulan");
+      if (!btn) return;
+      const b = $("gridCabang")?.value || "MMBC-BGR";
+      const ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
+      const cocok = Boolean(backupJadwalBulan && backupJadwalBulan.branch === b && backupJadwalBulan.ym === ym && backupJadwalBulan.rows?.length);
+      btn.style.display = cocok ? "inline-flex" : "none";
+    }
+    function onFilterGridAdminChange() {
+      perbaruiTombolUndoJadwal();
+      muatGridAdmin();
+    }
     async function muatGridAdmin() {
       const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
       isiSelectBulan("blnAdminSelect", ym);
       setTema(b);
       if ($("gridAdminLogoBadge")) $("gridAdminLogoBadge").innerHTML=renderBranchLogoBadge(b);
       const d=await ambilGrid(b,ym); gridAdminCache={branch:b,ym,...d};
+      perbaruiTombolUndoJadwal();
       const {h,body}=renderGridHtml(d,true,b); $("thGridAdmin").innerHTML=h; $("tbGridAdmin").innerHTML=body;
     }
     async function klikSel(staffId, workDate, cur) {
@@ -1728,14 +1818,43 @@
     }
     async function isiDefaultBulan() {
       if (!isAdmin) return;
-      const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN, d=await ambilGrid(b,ym), def=b==="SKJ"?"On":"S1", rows=[];
-      d.staff.forEach(s=>{for(let day=1;day<=d.days;day++)rows.push({staff_id:s.id,work_date:`${d.y}-${String(d.m).padStart(2,"0")}-${String(day).padStart(2,"0")}`,shift_code:def});});
+      const b=$("gridCabang").value, ym=$("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN, def=b==="SKJ"?"On":"S1";
+      if (!confirm(`Isi seluruh jadwal ${CAPSUP_CABANG[b]||b} bulan ${namaBulanYm(ym)} menjadi "${def}"?`)) return;
+
+      const d=await ambilGrid(b,ym), rows=[], snapshotRows=[];
+      d.staff.forEach(s=>{
+        for(let day=1;day<=d.days;day++){
+          const workDate = `${d.y}-${String(d.m).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+          const prevShift = (d.map[s.id] || {})[workDate];
+          if (prevShift && prevShift !== "-") {
+            snapshotRows.push({ staff_id: s.id, work_date: workDate, shift_code: prevShift });
+          }
+          rows.push({ staff_id: s.id, work_date: workDate, shift_code: def });
+        }
+      });
+
       const data = await rpcAdmin("admin_upsert_schedules", { p_rows: rows });
       if (data?.ok) {
-        setBox("gridMsg", data.pesan || `Tersimpan ${rows.length} jadwal default (${def}).`, "ok");
+        backupJadwalBulan = snapshotRows.length ? { branch: b, ym, rows: snapshotRows } : null;
+        perbaruiTombolUndoJadwal();
+        setBox("gridMsg", `${data.pesan || `Tersimpan ${rows.length} jadwal default (${def}).`}${snapshotRows.length ? " Klik 'Kembalikan (Reset)' jika tidak sengaja terklik." : ""}`, "ok");
         await muatGridAdmin();
       } else {
         setBox("gridMsg", data?.pesan || "Gagal menyimpan jadwal default.", "err");
+      }
+    }
+    async function kembalikanJadwalSebelumnya() {
+      if (!isAdmin || !backupJadwalBulan?.rows?.length) return;
+      if (!confirm(`Kembalikan jadwal ${CAPSUP_CABANG[backupJadwalBulan.branch]||backupJadwalBulan.branch} (${namaBulanYm(backupJadwalBulan.ym)}) ke kondisi sebelum Isi Default?`)) return;
+
+      const data = await rpcAdmin("admin_upsert_schedules", { p_rows: backupJadwalBulan.rows });
+      if (data?.ok) {
+        backupJadwalBulan = null;
+        perbaruiTombolUndoJadwal();
+        setBox("gridMsg", "Jadwal berhasil dikembalikan ke kondisi sebelumnya.", "ok");
+        await muatGridAdmin();
+      } else {
+        setBox("gridMsg", data?.pesan || "Gagal mengembalikan jadwal sebelumnya.", "err");
       }
     }
     async function buatQrCabang() {
