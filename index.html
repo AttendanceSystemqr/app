@@ -115,7 +115,7 @@
     #canvasPreview{margin-top:8px;object-fit:contain;display:none}
     .box{margin-top:10px;padding:9px 12px;border-radius:8px;font-size:12.5px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b}
     .ok{background:#f1f5f9;color:#0f172a;border-color:#94a3b8}
-    .err{background:#f8fafc;color:#334155;border-color:#94a3b8}
+    .err{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
 
     @media (max-width:640px){
       body{margin:10px auto;padding:0 10px 36px}
@@ -153,6 +153,8 @@
     tr.row-selected .sticky-n{background:#f1f5f9!important}
 
     .pill{padding:2px 8px;border-radius:999px;font-weight:600;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;display:inline-block}
+    .pill.p-ket{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe;font-weight:600}
+    .pill.p-ket-mono{background:#f8fafc;color:#0f172a;border-color:#cbd5e1;font-family:Consolas,Monaco,monospace;font-size:10.5px}
     .p-on{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
     .p-off,.p-cuti,.p-s,.p-priv{background:#f8fafc;color:#475569;border-color:#cbd5e1}
 
@@ -321,10 +323,10 @@
   <div id="scrAdmin" class="screen">
     <div class="card subbar">
       <button id="ad-Jaringan" class="btn active" onclick="tabAdmin('Jaringan')">Jaringan &amp; IP</button>
-      <button id="ad-Akses" class="btn" onclick="tabAdmin('Akses')">Reset Password</button>
       <button id="ad-Jadwal" class="btn" onclick="tabAdmin('Jadwal')">Jadwal Bulanan</button>
-      <button id="ad-Qr" class="btn" onclick="tabAdmin('Qr')">QR Code Cabang</button>
       <button id="ad-Rekap" class="btn" onclick="tabAdmin('Rekap')">Rekap &amp; Jam Kerja</button>
+      <button id="ad-Akses" class="btn" onclick="tabAdmin('Akses')">Reset Password</button>
+      <button id="ad-Qr" class="btn" onclick="tabAdmin('Qr')">QR Code Cabang</button>
     </div>
 
     <div id="a-Jaringan" class="panel active">
@@ -335,7 +337,8 @@
             <button class="btn btn-soft btn-xs" onclick="muatCabang()">Refresh</button>
           </div>
         </div>
-        <div class="tbl-wrap"><table><thead><tr><th>Logo</th><th>Kode</th><th>Unit</th><th>Mode</th><th>Aksi</th></tr></thead><tbody id="tbCabang"></tbody></table></div>
+        <div id="modeMsg" class="box" style="display:none"></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Logo</th><th>Mode</th><th>Aksi</th></tr></thead><tbody id="tbCabang"></tbody></table></div>
       </div>
 
       <div class="card">
@@ -398,31 +401,6 @@
       </div>
     </div>
 
-    <div id="a-Akses" class="panel">
-      <div class="card" style="max-width:560px">
-        <div class="card-head">
-          <div>
-            <h3 class="card-title">Atur Kredensial Cabang</h3>
-            <div class="card-desc">Tersimpan di tabel <code>app_users</code> Supabase. Kosongkan password jika tetap.</div>
-          </div>
-        </div>
-        <label>Cabang</label>
-        <select id="aksesCabangSelect" onchange="isiFormKredensialCabang()">
-          <option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option>
-          <option value="SKJ">SKJ-Malaysia (SKJ)</option>
-          <option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option>
-        </select>
-        <label>Username</label><input id="aksesUserInput" placeholder="Contoh: bgr" />
-        <label>Password Baru</label>
-        <div class="pass-wrap">
-          <input id="aksesPassInput" type="password" placeholder="••••••••" />
-          <button type="button" class="pass-eye-btn" onclick="togglePassVisibility('aksesPassInput', this)">👁️</button>
-        </div>
-        <button class="btn btn-p full" onclick="simpanKredensialCabang()">Simpan ke Supabase</button>
-        <div id="aksesMsg" class="box" style="display:none"></div>
-      </div>
-    </div>
-
     <div id="a-Jadwal" class="panel">
       <div class="card">
         <div class="card-head">
@@ -435,20 +413,6 @@
         </div>
         <div id="gridMsg" class="box" style="display:none"></div>
         <div class="tbl-wrap tbl-scroll-y" style="max-height:460px"><table><thead id="thGridAdmin"></thead><tbody id="tbGridAdmin"></tbody></table></div>
-      </div>
-    </div>
-
-    <div id="a-Qr" class="panel">
-      <div class="card">
-        <div class="card-head no-print">
-          <div class="flex-row" id="qrAdminLogoBadge"></div>
-          <div class="flex-row">
-            <select id="qrCabang" style="width:auto;margin:0" onchange="buatQrCabang()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
-            <button class="btn btn-p" onclick="window.print()">Cetak</button>
-          </div>
-        </div>
-        <div id="qrInfo" style="font-size:12px;color:var(--muted)"></div>
-        <div id="qrGrid" class="qr-grid"></div>
       </div>
     </div>
 
@@ -509,6 +473,45 @@
             <tbody id="tbSemuaAbsenBulan"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <div id="a-Akses" class="panel">
+      <div class="card" style="max-width:560px">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Atur Kredensial Cabang</h3>
+            <div class="card-desc">Tersimpan di tabel <code>app_users</code> Supabase. Kosongkan password jika tetap.</div>
+          </div>
+        </div>
+        <label>Cabang</label>
+        <select id="aksesCabangSelect" onchange="isiFormKredensialCabang()">
+          <option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option>
+          <option value="SKJ">SKJ-Malaysia (SKJ)</option>
+          <option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option>
+        </select>
+        <label>Username</label><input id="aksesUserInput" placeholder="Contoh: bgr" />
+        <label>Password Baru</label>
+        <div class="pass-wrap">
+          <input id="aksesPassInput" type="password" placeholder="••••••••" />
+          <button type="button" class="pass-eye-btn" onclick="togglePassVisibility('aksesPassInput', this)">👁️</button>
+        </div>
+        <button class="btn btn-p full" onclick="simpanKredensialCabang()">Simpan ke Supabase</button>
+        <div id="aksesMsg" class="box" style="display:none"></div>
+      </div>
+    </div>
+
+    <div id="a-Qr" class="panel">
+      <div class="card">
+        <div class="card-head no-print">
+          <div class="flex-row" id="qrAdminLogoBadge"></div>
+          <div class="flex-row">
+            <select id="qrCabang" style="width:auto;margin:0" onchange="buatQrCabang()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
+            <button class="btn btn-p" onclick="window.print()">Cetak</button>
+          </div>
+        </div>
+        <div id="qrInfo" style="font-size:12px;color:var(--muted)"></div>
+        <div id="qrGrid" class="qr-grid"></div>
       </div>
     </div>
   </div>
@@ -611,7 +614,7 @@
     const $ = id => document.getElementById(id);
     const tglWib = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
     const ymWib = () => tglWib().slice(0, 7);
-    const setBox = (id, msg, cls="") => { const el=$(id); if(el){ el.className="box "+cls; el.textContent=msg; } };
+    const setBox = (id, msg, cls="") => { const el=$(id); if(el){ el.style.display="block"; el.className="box "+cls; el.textContent=msg; } };
     const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
     const escAttr = s => String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -711,6 +714,9 @@
             hapusSesiAdminMemori();
           }
           return { ok: false, pesan: data?.message || data?.pesan || `Gagal memanggil RPC ${fnName} (HTTP ${res.status}).` };
+        }
+        if (typeof data === "object" && data !== null && data.ok === false) {
+          return { ok: false, pesan: data.pesan || data.message || `Aksi ${fnName} gagal.` };
         }
         return data;
       } catch {
@@ -966,7 +972,6 @@
       const code = $("aksesCabangSelect")?.value || "MMBC-BGR";
       const user = ($("aksesUserInput")?.value || "").trim();
       const pass = ($("aksesPassInput")?.value || "").trim();
-      if ($("aksesMsg")) $("aksesMsg").style.display = "block";
       if (!isAdmin) return setBox("aksesMsg", "Sesi admin tidak valid. Keluar lalu login ulang.", "err");
       if (!user) return setBox("aksesMsg", "Username wajib diisi.", "err");
 
@@ -1126,14 +1131,11 @@
         mapCabang = {}; rows.forEach(b => mapCabang[b.code] = b);
         $("tbCabang").innerHTML = rows.map(b => {
           const kd = escAttr(b.code);
-          const nm = escAttr(b.name);
           const nextVal = !b.allow_public_ip;
           return `<tr>
             <td>${renderBranchLogoBadge(b.code)}</td>
-            <td><b>${kd}</b></td>
-            <td>${nm}</td>
-            <td><span class="pill ${b.allow_public_ip?"p-on":""}">${b.allow_public_ip?"Mode Publik":"Kunci IP Kantor"}</span></td>
-            <td><button class="btn btn-xs ${b.allow_public_ip?"btn-m":"btn-p"}" onclick="togglePublik('${kd}',${nextVal})">${b.allow_public_ip?"Matikan":"Aktifkan"}</button></td>
+            <td><span class="pill ${b.allow_public_ip?"p-on":"p-ket"}">${b.allow_public_ip?"Mode Publik":"Kunci IP Kantor"}</span></td>
+            <td><button type="button" class="btn btn-xs ${b.allow_public_ip?"btn-m":"btn-p"}" onclick="togglePublik('${kd}',${nextVal})">${b.allow_public_ip?"Matikan":"Aktifkan"}</button></td>
           </tr>`;
         }).join("");
       } catch {}
@@ -1145,9 +1147,10 @@
         p_allow_public_ip: Boolean(val)
       });
       if (data?.ok) {
+        setBox("modeMsg", data.pesan || `Mode cabang ${code} diperbarui.`, "ok");
         await muatCabang();
       } else {
-        alert(data?.pesan || "Gagal mengubah mode publik cabang.");
+        setBox("modeMsg", data?.pesan || "Gagal mengubah mode publik cabang.", "err");
       }
     }
     const kodeCabangDariId = branchId => Object.values(mapCabang).find(b => String(b.id)===String(branchId))?.code || "";
@@ -1164,13 +1167,13 @@
       }
       $("tbDaftarWifi").innerHTML = aktifList.map(w => {
         const kd = kodeCabangDariId(w.branch_id) || "-";
-        return `<tr><td>${kd!=="-"?renderBranchLogoBadge(kd):escAttr(kd)}</td><td><b>${escAttr(w.wifi_name)}</b></td><td><code>${escAttr(w.public_ip||"-")}</code></td>
+        return `<tr><td>${kd!=="-"?renderBranchLogoBadge(kd):`<span class="pill p-ket">${escAttr(kd)}</span>`}</td><td><span class="pill p-ket">${escAttr(w.wifi_name)}</span></td><td><span class="pill p-ket-mono">${escAttr(w.public_ip||"-")}</span></td>
           <td><span class="pill p-on">Digunakan</span></td>
           <td><div class="flex-row" style="justify-content:center;gap:4px">
             <button type="button" class="btn btn-xs" onclick="toggleAktifWifi('${escAttr(w.id)}',false)">Nonaktif</button>
             <button type="button" class="btn btn-a btn-xs" onclick="hapusWifiCabang('${escAttr(w.id)}','${escAttr(w.wifi_name)}','${escAttr(w.public_ip||"")}')">Hapus</button>
           </div></td></tr>`;
-      }).join("") || `<tr><td colspan="5">Tidak ada Wi-Fi aktif yang sedang digunakan.</td></tr>`;
+      }).join("") || `<tr><td colspan="5"><span class="pill">Tidak ada Wi-Fi aktif yang sedang digunakan.</span></td></tr>`;
     }
 
     const onPilihWifiUpdate = () => { $("wifiMsg").style.display="none"; };
@@ -1187,7 +1190,6 @@
     }
     async function perbaruiIpWifiTerpilih() {
       if (!isAdmin) return;
-      $("wifiMsg").style.display="block";
       if (!ipPublik) await ambilIp();
       const selId = $("pilihWifiUpdate").value;
       const item = daftarWifi.find(w => String(w.id)===String(selId));
@@ -1209,7 +1211,6 @@
     async function simpanWifiBaru() {
       if (!isAdmin) return;
       const code=$("tambahWifiCabang").value, b=mapCabang[code], nama=$("wifiNama").value.trim(), ip=$("wifiIp").value.trim();
-      $("tambahWifiMsg").style.display="block";
       if (!b||!nama||!ip) return setBox("tambahWifiMsg", "Pilih cabang, isi Nama Wi-Fi, dan Nomor IP.", "err");
 
       const data = await rpcAdmin("admin_upsert_office_network", {
@@ -1228,7 +1229,6 @@
     async function hapusWifiCabang(wifiId, namaWifi, ipWifi) {
       if (!isAdmin) return;
       if (!confirm(`Hapus Wi-Fi "${namaWifi}" (${ipWifi||"-"})?`)) return;
-      $("tambahWifiMsg").style.display="block";
 
       const data = await rpcAdmin("admin_delete_office_network", { p_id: wifiId });
       if (data?.ok) {
@@ -1247,7 +1247,7 @@
         p_is_active: Boolean(nextVal)
       });
       if (data?.ok) await muatDaftarWifiCabang();
-      else alert(data?.pesan || "Gagal mengubah status Wi-Fi.");
+      else setBox("tambahWifiMsg", data?.pesan || "Gagal mengubah status Wi-Fi.", "err");
     }
 
     async function bukaHalamanCabang(code, label) {
@@ -1273,7 +1273,7 @@
     }
     async function tabAdmin(t) {
       if (!isAdmin) return keAdmin();
-      ["Jaringan","Akses","Jadwal","Qr","Rekap"].forEach(k => { $("ad-"+k).classList.toggle("active",k===t); $("a-"+k).classList.toggle("active",k===t); });
+      ["Jaringan","Jadwal","Rekap","Akses","Qr"].forEach(k => { $("ad-"+k).classList.toggle("active",k===t); $("a-"+k).classList.toggle("active",k===t); });
       if (t==="Jaringan"||t==="Akses") setTema("MMBC-BGR");
       if (t==="Jaringan") { tampilkanIpKeUi(); await muatDaftarWifiCabang(); }
       if (t==="Akses") { isiFormKredensialCabang(); }
@@ -1391,10 +1391,10 @@
           const idStaf = normCode(x.id_staf || x.staff_code), tglRow = normDate(x.tanggal);
           const kor = getKoreksiRow(idStaf, tglRow), jm = x.jam_masuk, jp = x.jam_pulang;
           const m = hitungMenitKerja(jm, jp, kor?.rehat_menit ?? 0);
-          return `<tr><td>${escAttr(tglRow)}</td><td>${escAttr(x.nama_staf||idStaf)}</td><td>${escAttr(fmtJamMenit(jm))}</td><td>${escAttr(fmtJamMenit(jp))}</td><td><span class="pill">${escAttr(x.status_shift||"-")}</span></td><td>${escAttr(x.lokasi||x.location_note||"-")}</td><td>${skj?`<b>${m>0?escAttr(fmtDurasi(m)):"-"}</b>`:`<span class="pill p-priv">Privat</span>`}</td></tr>`;
-        }).join("") || `<tr><td colspan="7">Belum ada data log harian untuk ${escAttr(labelCabang||cabang)}</td></tr>`;
+          return `<tr><td><span class="pill p-ket">${escAttr(tglRow)}</span></td><td><span class="pill p-ket">${escAttr(x.nama_staf||idStaf)}</span></td><td>${escAttr(fmtJamMenit(jm))}</td><td>${escAttr(fmtJamMenit(jp))}</td><td><span class="pill">${escAttr(x.status_shift||"-")}</span></td><td><span class="pill p-ket">${escAttr(x.lokasi||x.location_note||"-")}</span></td><td>${skj?`<span class="pill p-on">${m>0?escAttr(fmtDurasi(m)):"-"}</span>`:`<span class="pill p-priv">Privat</span>`}</td></tr>`;
+        }).join("") || `<tr><td colspan="7"><span class="pill">Belum ada data log harian untuk ${escAttr(labelCabang||cabang)}</span></td></tr>`;
       } catch {
-        $("tbRekapStaf").innerHTML = `<tr><td colspan="7">Gagal memuat log harian.</td></tr>`;
+        $("tbRekapStaf").innerHTML = `<tr><td colspan="7"><span class="pill">Gagal memuat log harian.</span></td></tr>`;
       }
     }
 
@@ -1464,16 +1464,16 @@
           const jamDesimal = Number((st.totalMenit / 60).toFixed(2));
           const gajiStr = rp(Math.round(jamDesimal * rekapBulanCache.tarif));
           return `<tr>
-            <td class="sticky-n">${escAttr(st.nama_staf)}</td>
-            <td><b>${escAttr(st.id_staf)}</b></td>
-            <td>${escAttr(rekapBulanCache.labelBln)}</td>
-            <td><b>${st.hadir}</b></td>
+            <td class="sticky-n"><span class="pill p-ket">${escAttr(st.nama_staf)}</span></td>
+            <td><span class="pill p-ket-mono">${escAttr(st.id_staf)}</span></td>
+            <td><span class="pill">${escAttr(rekapBulanCache.labelBln)}</span></td>
+            <td><span class="pill p-on">${st.hadir}</span></td>
             <td><span class="pill ${st.telat > 0 ? "p-on" : ""}">${st.telat}</span></td>
             <td><span class="pill ${st.tap > 0 ? "p-cuti" : ""}">${st.tap}</span></td>
-            <td><b>${fmtDurasi(st.totalMenit)}</b></td>
-            ${showGaji ? `<td><b>${escAttr(gajiStr)}</b></td>` : ``}
+            <td><span class="pill p-ket">${fmtDurasi(st.totalMenit)}</span></td>
+            ${showGaji ? `<td><span class="pill p-on">${escAttr(gajiStr)}</span></td>` : ``}
           </tr>`;
-        }).join("") || `<tr><td colspan="${showGaji ? 8 : 7}">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+        }).join("") || `<tr><td colspan="${showGaji ? 8 : 7}"><span class="pill">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</span></td></tr>`;
       } else {
         $("thRekapPerStaf").innerHTML = `<tr>
           <th class="sticky-n">Nama Staf</th>
@@ -1487,14 +1487,14 @@
         $("tbRekapPerStaf").innerHTML = summaryFiltered.map(st => {
           const uangMakan = Number(st.hadir || 0) * UANG_MAKAN_HARIAN;
           return `<tr>
-            <td class="sticky-n">${escAttr(st.nama_staf)}</td>
-            <td>${escAttr(rekapBulanCache.labelBln)}</td>
-            <td><b>${st.hadir}</b></td>
+            <td class="sticky-n"><span class="pill p-ket">${escAttr(st.nama_staf)}</span></td>
+            <td><span class="pill">${escAttr(rekapBulanCache.labelBln)}</span></td>
+            <td><span class="pill p-on">${st.hadir}</span></td>
             <td><span class="pill ${st.telat > 0 ? "p-on" : ""}">${st.telat}</span></td>
             <td><span class="pill ${st.tap > 0 ? "p-cuti" : ""}">${st.tap}</span></td>
-            <td><b>${escAttr(rp(uangMakan))}</b></td>
+            <td><span class="pill p-ket">${escAttr(rp(uangMakan))}</span></td>
           </tr>`;
-        }).join("") || `<tr><td colspan="6">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+        }).join("") || `<tr><td colspan="6"><span class="pill">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</span></td></tr>`;
       }
 
       const absenFiltered = rekapBulanCache.absenRows.filter(r =>
@@ -1503,19 +1503,19 @@
 
       $("tbSemuaAbsenBulan").innerHTML = absenFiltered.map(r => {
         const durStr = r.menit > 0 ? fmtDurasi(r.menit) : "-";
-        const ketText = r.keterangan ? escAttr(r.keterangan) : `<span class="pill">-</span>`;
+        const ketText = r.keterangan ? `<span class="pill p-ket">${escAttr(r.keterangan)}</span>` : `<span class="pill">-</span>`;
         return `<tr>
-          <td>${escAttr(r.tanggal)}</td>
-          <td class="sticky-n">${escAttr(r.nama_staf)} <span style="font-weight:400;color:var(--muted)">(${escAttr(r.id_staf)})</span></td>
-          <td>${r.jam_masuk ? escAttr(fmtJamMenit(r.jam_masuk)) : `<span class="pill">-</span>`}</td>
-          <td>${r.jam_pulang ? escAttr(fmtJamMenit(r.jam_pulang)) : `<span class="pill">-</span>`}</td>
-          <td><b>${escAttr(durStr)}</b></td>
+          <td><span class="pill p-ket">${escAttr(r.tanggal)}</span></td>
+          <td class="sticky-n"><span class="pill p-ket">${escAttr(r.nama_staf)}</span> <span class="pill p-ket-mono">${escAttr(r.id_staf)}</span></td>
+          <td>${r.jam_masuk ? `<span class="pill">${escAttr(fmtJamMenit(r.jam_masuk))}</span>` : `<span class="pill">-</span>`}</td>
+          <td>${r.jam_pulang ? `<span class="pill">${escAttr(fmtJamMenit(r.jam_pulang))}</span>` : `<span class="pill">-</span>`}</td>
+          <td><span class="pill ${r.menit > 0 ? "p-on" : ""}">${escAttr(durStr)}</span></td>
           <td><span class="pill ${escAttr(r.statusInfo.cls)}">${escAttr(r.statusInfo.label)}</span></td>
           <td>${ketText}</td>
           <td>${renderFotoAdminCell(r.fotoUrl, r.nama_staf, r.tanggal)}</td>
           <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(r.id_staf)}','${escAttr(r.nama_staf)}','${escAttr(r.tanggal)}',${Number(r.rehat_menit||0)},'${escAttr(r.keterangan||"")}','${escAttr(r.statusMode||"asli")}','${escAttr(rekapBulanCache.cabang)}')">Edit</button></td>
         </tr>`;
-      }).join("") || `<tr><td colspan="9">Belum ada data absen masuk/pulang pada ${escAttr(rekapBulanCache.labelBln)}.</td></tr>`;
+      }).join("") || `<tr><td colspan="9"><span class="pill">Belum ada data absen masuk/pulang pada ${escAttr(rekapBulanCache.labelBln)}.</span></td></tr>`;
 
       if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${CAPSUP_CABANG[rekapBulanCache.cabang] || rekapBulanCache.cabang} · ${rekapBulanCache.labelBln} (${summaryFiltered.length} staf)`;
       if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${absenFiltered.length} catatan absen`;
@@ -1690,7 +1690,7 @@
           cells+=`<td><span class="pill ${cls}" ${editable?`style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tgl)}','${escAttr(k)}')"` :""}>${escAttr(k)}</span></td>`;
         }
         const jmlHadir = Object.prototype.hasOwnProperty.call(data.hadir, kd) ? data.hadir[kd] : kerja;
-        return `<tr><td class="sticky-n">${escAttr(s.full_name||s.staff_code||"-")}</td><td><span class="pill p-cuti">${Math.max(0,KUOTA_CUTI_AWAL-cuti)} hr</span></td><td><span class="pill ${(data.telat[kd]||0)>0?"p-on":""}">${data.telat[kd]||0}x</span></td>${hideMakan?"":`<td><b>${escAttr(rp(jmlHadir*UANG_MAKAN_HARIAN))}</b></td>`}${cells}</tr>`;
+        return `<tr><td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||s.staff_code||"-")}</span></td><td><span class="pill p-cuti">${Math.max(0,KUOTA_CUTI_AWAL-cuti)} hr</span></td><td><span class="pill ${(data.telat[kd]||0)>0?"p-on":""}">${data.telat[kd]||0}x</span></td>${hideMakan?"":`<td><span class="pill p-ket">${escAttr(rp(jmlHadir*UANG_MAKAN_HARIAN))}</span></td>`}${cells}</tr>`;
       }).join("");
       return {h:h1+h2,body};
     }
