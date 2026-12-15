@@ -5,6 +5,27 @@ const STAF_MENU_META = {
   Cuti: { title: "Peraturan Cuti", desc: "Informasi kuota dan ketentuan cuti" }
 };
 
+const ATURAN_CUTI_MMBC = [
+  "<b>a.</b> Konfirmasi Cuti H-1 sebelum hari pelaksanaan.",
+  "<b>b.</b> Cuti urgent/mendesak dapat dikondisikan dengan manajemen.",
+  "<b>c.</b> Cuti Libur tanpa komfirmasi , Tidak memotong Cuti (Potong gaji), Batas konfirmasi sebelum jam masuk kerja 06:30 WIB.",
+  "<b>d.</b> Jumlah potong Gaji adalah Floret Perhari,Tidak ada kali 2 atau 3 lagi ( Jumlah gaji pokok di bagi Gaji Harian ).",
+  "<b>e.</b> Jika Cuti minus di akhir bulan, akan dikenakan pemotongan gaji.",
+  "<b>f.</b> Cuti tidak dapat diberikan ke staf lain tidak dapat diperjual belikan.",
+  "<b>g.</b> Satu hari maksimal jumlah cuti/libur hanya bisa 5 staff dalam satu kantor (berlaku Senin s/d Jumat).",
+  "<b>h.</b> Tidak boleh cuti bersamaan dalam divisi/tim yang sama.",
+  "<b>i.</b> Telat lebih dari 5 kali tidak mendapatkan bonus tahunan.",
+  "<b>j.</b> Menabung libur maksimal 1 hari dalam satu bulan (kondisi normal).",
+  "<b>k.</b> Waktu cuti berlaku dan harus dihabiskan sampai 30 September di tahun berjalan.",
+  "<b>l.</b> Jika tidak konsisten, manajemen berhak meninjau ulang kebijakan cuti berikutnya."
+];
+
+const ATURAN_CUTI_DEFAULT = [
+  "Kuota cuti tahunan dihitung 12 hari per periode kerja berjalan (mulai Oktober).",
+  "Pengajuan cuti sebaiknya diajukan jauh hari dan disetujui admin/koordinator cabang agar jadwal shift tetap terpenuhi.",
+  "Status <b>CUTI</b> pada jadwal bulanan akan tercatat otomatis pada rekap kehadiran dan sisa kuota cuti."
+];
+
 function bukaEditAbsen(staffCode, namaStaf, tanggal, rehatMenit = 0, keterangan = "", statusMode = "tidak_terlambat", branchCode = "") {
   if (!isAdmin) return;
   const bCode = String(branchCode || rekapBulanCache.cabang || "").toUpperCase();
@@ -176,12 +197,18 @@ async function keBeranda() {
 
 function sinkronkanInfoPeraturanCuti(code) {
   const up = String(code || "").toUpperCase();
+  const isMmbc = up === "MMBC-BGR" || up === "MMBC-PDG";
+
   if ($("judulPeraturanCuti")) {
     $("judulPeraturanCuti").textContent = `Peraturan Cuti · ${CAPSUP_CABANG[up] || up || "Cabang"}`;
   }
+  if ($("daftarPeraturanCuti")) {
+    const items = isMmbc ? ATURAN_CUTI_MMBC : ATURAN_CUTI_DEFAULT;
+    $("daftarPeraturanCuti").innerHTML = items.map(txt => `<li class="cuti-item">${txt}</li>`).join("");
+  }
   if ($("catatanPeraturanCuti")) {
-    $("catatanPeraturanCuti").textContent = (up === "MMBC-BGR" || up === "MMBC-PDG")
-      ? `Ketentuan Peraturan Cuti berlaku untuk ${CAPSUP_CABANG[up]} (konsisten dengan aturan cuti MMBC Bogor & MMBC Padang).`
+    $("catatanPeraturanCuti").textContent = isMmbc
+      ? `Ketentuan Peraturan Cuti ini berlaku untuk ${CAPSUP_CABANG[up]} (MMBC Bogor & MMBC Padang).`
       : `Ketentuan Peraturan Cuti untuk ${CAPSUP_CABANG[up] || up}.`;
   }
 }
@@ -190,7 +217,8 @@ async function kembaliKeMenuCabang() {
   await tutupKamera();
   await hentikanKameraSelfie();
   if ($("stafMenuHome")) $("stafMenuHome").style.display = "block";
-  if ($("stafFocusBar")) $("stafFocusBar").style.display = "none";
+  if ($("btnKembaliMenuCabang")) $("btnKembaliMenuCabang").style.display = "none";
+  if ($("stafSubStatus")) $("stafSubStatus").textContent = "Menu Utama Cabang";
   ["Scan","Rekap","Jadwal","Cuti"].forEach(k => {
     $("st-" + k)?.classList.remove("active");
     $("p-" + k)?.classList.remove("active");
@@ -204,7 +232,6 @@ async function bukaHalamanCabang(code, label) {
   setTema(code); showScr("scrStaf");
   sinkronkanInfoPeraturanCuti(code);
   if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = `<div style="display:flex;justify-content:center">${renderLogoMark(code,"lg")}</div>`;
-  if ($("stafFocusLogo")) $("stafFocusLogo").innerHTML = renderLogoMark(code, "sm");
   updateJamBerjalan(); $("judulCabang").textContent=labelCabang;
   $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
   siapkanOpsiLokasiCabang(code);
@@ -217,9 +244,8 @@ async function bukaHalamanCabang(code, label) {
 async function tabStaf(t) {
   const validMenu = STAF_MENU_META[t] ? t : "Scan";
   if ($("stafMenuHome")) $("stafMenuHome").style.display = "none";
-  if ($("stafFocusBar")) $("stafFocusBar").style.display = "flex";
-  if ($("stafFocusTitle")) $("stafFocusTitle").textContent = STAF_MENU_META[validMenu].title;
-  if ($("stafFocusSub")) $("stafFocusSub").textContent = `${labelCabang || cabang} · ${STAF_MENU_META[validMenu].desc}`;
+  if ($("btnKembaliMenuCabang")) $("btnKembaliMenuCabang").style.display = "inline-flex";
+  if ($("stafSubStatus")) $("stafSubStatus").textContent = `Menu Aktif: ${STAF_MENU_META[validMenu].title}`;
 
   ["Scan","Rekap","Jadwal","Cuti"].forEach(k => {
     $("st-"+k)?.classList.toggle("active", k===validMenu);
