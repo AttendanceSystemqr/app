@@ -1,3 +1,10 @@
+const STAF_MENU_META = {
+  Scan: { title: "Scan QR & Selfie Live", desc: "Arahkan kamera ke QR Code staf cabang" },
+  Rekap: { title: "Log Absensi Harian", desc: "Catatan kehadiran hari ini" },
+  Jadwal: { title: "Jadwal Bulanan Staf", desc: "Shift kerja, libur (OFF), dan cuti" },
+  Cuti: { title: "Peraturan Cuti", desc: "Informasi kuota dan ketentuan cuti" }
+};
+
 function bukaEditAbsen(staffCode, namaStaf, tanggal, rehatMenit = 0, keterangan = "", statusMode = "tidak_terlambat", branchCode = "") {
   if (!isAdmin) return;
   const bCode = String(branchCode || rekapBulanCache.cabang || "").toUpperCase();
@@ -81,7 +88,8 @@ async function simpanKredensialCabang() {
 const perbaruiLinkWa = () => { if ($("btnBantuanWaBeranda")) $("btnBantuanWaBeranda").href = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent("Halo CS, bantuan terkait System Absensi QR.")}`; };
 const punyaAksesCabang = bCode => isAdmin || Boolean(getAuthCabangObj(bCode));
 async function kunciCabangAktif() {
-  if (!cabang) return; await hentikanKameraSelfie();
+  if (!cabang) return;
+  await tutupKamera(); await hentikanKameraSelfie();
   localStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`abs_cache_${cabang}`);
   perbaruiBadgeCabang(); keBeranda();
 }
@@ -178,6 +186,17 @@ function sinkronkanInfoPeraturanCuti(code) {
   }
 }
 
+async function kembaliKeMenuCabang() {
+  await tutupKamera();
+  await hentikanKameraSelfie();
+  if ($("stafMenuHome")) $("stafMenuHome").style.display = "block";
+  if ($("stafFocusBar")) $("stafFocusBar").style.display = "none";
+  ["Scan","Rekap","Jadwal","Cuti"].forEach(k => {
+    $("st-" + k)?.classList.remove("active");
+    $("p-" + k)?.classList.remove("active");
+  });
+}
+
 async function bukaHalamanCabang(code, label) {
   if (!punyaAksesCabang(code)) return klikCabang(code, label);
   await tutupKamera(); await hentikanKameraSelfie();
@@ -185,21 +204,33 @@ async function bukaHalamanCabang(code, label) {
   setTema(code); showScr("scrStaf");
   sinkronkanInfoPeraturanCuti(code);
   if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = `<div style="display:flex;justify-content:center">${renderLogoMark(code,"lg")}</div>`;
+  if ($("stafFocusLogo")) $("stafFocusLogo").innerHTML = renderLogoMark(code, "sm");
   updateJamBerjalan(); $("judulCabang").textContent=labelCabang;
   $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
   siapkanOpsiLokasiCabang(code);
   $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
   isiSelectBulan("blnStafSelect", BULAN_MULAI_DROPDOWN);
   setTahapScanner("scan");
-  await tabStaf("Scan"); muatRekapStaf(); muatGridStaf();
+  await kembaliKeMenuCabang();
 }
+
 async function tabStaf(t) {
-  ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k).classList.toggle("active",k===t); $("p-"+k).classList.toggle("active",k===t); });
-  if (t==="Scan") { setTahapScanner("scan"); await hentikanKameraSelfie(); await bukaKamera(); }
+  const validMenu = STAF_MENU_META[t] ? t : "Scan";
+  if ($("stafMenuHome")) $("stafMenuHome").style.display = "none";
+  if ($("stafFocusBar")) $("stafFocusBar").style.display = "flex";
+  if ($("stafFocusTitle")) $("stafFocusTitle").textContent = STAF_MENU_META[validMenu].title;
+  if ($("stafFocusSub")) $("stafFocusSub").textContent = `${labelCabang || cabang} · ${STAF_MENU_META[validMenu].desc}`;
+
+  ["Scan","Rekap","Jadwal","Cuti"].forEach(k => {
+    $("st-"+k)?.classList.toggle("active", k===validMenu);
+    $("p-"+k)?.classList.toggle("active", k===validMenu);
+  });
+
+  if (validMenu==="Scan") { setTahapScanner("scan"); await hentikanKameraSelfie(); await bukaKamera(); }
   else { await tutupKamera(); await hentikanKameraSelfie(); }
-  if (t==="Rekap") muatRekapStaf();
-  if (t==="Jadwal") muatGridStaf();
-  if (t==="Cuti") sinkronkanInfoPeraturanCuti(cabang);
+  if (validMenu==="Rekap") muatRekapStaf();
+  if (validMenu==="Jadwal") muatGridStaf();
+  if (validMenu==="Cuti") sinkronkanInfoPeraturanCuti(cabang);
 }
 
 async function bukaKamera() {
