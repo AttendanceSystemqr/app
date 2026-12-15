@@ -314,7 +314,7 @@ async function tambahWifi() {
   const bCode = normCode($("gCabang")?.value || "MMBC-BGR");
   let branchId = mapCabang[bCode] || null;
   if (!branchId) {
-    const r = await api(`branches?select=id&limit=20`);
+    const r = await api("branches?select=*&limit=20");
     const rows = r.ok ? await r.json() : [];
     const found = (rows || []).find(x => normCode(x.branch_code || x.code || "") === bCode);
     branchId = found?.id || null;
