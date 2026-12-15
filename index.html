@@ -63,30 +63,76 @@
   </div>
 
   <div id="scrStaf" class="screen">
-    <div class="card staf-header-card">
+    <!-- TAMPILAN AWAL SETELAH LOGIN CABANG (MENU UTAMA CABANG) -->
+    <div id="stafMenuHome" class="card staf-header-card">
       <div id="stafHeaderLogoWrap"></div>
       <h2 id="judulCabang" class="staf-title-center">Cabang</h2>
       <div class="staf-clock-pill">🕒 <span id="jamBerjalan">Memuat waktu...</span></div>
+      <div class="card-desc" style="margin-top:6px">Pilih menu di bawah untuk melanjutkan.</div>
 
-      <div id="stafAktifBadge" class="staf-active-strip">
-        <div>Staf Terverifikasi: <b id="lblStafAktif">-</b></div>
-        <button type="button" class="btn btn-xs btn-m" onclick="resetSesiCabang()">Ganti Staf</button>
-      </div>
+      <div class="staf-menu-grid">
+        <button id="st-Scan" type="button" class="staf-menu-card" onclick="tabStaf('Scan')">
+          <div class="staf-menu-icon">📷</div>
+          <div>
+            <div class="staf-menu-title">Scan QR</div>
+            <div class="staf-menu-sub">Absensi masuk &amp; pulang dengan selfie live</div>
+          </div>
+        </button>
 
-      <div class="staf-tabs-4">
-        <button id="st-Scan" class="btn active" onclick="tabStaf('Scan')">📷 Scan QR</button>
-        <button id="st-Rekap" class="btn" onclick="tabStaf('Rekap')">📋 Log Harian</button>
-        <button id="st-Jadwal" class="btn" onclick="tabStaf('Jadwal')">📅 Jadwal</button>
-        <button id="st-Cuti" class="btn" onclick="tabStaf('Cuti')">📝 Cuti</button>
+        <button id="st-Rekap" type="button" class="staf-menu-card" onclick="tabStaf('Rekap')">
+          <div class="staf-menu-icon">📋</div>
+          <div>
+            <div class="staf-menu-title">Log Harian</div>
+            <div class="staf-menu-sub">Catatan absensi hari ini cabang aktif</div>
+          </div>
+        </button>
+
+        <button id="st-Jadwal" type="button" class="staf-menu-card" onclick="tabStaf('Jadwal')">
+          <div class="staf-menu-icon">📅</div>
+          <div>
+            <div class="staf-menu-title">Jadwal</div>
+            <div class="staf-menu-sub">Jadwal shift, libur (OFF), dan cuti bulanan</div>
+          </div>
+        </button>
+
+        <button id="st-Cuti" type="button" class="staf-menu-card" onclick="tabStaf('Cuti')">
+          <div class="staf-menu-icon">📝</div>
+          <div>
+            <div class="staf-menu-title">Cuti</div>
+            <div class="staf-menu-sub">Ketentuan dan kuota cuti tahunan staf</div>
+          </div>
+        </button>
       </div>
 
       <div class="staf-footer-actions">
         <button type="button" class="btn btn-xs btn-g" onclick="keBeranda()">← Beranda</button>
-        <button type="button" class="btn btn-xs btn-warn" onclick="kunciCabangAktif()">🔒 Kunci Cabang</button>
+        <button type="button" class="btn btn-xs btn-warn" onclick="kunciCabangAktif()">🔒 Keluar</button>
       </div>
     </div>
 
-    <div id="p-Scan" class="panel active">
+    <!-- BAR NAVIGASI FOKUS SAAT MENU AKTIF (SEPERTI PANEL ADMIN) -->
+    <div id="stafFocusBar" class="card staf-focus-bar" style="display:none">
+      <div class="flex-row">
+        <span id="stafFocusLogo"></span>
+        <div>
+          <h3 id="stafFocusTitle" class="card-title">Scan QR</h3>
+          <div id="stafFocusSub" class="card-desc">Cabang</div>
+        </div>
+      </div>
+      <div class="flex-row">
+        <button type="button" class="btn btn-xs btn-p" onclick="kembaliKeMenuCabang()">← Menu Cabang</button>
+        <button type="button" class="btn btn-xs btn-g" onclick="keBeranda()">🏠 Beranda</button>
+        <button type="button" class="btn btn-xs btn-warn" onclick="kunciCabangAktif()">🔒 Keluar</button>
+      </div>
+    </div>
+
+    <!-- PANEL FOKUS: HANYA SCAN QR -->
+    <div id="p-Scan" class="panel">
+      <div id="stafAktifBadge" class="staf-active-strip" style="margin-top:0;margin-bottom:10px">
+        <div>Staf Terverifikasi: <b id="lblStafAktif">-</b></div>
+        <button type="button" class="btn btn-xs btn-m" onclick="resetSesiCabang()">Ganti Staf</button>
+      </div>
+
       <div id="panelScannerCard" class="card">
         <div class="card-head">
           <div>
