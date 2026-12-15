@@ -236,3 +236,28 @@ tbody tr:nth-child(even) .sticky-n{background:#f8fafc}
 .staf-menu-icon{width:42px;height:42px;border-radius:11px;background:var(--soft);border:1px solid var(--border);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 .staf-menu-title{font-size:14px;font-weight:800;color:var(--ink)}
 .staf-menu-sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+/* Baris Pengaturan Mode Jaringan: select di kiri, tombol Simpan Mode di kanan */
+.mode-jaringan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Baris form Tambah Wi-Fi Cabang Baru */
+.tambah-wifi-grid {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tambah-wifi-grid .field-group {
+  flex: 1 1 180px;
+}
+
+/* Dorong tombol submit ke paling kanan */
+.btn-align-right {
+  margin-left: auto;
+}
