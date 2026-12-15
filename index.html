@@ -1913,9 +1913,10 @@
         const activeStaff = (stRes.ok ? await stRes.json() : []).filter(s => s.is_active !== false);
         const fStaff = activeStaff.filter(s => (bId && String(s.branch_id) === String(bId)) || cocokCabang(s, c));
         const staffList = fStaff.length ? fStaff : activeStaff.filter(s => cocokCabang(s, c));
+        const logUrl = `attendance_logs?select=staff_id,attendance_date,is_late,result_label,admin_note,break_minutes${bId ? `&branch_id=eq.${bId}` : ""}&attendance_date=gte.${d1}&attendance_date=lte.${d2}`;
         const [rkRes, lgRes] = await Promise.all([
           api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc`),
-          api(`attendance_logs?select=staff_id,attendance_date,is_late,result_label,admin_note,break_minutes&attendance_date=gte.${d1}&attendance_date=lte.${d2}`)
+          api(logUrl)
         ]);
         const rawRows = (rkRes.ok ? await rkRes.json() : []).filter(x => cocokCabang(x, c));
         const logRows = lgRes.ok ? await lgRes.json() : [];
