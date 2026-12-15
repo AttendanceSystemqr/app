@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QR Code Attendance System</title>
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Absensi QR" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
@@ -281,7 +288,7 @@
       <div class="logo-badge"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
       <div>
         <h1 class="brand-title">QR Code Attendance System</h1>
-        <div class="brand-sub" id="topSubTitle">Scan QR &amp; Selfie</div>
+        <div class="brand-sub" id="topSubTitle">Scan QR &amp; Selfie Terpadu</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -296,7 +303,7 @@
     <div class="card live-banner">
       <div>
         <div class="live-clock-main"><span>🕒</span><span id="waktuBerandaRealTime">15 Desember 2026 · 00:00:00 WIB</span></div>
-        <div class="live-prompt-sub">Klik tombol cabang di bawah untuk memulai scan QR &amp; Foto selfie</div>
+        <div class="live-prompt-sub">Klik Absensi di bawah untuk memulai scan QR &amp; Foto selfie</div>
       </div>
     </div>
     <div class="grid-3">
@@ -2091,7 +2098,8 @@
         } else setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
       } finally { isSavingGrid = false; }
     }
-function renderGridHtml(data, editable = false, bCode = "", searchQuery = "") {
+
+    function renderGridHtml(data, editable = false, bCode = "", searchQuery = "") {
       const q = String(searchQuery || "").trim().toLowerCase(), isStaffSearchMode = !editable && q.length > 0;
       const hideMakan = isSkjCode(bCode), today = tglWib();
       let h1 = `<tr><th rowspan="2">No</th><th class="sticky-n" rowspan="2">Nama</th>`;
@@ -2148,7 +2156,8 @@ function renderGridHtml(data, editable = false, bCode = "", searchQuery = "") {
 
       return { h: h1 + h2, body, count: filteredStaff.length };
     }
-        function filterBarisJadwalStaf() {
+
+    function filterBarisJadwalStaf() {
       if (!stafGridDataCache) return;
       const q = ($("cariJadwalStafInput")?.value || "").trim();
       const { h, body, count } = renderGridHtml(stafGridDataCache, false, cabang, q);
@@ -2247,6 +2256,15 @@ function renderGridHtml(data, editable = false, bCode = "", searchQuery = "") {
       setInterval(updateJamBerjalan, 1000);
       setTema(""); perbaruiBadgeCabang(); perbaruiLinkWa(); ambilIp(); muatCabang();
     });
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => console.log("Service Worker terdaftar"))
+          .catch(err => console.error("Registrasi Service Worker gagal:", err));
+      });
+    }
   </script>
 </body>
 </html>
