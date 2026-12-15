@@ -38,10 +38,11 @@
     .logo-badge.lg .logo-main-txt{font-size:9.5px}.logo-badge.lg .logo-sub-txt{font-size:5.5px}
 
     .skj-svg-wrap,.mmbc-svg-wrap{width:58px;height:58px;border-radius:999px;box-shadow:0 4px 12px rgba(15,23,42,.14);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+    .skj-svg-wrap.xs,.mmbc-svg-wrap.xs{width:22px;height:22px;box-shadow:0 1px 4px rgba(15,23,42,.14)}
     .skj-svg-wrap.sm,.mmbc-svg-wrap.sm{width:32px;height:32px;box-shadow:0 2px 6px rgba(15,23,42,.12)}
     .skj-svg-wrap.lg,.mmbc-svg-wrap.lg{width:42px;height:42px;box-shadow:0 3px 8px rgba(15,23,42,.14)}
     .mmbc-svg-wrap{border:2px solid #cbd5e1;background:#ffffff}
-    .mmbc-svg-wrap.sm,.mmbc-svg-wrap.lg{border-width:1.5px}
+    .mmbc-svg-wrap.xs,.mmbc-svg-wrap.sm,.mmbc-svg-wrap.lg{border-width:1.5px}
     .skj-svg-wrap svg,.mmbc-svg-wrap svg{width:100%;height:100%;display:block}
     .admin-branch-logo{display:inline-flex;align-items:center;gap:7px;padding:3px 9px 3px 4px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-weight:700;font-size:11px;color:#0f172a}
 
@@ -141,13 +142,16 @@
     .staf-nav-pair{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
     .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid var(--border);font-size:11.5px;font-weight:600;color:#475569;font-variant-numeric:tabular-nums}
     .staf-tabs-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+    .staf-menu-logo{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+
     @media (max-width:640px){
-      .staf-compact-top{flex-direction:column;align-items:flex-start;gap:8px}
-      .staf-right-meta{width:100%;justify-content:space-between;gap:6px}
-      .staf-clock-pill{font-size:11px;padding:4px 8px}
+      .staf-compact-top{flex-direction:column;align-items:stretch;gap:8px}
+      .staf-right-meta{width:100%;flex-direction:column;align-items:stretch;gap:8px}
+      .staf-clock-pill{width:100%;justify-content:center;font-size:11.5px;padding:5px 10px}
+      .staf-nav-pair{display:flex;width:100%;justify-content:space-between;align-items:center}
       .staf-tabs-4{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
-    .staf-tabs-4 .btn{justify-content:center}
+    .staf-tabs-4 .btn{justify-content:center;gap:7px}
     .site-footer{margin-top:18px;padding:12px 16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
 
     .staff-loc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border)}
@@ -227,29 +231,12 @@
     .foto-close:hover{background:#dc2626}
     .foto-caption{color:#e2e8f0;font-size:12px;margin-top:10px;text-align:center}
 
-    /* ANIMASI SUKSES ABSENSI: MASUK (SEMANGAT SESUAI FOTO) & PULANG (RUMAH INDAH) */
     @keyframes suksesPopIn{0%{opacity:0;transform:translateY(16px) scale(.94)}70%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
-    @keyframes semangatLoncat{
-      0%,100%{transform:translateY(0) scale(1)}
-      35%{transform:translateY(-11px) scale(1.04)}
-      65%{transform:translateY(-4px) scale(1.01)}
-    }
-    @keyframes tanganSemangatKiri{
-      0%,100%{transform:rotate(0deg)}
-      50%{transform:rotate(-10deg)}
-    }
-    @keyframes tanganSemangatKanan{
-      0%,100%{transform:rotate(0deg)}
-      50%{transform:rotate(10deg)}
-    }
-    @keyframes rumahHangat{
-      0%,100%{transform:translateY(0) scale(1)}
-      50%{transform:translateY(-5px) scale(1.02)}
-    }
-    @keyframes cahayaJendela{
-      0%,100%{opacity:.85}
-      50%{opacity:1}
-    }
+    @keyframes semangatLoncat{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-11px) scale(1.04)}65%{transform:translateY(-4px) scale(1.01)}}
+    @keyframes tanganSemangatKiri{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-10deg)}}
+    @keyframes tanganSemangatKanan{0%,100%{transform:rotate(0deg)}50%{transform:rotate(10deg)}}
+    @keyframes rumahHangat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.02)}}
+    @keyframes cahayaJendela{0%,100%{opacity:.85}50%{opacity:1}}
     @keyframes waveBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 
     .sukses-card{background:#fff;border-radius:16px;padding:22px 20px;max-width:400px;width:100%;text-align:center;border:1px solid var(--border);box-shadow:0 20px 45px rgba(15,23,42,.25);animation:suksesPopIn .35s cubic-bezier(.22,1,.36,1)}
@@ -346,11 +333,23 @@
         </div>
       </div>
 
-      <div class="staf-tabs-4">
-        <button id="st-Scan" class="btn" onclick="tabStaf('Scan')">Scanner</button>
-        <button id="st-Rekap" class="btn" onclick="tabStaf('Rekap')">Log Harian</button>
-        <button id="st-Jadwal" class="btn" onclick="tabStaf('Jadwal')">Jadwal Bulanan</button>
-        <button id="st-Cuti" class="btn" onclick="tabStaf('Cuti')">Peraturan Cuti</button>
+      <div id="stafMenuSelector" class="staf-tabs-4">
+        <button id="st-Scan" class="btn" onclick="tabStaf('Scan')">
+          <span class="staf-menu-logo" data-menu-logo></span>
+          <span>Scanner</span>
+        </button>
+        <button id="st-Rekap" class="btn" onclick="tabStaf('Rekap')">
+          <span class="staf-menu-logo" data-menu-logo></span>
+          <span>Log Harian</span>
+        </button>
+        <button id="st-Jadwal" class="btn" onclick="tabStaf('Jadwal')">
+          <span class="staf-menu-logo" data-menu-logo></span>
+          <span>Jadwal Bulanan</span>
+        </button>
+        <button id="st-Cuti" class="btn" onclick="tabStaf('Cuti')">
+          <span class="staf-menu-logo" data-menu-logo></span>
+          <span>Peraturan Cuti</span>
+        </button>
       </div>
     </div>
 
@@ -1077,10 +1076,15 @@
       return `<div class="${["logo-badge",sizeClass].filter(Boolean).join(" ")}"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>`;
     }
     const renderBranchLogoBadge = code => `<span class="admin-branch-logo">${renderLogoMark(code,"sm")}<span>${escAttr(String(code||"MMBC-BGR").toUpperCase())}</span></span>`;
+    function syncMenuCabangLogos(code) {
+      const mark = renderLogoMark(code, "xs");
+      document.querySelectorAll("#scrStaf .staf-tabs-4 [data-menu-logo]").forEach(el => { el.innerHTML = mark; });
+    }
     function mountStaticBranchLogos() {
       if ($("berandaBgrLogoWrap")) $("berandaBgrLogoWrap").innerHTML = renderMmbcBadgeSvg("");
       if ($("berandaSkjLogoWrap")) $("berandaSkjLogoWrap").innerHTML = renderSkjBadgeSvg("");
       if ($("berandaPdgLogoWrap")) $("berandaPdgLogoWrap").innerHTML = renderMmbcBadgeSvg("");
+      syncMenuCabangLogos(cabang || "MMBC-BGR");
     }
 
     function renderAnimasiMasukSvg() {
@@ -1375,8 +1379,10 @@
       setTahapScanner("scan"); await bukaKamera();
     }
     function setTema(code) {
-      document.body.classList.toggle("theme-skj", String(code).toUpperCase() === "SKJ");
-      $("topSubTitle").textContent = CAPSUP_CABANG[code] ? `${CAPSUP_CABANG[code]} · Scan QR & Selfie Live` : "Scan QR & Selfie";
+      const up = String(code || "").toUpperCase();
+      document.body.classList.toggle("theme-skj", up === "SKJ");
+      $("topSubTitle").textContent = CAPSUP_CABANG[up] ? `${CAPSUP_CABANG[up]} · Scan QR & Selfie Live` : "Scan QR & Selfie";
+      if (up) syncMenuCabangLogos(up);
       perbaruiLinkWa();
     }
     function showScr(id) {
@@ -1561,6 +1567,7 @@
         $("p-"+k)?.classList.remove("active");
       });
       if ($("stafDetailStage")) $("stafDetailStage").style.display = "none";
+      if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "grid";
     }
 
     async function bukaHalamanCabang(code, label) {
@@ -1569,6 +1576,7 @@
       cabang=code; labelCabang=CAPSUP_CABANG[code]||label; qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
       setTema(code); showScr("scrStaf"); sinkronkanInfoPeraturanCuti(code);
       if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = renderLogoMark(code, "lg");
+      syncMenuCabangLogos(code);
       updateJamBerjalan(); $("judulCabang").textContent = labelCabang;
       $("namaStafSaja").textContent="-";
       siapkanOpsiLokasiCabang(code);
@@ -1580,6 +1588,8 @@
 
     async function tabStaf(t) {
       if (!cabang) return;
+      syncMenuCabangLogos(cabang);
+      if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "none";
       if ($("stafDetailStage")) $("stafDetailStage").style.display = "block";
       const meta = STAF_MENU_META[t] || { title: t, desc: "" };
       if ($("stafMenuBannerTitle")) $("stafMenuBannerTitle").textContent = meta.title;
