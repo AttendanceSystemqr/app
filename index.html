@@ -63,12 +63,28 @@
   </div>
 
   <div id="scrStaf" class="screen">
-    <!-- TAMPILAN AWAL SETELAH LOGIN CABANG (MENU UTAMA CABANG) -->
-    <div id="stafMenuHome" class="card staf-header-card">
+    <!-- HEADER CABANG: SELALU TAMPIL SAAT LOGIN CABANG & SAAT BUKA MENU APAPUN -->
+    <div id="stafHeaderCard" class="card staf-header-card">
       <div id="stafHeaderLogoWrap"></div>
       <h2 id="judulCabang" class="staf-title-center">Cabang</h2>
       <div class="staf-clock-pill">🕒 <span id="jamBerjalan">Memuat waktu...</span></div>
-      <div class="card-desc" style="margin-top:6px">Pilih menu di bawah untuk melanjutkan.</div>
+      <div id="stafSubStatus" class="card-desc" style="margin-top:6px">Menu Utama Cabang</div>
+
+      <div class="staf-footer-actions">
+        <button id="btnKembaliMenuCabang" type="button" class="btn btn-xs btn-p" style="display:none" onclick="kembaliKeMenuCabang()">← Menu Cabang</button>
+        <button type="button" class="btn btn-xs btn-g" onclick="keBeranda()">🏠 Beranda</button>
+        <button type="button" class="btn btn-xs btn-warn" onclick="kunciCabangAktif()">🔒 Keluar</button>
+      </div>
+    </div>
+
+    <!-- KARTU MENU UTAMA CABANG (TAMPIL SAAT BELUM MEMILIH MENU FOKUS) -->
+    <div id="stafMenuHome" class="card">
+      <div class="card-head" style="margin-bottom:4px;padding-bottom:8px">
+        <div>
+          <h3 class="card-title">Pilih Menu Cabang</h3>
+          <div class="card-desc">Pilih salah satu menu di bawah untuk membuka halaman fokus.</div>
+        </div>
+      </div>
 
       <div class="staf-menu-grid">
         <button id="st-Scan" type="button" class="staf-menu-card" onclick="tabStaf('Scan')">
@@ -99,30 +115,9 @@
           <div class="staf-menu-icon">📝</div>
           <div>
             <div class="staf-menu-title">Cuti</div>
-            <div class="staf-menu-sub">Ketentuan dan kuota cuti tahunan staf</div>
+            <div class="staf-menu-sub">Ketentuan dan peraturan cuti cabang</div>
           </div>
         </button>
-      </div>
-
-      <div class="staf-footer-actions">
-        <button type="button" class="btn btn-xs btn-g" onclick="keBeranda()">← Beranda</button>
-        <button type="button" class="btn btn-xs btn-warn" onclick="kunciCabangAktif()">🔒 Keluar</button>
-      </div>
-    </div>
-
-    <!-- BAR NAVIGASI FOKUS SAAT MENU AKTIF (SEPERTI PANEL ADMIN) -->
-    <div id="stafFocusBar" class="card staf-focus-bar" style="display:none">
-      <div class="flex-row">
-        <span id="stafFocusLogo"></span>
-        <div>
-          <h3 id="stafFocusTitle" class="card-title">Scan QR</h3>
-          <div id="stafFocusSub" class="card-desc">Cabang</div>
-        </div>
-      </div>
-      <div class="flex-row">
-        <button type="button" class="btn btn-xs btn-p" onclick="kembaliKeMenuCabang()">← Menu Cabang</button>
-        <button type="button" class="btn btn-xs btn-g" onclick="keBeranda()">🏠 Beranda</button>
-        <button type="button" class="btn btn-xs btn-warn" onclick="kunciCabangAktif()">🔒 Keluar</button>
       </div>
     </div>
 
@@ -219,11 +214,7 @@
             <div class="card-desc">Informasi kuota dan ketentuan pengajuan cuti staf.</div>
           </div>
         </div>
-        <ul class="cuti-list">
-          <li class="cuti-item">Kuota cuti tahunan dihitung 12 hari per periode kerja berjalan (mulai Oktober).</li>
-          <li class="cuti-item">Pengajuan cuti sebaiknya diajukan jauh hari dan disetujui admin/koordinator cabang agar jadwal shift tetap terpenuhi.</li>
-          <li class="cuti-item">Status <b>CUTI</b> pada jadwal bulanan akan tercatat otomatis pada rekap kehadiran dan sisa kuota cuti.</li>
-        </ul>
+        <ul id="daftarPeraturanCuti" class="cuti-list"></ul>
         <div id="catatanPeraturanCuti" class="cuti-note-box"></div>
       </div>
     </div>
