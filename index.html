@@ -2090,8 +2090,7 @@
         } else setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
       } finally { isSavingGrid = false; }
     }
-
-    function renderGridHtml(data, editable = false, bCode = "", searchQuery = "") {
+function renderGridHtml(data, editable = false, bCode = "", searchQuery = "") {
       const q = String(searchQuery || "").trim().toLowerCase(), isStaffSearchMode = !editable && q.length > 0;
       const hideMakan = isSkjCode(bCode), today = tglWib();
       let h1 = `<tr><th rowspan="2">No</th><th class="sticky-n" rowspan="2">Nama</th>`;
@@ -2114,13 +2113,14 @@
 
       const body = filteredStaff.map((s, idx) => {
         const sid = normStaffId(s.id), kd = normCode(s.staff_code);
-        let hariUangMakan = 0, telatJadwal = 0, cells = "";
+        let hariUangMakan = 0, telatJadwal = 0, cutiGridBulan = 0, cells = "";
         for (let d = 1; d <= data.days; d++) {
           const tglKey = `${data.y}-${String(data.m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
           let k = ((data.map || {})[sid] || {})[tglKey] || "-";
           if (bCode === "MMBC-PDG" && String(k).toUpperCase() === "S3") k = "S1";
           const up = String(k).trim().toUpperCase();
           if (up === "TLT") telatJadwal += 1;
+          if (up === "CUTI") cutiGridBulan += 1;
           if (!nonMakanCodes.has(up)) hariUangMakan += 1;
           const tdCls = [editable ? "grid-cell-td" : "", weekSepDay.has(d) ? "wk-sep" : ""].filter(Boolean).join(" ");
           const editAttr = editable ? `onmousedown="mulaiDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild,event)" onmouseenter="masukDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild)"` : "";
@@ -2132,7 +2132,8 @@
           return `<tr${trCls}><td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||s.staff_code||"-")}</span></td>${cells}</tr>`;
         }
         const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
-        const sisaCuti = Math.max(0, kuotaAwal - Number((data.cutiTerpakaiPeriode||{})[sid]||0) + Number((data.tabungLiburPeriode||{})[sid]||0));
+        const totalCutiTerpakai = Math.max(Number((data.cutiTerpakaiPeriode||{})[sid]||0), cutiGridBulan);
+        const sisaCuti = Math.max(0, kuotaAwal - totalCutiTerpakai + Number((data.tabungLiburPeriode||{})[sid]||0));
         const totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
         return `<tr${trCls}>
           <td>${idx+1}</td>
@@ -2146,8 +2147,7 @@
 
       return { h: h1 + h2, body, count: filteredStaff.length };
     }
-
-    function filterBarisJadwalStaf() {
+        function filterBarisJadwalStaf() {
       if (!stafGridDataCache) return;
       const q = ($("cariJadwalStafInput")?.value || "").trim();
       const { h, body, count } = renderGridHtml(stafGridDataCache, false, cabang, q);
