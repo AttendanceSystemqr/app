@@ -117,7 +117,6 @@
     .rekap-section-title{margin:14px 0 6px;font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
     .ket-note{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
 
-    /* Baris & tombol sejajar rata kanan (gambar_5.png) */
     .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#1e293b}
     .ip-dot{width:7px;height:7px;border-radius:999px;background:#475569}
     .wifi-quick-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
@@ -223,11 +222,42 @@
     .foto-close:hover{background:#dc2626}
     .foto-caption{color:#e2e8f0;font-size:12px;margin-top:10px;text-align:center}
 
+    /* ANIMASI SUKSES ABSENSI: MASUK (SEMANGAT SESUAI FOTO) & PULANG (RUMAH INDAH) */
     @keyframes suksesPopIn{0%{opacity:0;transform:translateY(16px) scale(.94)}70%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
-    @keyframes ringPulse{0%{box-shadow:0 0 0 0 rgba(29,78,216,.35)}70%{box-shadow:0 0 0 14px rgba(29,78,216,0)}100%{box-shadow:0 0 0 0 rgba(29,78,216,0)}}
+    @keyframes semangatLoncat{
+      0%,100%{transform:translateY(0) scale(1)}
+      35%{transform:translateY(-11px) scale(1.04)}
+      65%{transform:translateY(-4px) scale(1.01)}
+    }
+    @keyframes tanganSemangatKiri{
+      0%,100%{transform:rotate(0deg)}
+      50%{transform:rotate(-10deg)}
+    }
+    @keyframes tanganSemangatKanan{
+      0%,100%{transform:rotate(0deg)}
+      50%{transform:rotate(10deg)}
+    }
+    @keyframes rumahHangat{
+      0%,100%{transform:translateY(0) scale(1)}
+      50%{transform:translateY(-5px) scale(1.02)}
+    }
+    @keyframes cahayaJendela{
+      0%,100%{opacity:.85}
+      50%{opacity:1}
+    }
     @keyframes waveBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+
     .sukses-card{background:#fff;border-radius:16px;padding:22px 20px;max-width:400px;width:100%;text-align:center;border:1px solid var(--border);box-shadow:0 20px 45px rgba(15,23,42,.25);animation:suksesPopIn .35s cubic-bezier(.22,1,.36,1)}
-    .check-ring{width:66px;height:66px;border-radius:999px;margin:0 auto 12px;background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%);border:2px solid #93c5fd;color:#1e3a8a;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;animation:ringPulse 1.8s infinite}
+    .anim-stage{width:126px;height:126px;border-radius:22px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid #cbd5e1;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%)}
+    .anim-stage.masuk-stage{background:linear-gradient(180deg,#fffbeb 0%,#eff6ff 100%);border-color:#fde68a}
+    .anim-stage.pulang-stage{background:linear-gradient(180deg,#e0f2fe 0%,#dcfce7 100%);border-color:#86efac}
+    .anim-stage svg{width:116px;height:116px;display:block}
+    .anim-semangat-wrap{transform-origin:center bottom;animation:semangatLoncat 1.25s ease-in-out infinite}
+    .arm-left-anim{transform-origin:42px 62px;animation:tanganSemangatKiri .75s ease-in-out infinite}
+    .arm-right-anim{transform-origin:84px 62px;animation:tanganSemangatKanan .75s ease-in-out infinite}
+    .rumah-indah-wrap{transform-origin:center bottom;animation:rumahHangat 2.2s ease-in-out infinite}
+    .jendela-glow{animation:cayaJendela 1.6s ease-in-out infinite}
+
     .pa-anim-strip{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:11px;font-weight:700;color:#334155;margin-bottom:8px}
     .pa-bars{display:inline-flex;align-items:center;gap:2.5px;height:14px}
     .pa-bars span{display:block;width:3px;height:12px;border-radius:999px;background:#1d4ed8;animation:waveBar .9s ease-in-out infinite}
@@ -417,11 +447,11 @@
       <div class="capsup" id="suksesCabangLabel">Absensi Berhasil</div>
       <div class="pa-anim-strip">
         <span class="pa-bars"><span></span><span></span><span></span><span></span></span>
-        <span id="suksesAnnouncementText">Pengumuman Bandara Aktif</span>
+        <span id="suksesAnnouncementText">Selamat bekerja &amp; semangat</span>
       </div>
-      <div class="check-ring" id="suksesIconRing">✓</div>
-      <h2 id="suksesJudul" style="margin:0 0 6px;font-size:19px">Absen Berhasil!</h2>
-      <div id="suksesPesan" style="font-size:13px;color:var(--muted)">Data kehadiran sudah tercatat.</div>
+      <div id="suksesAnimStage" class="anim-stage masuk-stage"></div>
+      <h2 id="suksesJudul" style="margin:0 0 6px;font-size:19px">Absensi Masuk Berhasil!</h2>
+      <div id="suksesPesan" style="font-size:13px;color:var(--muted)">Selamat bekerja dan semangat menjalankan tugas hari ini.</div>
       <div id="suksesMeta" class="sukses-meta"></div>
       <button type="button" class="btn btn-soft full" onclick="putarUlangPengumumanBandara()">🔊 Putar Ulang Suara</button>
       <button type="button" class="btn btn-p full" onclick="keLogHarianDariNotif()">Cek di Log Harian</button>
@@ -743,6 +773,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_n-ZSZIV0X583sTuy7zDqkw_hwCCaRev";
     const BUCKET = "selfie-absensi", CS_WA_NUMBER = "6287870967674";
     const STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1", ADMIN_SESS_KEY = "adm_sess_v1";
+    const MAX_SELFIE_BYTES = 2.5 * 1024 * 1024;
     const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 35000;
     const BULAN_MULAI_DROPDOWN = "2026-12", BULAN_AKHIR_DROPDOWN = "2027-12";
     const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SKJ": "SKJ-MALAYSIA" };
@@ -780,7 +811,7 @@
     const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
     const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
     const getLokasiAktif = () => ($("lokasiSelect")?.value || (isSkjCode(cabang) ? "Kedai" : "Kantor")).trim();
-    const normCode = v => String(v || "").trim().toUpperCase();
+    const normCode = v => String(v || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
     const normStaffId = v => String(v || "").trim().toLowerCase();
     const normDate = v => String(v || "").slice(0, 10);
     const ambilFotoRow = row => row?.foto_selfie || row?.foto_url || row?.selfie_url || row?.photo_url || row?.selfie || row?.foto || "";
@@ -788,6 +819,18 @@
     const fmtJamMenit = val => { if(!val)return"-"; const m=String(val).trim().match(/^(\d{1,2}):(\d{2})/); return m?`${m[1].padStart(2,"0")}:${m[2]}`:String(val); };
     const fmtDurasi = min => { const m=Math.max(0,Math.round(Number(min)||0)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
     const namaBulanYm = ym => { const [y,m]=String(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
+
+    function buatTokenAcakAman() {
+      try {
+        if (window.crypto?.randomUUID) return window.crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+        if (window.crypto?.getRandomValues) {
+          const arr = new Uint8Array(6);
+          window.crypto.getRandomValues(arr);
+          return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch {}
+      return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    }
 
     function getShiftOptionsByBranch(bCode) {
       const b = String(bCode || "MMBC-BGR").toUpperCase();
@@ -1015,6 +1058,77 @@
       if ($("berandaSkjLogoWrap")) $("berandaSkjLogoWrap").innerHTML = renderSkjBadgeSvg("");
       if ($("berandaPdgLogoWrap")) $("berandaPdgLogoWrap").innerHTML = renderMmbcBadgeSvg("");
     }
+
+    /* ILUSTRASI ANIMASI ABSEN MASUK (SESUAI FOTO: KARAKTER BERSEMANGAT / MELOMPAT) */
+    function renderAnimasiMasukSvg() {
+      return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animasi Semangat Absen Masuk">
+        <ellipse cx="60" cy="111" rx="28" ry="5" fill="#cbd5e1" opacity="0.65" />
+        <g class="anim-semangat-wrap">
+          <!-- Garis gerak semangat -->
+          <path d="M18 44 Q12 52 17 60" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M102 44 Q108 52 103 60" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+          <!-- Kaki & sepatu -->
+          <path d="M49 82 L31 99 L37 104 L55 86 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+          <path d="M24 98 L36 105 L31 110 L20 103 Z" fill="#0f172a" />
+          <path d="M71 82 L88 94 L83 100 L66 86 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+          <path d="M84 93 L97 99 L93 105 L81 98 Z" fill="#0f172a" />
+          <!-- Lengan terangkat penuh semangat -->
+          <g class="arm-left-anim">
+            <path d="M44 57 L24 34 L30 29 L49 51 Z" fill="#253868" stroke="#0f172a" stroke-width="2" />
+            <circle cx="24" cy="30" r="7.5" fill="#fdba74" stroke="#0f172a" stroke-width="2" />
+          </g>
+          <g class="arm-right-anim">
+            <path d="M76 57 L96 34 L90 29 L71 51 Z" fill="#253868" stroke="#0f172a" stroke-width="2" />
+            <circle cx="96" cy="30" r="7.5" fill="#fdba74" stroke="#0f172a" stroke-width="2" />
+          </g>
+          <!-- Jas, kemeja & dasi merah -->
+          <path d="M43 53 L77 53 L81 84 L39 84 Z" fill="#253868" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+          <polygon points="52,53 68,53 60,76" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+          <polygon points="58,55 62,55 64,73 60,78 56,73" fill="#dc2626" stroke="#0f172a" stroke-width="1.4" />
+          <rect x="40" y="79" width="40" height="5" rx="1.5" fill="#1e293b" />
+          <rect x="57" y="79" width="6" height="5" fill="#eab308" />
+          <!-- Kepala & rambut -->
+          <circle cx="60" cy="39" r="18" fill="#fdba74" stroke="#0f172a" stroke-width="2.2" />
+          <path d="M41 35 C41 18, 79 18, 79 35 C75 27, 67 25, 60 28 C53 24, 46 27, 41 35 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+          <!-- Mata & senyum lebar -->
+          <circle cx="53.5" cy="38" r="2.6" fill="#0f172a" />
+          <circle cx="66.5" cy="38" r="2.6" fill="#0f172a" />
+          <path d="M49 44 C52 54, 68 54, 71 44 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2" />
+          <path d="M50 44 L70 44 L69 47.5 L51 47.5 Z" fill="#ffffff" />
+        </g>
+      </svg>`;
+    }
+
+    /* ILUSTRASI ANIMASI ABSEN PULANG: RUMAH INDAH */
+    function renderAnimasiRumahIndahSvg() {
+      return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animasi Rumah Indah Pulang Kerja">
+        <!-- Langit & halaman rumput -->
+        <rect x="0" y="92" width="120" height="28" rx="8" fill="#bbf7d0" />
+        <circle cx="96" cy="24" r="10" fill="#fde047" opacity="0.9" />
+        <g class="rumah-indah-wrap">
+          <!-- Pohon asri kiri -->
+          <rect x="16" y="72" width="5" height="22" rx="2" fill="#78350f" />
+          <circle cx="18.5" cy="64" r="11" fill="#16a34a" />
+          <circle cx="12" cy="68" r="8" fill="#22c55e" />
+          <circle cx="25" cy="68" r="8" fill="#22c55e" />
+          <!-- Badan rumah indah -->
+          <rect x="34" y="54" width="54" height="40" rx="4" fill="#fffbeb" stroke="#0f172a" stroke-width="2" />
+          <!-- Cerobong & atap -->
+          <rect x="72" y="28" width="8" height="16" rx="1.5" fill="#e11d48" stroke="#0f172a" stroke-width="1.8" />
+          <polygon points="27,56 61,27 95,56" fill="#2563eb" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+          <!-- Pintu & jendela bercahaya -->
+          <rect x="55" y="66" width="13" height="28" rx="2" fill="#92400e" stroke="#0f172a" stroke-width="1.8" />
+          <circle cx="65" cy="81" r="1.5" fill="#fde047" />
+          <g class="jendela-glow">
+            <rect x="40" y="64" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.6" />
+            <rect x="73" y="64" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.6" />
+          </g>
+          <!-- Jalan setapak -->
+          <polygon points="56,94 66,94 70,112 52,112" fill="#fde68a" />
+        </g>
+      </svg>`;
+    }
+
     function updateCopyrightYear() {
       const el = $("tahunCopyright"), cur = new Date().getFullYear();
       if (el) el.textContent = cur > 2026 ? `2026-${cur}` : "2026";
@@ -1064,7 +1178,7 @@
 
     function ucapkanPengumumanBandara(jenis) {
       const isPulang = jenis === "pulang";
-      const kalimat = isPulang ? "Absen pulang berhasil. Selamat jalan dan hati-hati!" : "Absensi masuk berhasil. Selamat bekerja dan semangat!";
+      const kalimat = isPulang ? "Absen pulang berhasil. Selamat menuju rumah indah dan hati-hati di jalan!" : "Absensi masuk berhasil. Selamat bekerja dan semangat!";
       bunyiChimeBandara();
       if (!("speechSynthesis" in window)) return;
       try {
@@ -1089,11 +1203,15 @@
     function tampilkanNotifSukses(jenis, pesanServer) {
       lastAnnouncementJenis = jenis === "pulang" ? "pulang" : "masuk";
       const isPulang = lastAnnouncementJenis === "pulang";
-      if ($("suksesIconRing")) $("suksesIconRing").textContent = isPulang ? "🛫" : "✈️";
-      if ($("suksesAnnouncementText")) $("suksesAnnouncementText").textContent = isPulang ? "Selamat jalan & hati-hati" : "Selamat bekerja & semangat";
+      const stage = $("suksesAnimStage");
+      if (stage) {
+        stage.className = `anim-stage ${isPulang ? "pulang-stage" : "masuk-stage"}`;
+        stage.innerHTML = isPulang ? renderAnimasiRumahIndahSvg() : renderAnimasiMasukSvg();
+      }
+      if ($("suksesAnnouncementText")) $("suksesAnnouncementText").textContent = isPulang ? "Rumah Indah · Selamat Pulang" : "Selamat Bekerja & Semangat";
       $("suksesCabangLabel").textContent = CAPSUP_CABANG[cabang] || labelCabang || cabang;
       $("suksesJudul").textContent = isPulang ? "Absen Pulang Berhasil!" : "Absensi Masuk Berhasil!";
-      $("suksesPesan").textContent = isPulang ? (pesanServer || "Selamat jalan dan hati-hati di perjalanan.") : (pesanServer || "Selamat bekerja dan semangat menjalankan tugas hari ini.");
+      $("suksesPesan").textContent = isPulang ? (pesanServer || "Selamat pulang ke rumah indah dan hati-hati di perjalanan.") : (pesanServer || "Selamat bekerja dan semangat menjalankan tugas hari ini.");
       $("suksesMeta").innerHTML = `<div><b>Staf:</b> ${escAttr(namaStafAktif||qrKode)}</div><div><b>Cabang:</b> ${escAttr(labelCabang||cabang)}</div><div><b>Lokasi:</b> ${escAttr(getLokasiAktif())}</div><div><b>Waktu:</b> ${escAttr(new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"}))} WIB</div>`;
       $("modalSuksesAbsen").classList.add("open");
       ucapkanPengumumanBandara(lastAnnouncementJenis);
@@ -1154,7 +1272,7 @@
     function getAuthCabangObj(bCode) {
       const code = normCode(bCode); if (!code) return null;
       try {
-        const obj = JSON.parse(localStorage.getItem(`cab_auth_${code}`) || "null");
+        const obj = JSON.parse(sessionStorage.getItem(`cab_auth_${code}`) || "null");
         return (obj && obj.ok === true && normCode(obj.branchCode) === code) ? obj : null;
       } catch { return null; }
     }
@@ -1182,7 +1300,7 @@
     const punyaAksesCabang = bCode => isAdmin || Boolean(getAuthCabangObj(bCode));
     async function kunciCabangAktif() {
       if (!cabang) return; await hentikanKameraSelfie();
-      localStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`abs_cache_${cabang}`);
+      try { sessionStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`abs_cache_${cabang}`); } catch {}
       perbaruiBadgeCabang(); keBeranda();
     }
     function perbaruiBadgeCabang() {
@@ -1209,7 +1327,7 @@
       if (!u || !p) { e.style.display = "block"; e.textContent = "Username dan password wajib diisi."; return; }
       const data = await panggilRpcPublik("verifikasi_login_app", { p_username:u, p_password:p, p_scope:"branch", p_branch_code:code });
       if (data?.ok) {
-        localStorage.setItem(`cab_auth_${code}`, JSON.stringify({ ok: true, branchCode: code, user: data.username || u, loginAt: Date.now() }));
+        try { sessionStorage.setItem(`cab_auth_${code}`, JSON.stringify({ ok: true, branchCode: code, user: data.username || u, loginAt: Date.now() })); } catch {}
         perbaruiBadgeCabang(); tutupLoginCabang(); bukaHalamanCabang(code, label);
       } else { e.style.display = "block"; e.textContent = data?.pesan || `Username/password ${label} salah.`; }
     }
@@ -1239,7 +1357,7 @@
 
     async function resetSesiCabang() {
       await hentikanKameraSelfie();
-      if (cabang) localStorage.removeItem(`abs_cache_${cabang}`);
+      try { if (cabang) localStorage.removeItem(`abs_cache_${cabang}`); } catch {}
       qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
       $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
       siapkanOpsiLokasiCabang(cabang);
@@ -1253,7 +1371,8 @@
     }
     function showScr(id) {
       ["scrCabang","scrStaf","scrAdmin"].forEach(s => $(s).classList.toggle("active", s === id));
-      $("globalTopbar").style.display = id === "scrCabang" ? "flex" : "none";
+      const tampilTopbar = (id === "scrCabang" || id === "scrAdmin");
+      $("globalTopbar").style.display = tampilTopbar ? "flex" : "none";
       $("btnBack").style.display = "none";
       $("btnBantuanWaBeranda").style.display = id === "scrCabang" ? "inline-flex" : "none";
       $("navAdmin").style.display = id === "scrCabang" ? "inline-flex" : "none";
@@ -1478,7 +1597,7 @@
       $("btnBukaKamera").disabled = true; $("btnTutupKamera").disabled = false;
       try {
         await scanner.start({ facingMode:"environment" }, { fps:10, qrbox:210 }, async txt => {
-          const k = normCode(txt); if (!k) return;
+          const k = normCode(txt); if (!k || k.length < 3) return;
           await tutupKamera(); await verifikasiQrCabang(k);
         }, () => {});
       } catch (err) {
@@ -1508,7 +1627,7 @@
     }
     function gambarWatermarkKeCanvas(sumberEl, isMirrored = true) {
       const vw = sumberEl.videoWidth || sumberEl.naturalWidth || 640, vh = sumberEl.videoHeight || sumberEl.naturalHeight || 480;
-      const c = $("canvasPreview"), w = Math.min(800, vw), h = Math.round(vh * (w / vw));
+      const c = $("canvasPreview"), w = Math.min(720, vw), h = Math.round(vh * (w / vw));
       c.width = w; c.height = h; const ctx = c.getContext("2d");
       ctx.save(); if (isMirrored) { ctx.translate(w, 0); ctx.scale(-1, 1); } ctx.drawImage(sumberEl, 0, 0, w, h); ctx.restore();
       ctx.fillStyle = "rgba(15,23,42,.85)"; ctx.fillRect(0, h - 54, w, 54);
@@ -1520,24 +1639,25 @@
     function updateLiveOverlay() {
       if (fotoSudahDiambil && $("canvasPreview").style.display !== "none") {
         const c = gambarWatermarkKeCanvas($("canvasPreview"), false);
-        c.toBlob(b => { if (b) blobFoto = b; }, "image/jpeg", 0.82);
+        c.toBlob(b => { if (b) blobFoto = b; }, "image/jpeg", 0.8);
       }
     }
     async function ambilFotoLive() {
       const vid = $("selfieVideo");
       if (!selfieStream || !vid.videoWidth) return alert("Kamera belum siap.");
       const c = gambarWatermarkKeCanvas(vid, true); c.style.display="block"; vid.style.display="none";
-      fotoSudahDiambil=true; blobFoto=await new Promise(r => c.toBlob(r,"image/jpeg",0.82));
+      fotoSudahDiambil=true; blobFoto=await new Promise(r => c.toBlob(r,"image/jpeg",0.8));
       $("btnAmbilSelfie").style.display="none"; $("btnUlangFoto").style.display="inline-flex";
     }
     const ulangFotoLive = async () => { fotoSudahDiambil=false; blobFoto=null; await mulaiKameraSelfie(); };
 
     async function verifikasiQrCabang(code) {
-      if (!qrMilikCabang(code, cabang)) { alert(`QR ${code} bukan milik ${labelCabang}.`); await bukaKamera(); return; }
+      const cleanCode = normCode(code);
+      if (!cleanCode || !qrMilikCabang(cleanCode, cabang)) { alert(`QR ${cleanCode||"-"} bukan milik ${labelCabang}.`); await bukaKamera(); return; }
       if (!ipPublik) await ambilIp();
-      const d = await panggilRpcPublik("cek_status_absensi", {p_branch_code:cabang,p_staff_code:code,p_client_ip:ipPublik});
+      const d = await panggilRpcPublik("cek_status_absensi", {p_branch_code:cabang,p_staff_code:cleanCode,p_client_ip:ipPublik});
       if (!d?.status) { alert(d?.pesan||"QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
-      qrKode=code; namaStafAktif=d.nama||code;
+      qrKode=cleanCode; namaStafAktif=String(d.nama||cleanCode).slice(0, 80);
       siapkanOpsiLokasiCabang(cabang);
       $("stafAktifBadge").style.display="flex"; $("lblStafAktif").textContent=namaStafAktif; $("namaStafSaja").textContent=namaStafAktif;
       setTahapScanner("selfie");
@@ -1545,6 +1665,7 @@
       else { $("selfieBox").style.display="block"; await mulaiKameraSelfie(); }
     }
     async function prosesAbsenPulangLangsung() {
+      if (!qrKode || !qrMilikCabang(qrKode, cabang)) return;
       if (!ipPublik) await ambilIp();
       const pj = await panggilRpcPublik("proses_absen_pulang", {p_branch_code:cabang,p_staff_code:qrKode,p_client_ip:ipPublik});
       if (pj?.status) { muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
@@ -1553,11 +1674,12 @@
     async function kirimMasuk() {
       if (!qrKode || !qrMilikCabang(qrKode, cabang)) return alert("Scan QR staf cabang yang sesuai dulu.");
       if (!fotoSudahDiambil || !blobFoto) return alert("Ambil foto selfie live terlebih dahulu.");
+      if (blobFoto.size > MAX_SELFIE_BYTES) return alert("Ukuran foto selfie terlalu besar. Silakan foto ulang.");
       if (!ipPublik) await ambilIp();
       const btn = $("btnAbsenSelesai"); btn.disabled=true; btn.textContent="Mengirim...";
       try {
-        const path = `${tglWib()}/${qrKode}_${Date.now()}.jpg`;
-        const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method:"POST", headers:{...hGet,"Content-Type":"image/jpeg","x-upsert":"true"}, body:blobFoto });
+        const path = `${tglWib()}/${qrKode}_${buatTokenAcakAman()}.jpg`;
+        const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method:"POST", headers:{...hGet,"Content-Type":"image/jpeg","x-upsert":"false"}, body:blobFoto });
         if (!up.ok) return alert("Gagal upload foto selfie.");
         const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
         const j = await panggilRpcPublik("proses_absen_masuk", {p_branch_code:cabang,p_staff_code:qrKode,p_location_note:getLokasiAktif(),p_selfie_url:url,p_client_ip:ipPublik});
