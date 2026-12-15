@@ -1,3 +1,20 @@
+function setTeksStatusMode(isStrict) {
+  const label = isStrict ? "Kunci IP Kantor" : "Mode Publik";
+  if ($("statusJaringanText")) $("statusJaringanText").textContent = label;
+  if ($("statusModeJaringan")) $("statusModeJaringan").textContent = label;
+}
+
+function getModeSelectValue() {
+  const el = $("modeJaringanSelect") || $("selectModeJaringan");
+  return (el?.value || "strict").toLowerCase();
+}
+
+function setModeSelectValue(isStrict) {
+  const val = isStrict ? "strict" : "public";
+  if ($("modeJaringanSelect")) $("modeJaringanSelect").value = val;
+  if ($("selectModeJaringan")) $("selectModeJaringan").value = val;
+}
+
 async function ambilIp() {
   try {
     const r = await fetch("https://api.ipify.org?format=json");
@@ -230,8 +247,8 @@ async function muatWifi() {
     const net = Array.isArray(netRows) ? netRows[0] : null;
     if (net) {
       const isStrict = Boolean(net.require_office_ip);
-      if ($("modeJaringanSelect")) $("modeJaringanSelect").value = isStrict ? "strict" : "public";
-      if ($("statusJaringanText")) $("statusJaringanText").textContent = isStrict ? "Kunci IP Kantor" : "Mode Publik";
+      setModeSelectValue(isStrict);
+      setTeksStatusMode(isStrict);
     }
   }
 
@@ -303,9 +320,15 @@ async function updateIpWifiTerpilih() {
 }
 
 async function simpanModeJaringan() {
-  const isStrict = $("modeJaringanSelect")?.value === "strict";
+  const modeVal = getModeSelectValue();
+  const isStrict = modeVal === "strict" || modeVal === "kantor";
+
   const res = await rpcAdmin("admin_set_network_mode", { p_require_office_ip: isStrict });
-  if (!res?.ok) return alert(res?.pesan || "Gagal menyimpan mode jaringan.");
+  if (!res?.ok) {
+    return alert(res?.pesan || "Gagal menyimpan mode jaringan. Pastikan fungsi RPC admin_set_network_mode tersedia di Supabase.");
+  }
+
+  setTeksStatusMode(isStrict);
   setBox("wifiMsg", isStrict ? "Mode Kunci IP Kantor aktif." : "Mode Publik aktif.", "ok");
   await muatWifi();
 }
