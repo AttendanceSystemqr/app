@@ -46,16 +46,16 @@
     .admin-branch-logo{display:inline-flex;align-items:center;gap:7px;padding:3px 9px 3px 4px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-weight:700;font-size:11px;color:#0f172a}
 
     .live-banner{display:flex;justify-content:center;align-items:center;text-align:center;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
-    .live-clock-main{font-size:15px;font-weight:800;color:#0f296b;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:8px}
-    .live-prompt-sub{font-size:12px;color:var(--muted);margin-top:3px}
+    .live-clock-main{font-size:14px;font-weight:500;color:#475569;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:7px}
+    .live-prompt-sub{font-size:12px;color:var(--muted);margin-top:3px;font-weight:400}
 
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px}
 
     .btn{padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-weight:600;cursor:pointer;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s;line-height:1.25;white-space:nowrap}
     .btn:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
-    .btn.active,.btn-p{background:#1e293b;color:#ffffff;border-color:#1e293b}
-    .btn.active:hover,.btn-p:hover{background:#0f172a;border-color:#0f172a}
+    .btn.active,.btn-p{background:#334155;color:#f8fafc;border-color:#475569;font-weight:500}
+    .btn.active:hover,.btn-p:hover{background:#475569;border-color:#64748b;color:#ffffff}
     .btn-g,.btn-m,.btn-soft{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1}
     .btn-g:hover,.btn-m:hover,.btn-soft:hover{background:#e2e8f0;color:#0f172a}
     .btn-a,.btn-soft-danger{background:#ffffff;color:#475569;border:1px solid #cbd5e1}
@@ -77,12 +77,21 @@
     .admin-active-title{margin:0;font-size:15px;font-weight:800;color:#0f296b}
     .admin-active-desc{margin:4px 0 0;font-size:12.5px;color:#334155;line-height:1.45}
 
+    /* Peraturan Cuti Cabang */
+    .cuti-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+    .cuti-item{padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;line-height:1.5;color:#1e293b}
+    .cuti-note-box{margin-top:12px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12px;color:#1e3a8a}
+
     /* Kuas Jadwal Bulanan */
     .kuas-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1}
     .kuas-label{font-size:11.5px;font-weight:700;color:#334155;margin-right:2px}
     .kuas-btn{padding:4px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:11.5px;font-weight:700;cursor:pointer;transition:.12s}
     .kuas-btn:hover{background:#e2e8f0}
-    .kuas-btn.active{background:#1d4ed8;color:#ffffff;border-color:#1d4ed8;box-shadow:0 2px 6px rgba(29,78,216,.28)}
+    .kuas-btn.kuas-normal{border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:500;background:#ffffff;color:#1e293b;border-color:#cbd5e1}
+    .kuas-btn.kuas-normal:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
+    .kuas-btn.kuas-normal.active{background:#334155;color:#f8fafc;border-color:#475569;box-shadow:none}
+    .kuas-btn.kuas-normal.active:hover{background:#475569;border-color:#64748b;color:#ffffff}
+    .kuas-btn.active:not(.kuas-normal){background:#1d4ed8;color:#ffffff;border-color:#1d4ed8;box-shadow:0 2px 6px rgba(29,78,216,.28)}
     .kuas-btn.k-off.active{background:#dc2626;border-color:#dc2626}
     .kuas-btn.k-cuti.active{background:#ea580c;border-color:#ea580c}
     .kuas-btn.k-m.active{background:#0f172a;border-color:#0f172a}
@@ -122,10 +131,11 @@
 
     .staf-header-card{text-align:center;padding:18px 16px 14px;border-top:3px solid var(--p)}
     .staf-title-center{margin:6px 0 2px;font-size:19px;font-weight:800}
-    .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 12px;border-radius:999px;background:#f8fafc;border:1px solid var(--border);font-size:12px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums}
+    .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 12px;border-radius:999px;background:#f8fafc;border:1px solid var(--border);font-size:12px;font-weight:600;color:#475569;font-variant-numeric:tabular-nums}
     .staf-active-strip{margin-top:10px;padding:8px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);display:none;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
-    .staf-tabs-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-    .staf-tabs-3 .btn{justify-content:center}
+    .staf-tabs-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+    @media (max-width:640px){.staf-tabs-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .staf-tabs-4 .btn{justify-content:center}
     .staf-footer-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
     .site-footer{margin-top:18px;padding:12px 16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
 
@@ -160,19 +170,23 @@
       .rekap-section-title{flex-direction:column;align-items:flex-start;gap:2px}
     }
 
-    .tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:8px;border:1px solid var(--border)}
-    .tbl-scroll-y{max-height:380px;overflow-y:auto}.tbl-scroll-y thead th{position:sticky;top:0;z-index:3}
+    .tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:8px;border:1px solid #cbd5e1}
+    .tbl-scroll-y{max-height:420px;overflow-y:auto}
+    .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;z-index:4}
+    .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:31px;z-index:4}
     table{width:100%;border-collapse:collapse;font-size:12px}
-    th,td{border:1px solid #e2e8f0;padding:7px 9px;text-align:center;white-space:nowrap;vertical-align:middle}
+    th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:center;white-space:nowrap;vertical-align:middle}
     tbody tr:nth-child(even){background:#f8fafc}
     thead th{background:#1e293b;color:#f8fafc;font-weight:600}thead tr:nth-child(2) th{background:#334155;color:#f1f5f9}
     .th-wknd{background:#334155!important;color:#e2e8f0!important}.th-today{background:#0f172a!important;color:#fff!important}
 
-    th.wk-sep, td.wk-sep{border-left:1px solid #0f172a!important}
+    /* Garis pemisah mingguan & pemisah blok grup staf (abu-abu tipis) */
+    th.wk-sep, td.wk-sep{border-left:1.5px solid #94a3b8!important}
+    tbody tr.grp-sep th, tbody tr.grp-sep td{border-bottom:1.5px solid #94a3b8!important}
 
     .sticky-n{position:sticky;left:0;background:#fff;z-index:2;text-align:left;font-weight:600;box-shadow:2px 0 5px rgba(15,23,42,.06)}
-    thead th.sticky-n{background:#1e293b;z-index:4}
-    thead tr:nth-child(2) th.sticky-n{background:#334155;z-index:4}
+    thead th.sticky-n{background:#1e293b;z-index:5}
+    thead tr:nth-child(2) th.sticky-n{background:#334155;z-index:5}
     tbody tr:nth-child(even) .sticky-n{background:#f8fafc}
 
     .pill{padding:2px 8px;border-radius:999px;font-weight:600;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;display:inline-block}
@@ -202,8 +216,30 @@
     .foto-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
     .foto-close:hover{background:#dc2626}
     .foto-caption{color:#e2e8f0;font-size:12px;margin-top:10px;text-align:center}
-    .sukses-card{background:#fff;border-radius:14px;padding:22px 20px;max-width:390px;width:100%;text-align:center;border:1px solid var(--border)}
-    .check-ring{width:64px;height:64px;border-radius:999px;margin:0 auto 12px;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800}
+
+    /* Animasi Notifikasi Sukses ala Bandara */
+    @keyframes suksesPopIn{
+      0%{opacity:0;transform:translateY(16px) scale(.94)}
+      70%{opacity:1;transform:translateY(-3px) scale(1.01)}
+      100%{opacity:1;transform:translateY(0) scale(1)}
+    }
+    @keyframes ringPulse{
+      0%{box-shadow:0 0 0 0 rgba(29,78,216,.35)}
+      70%{box-shadow:0 0 0 14px rgba(29,78,216,0)}
+      100%{box-shadow:0 0 0 0 rgba(29,78,216,0)}
+    }
+    @keyframes waveBar{
+      0%,100%{transform:scaleY(.35)}
+      50%{transform:scaleY(1)}
+    }
+    .sukses-card{background:#fff;border-radius:16px;padding:22px 20px;max-width:400px;width:100%;text-align:center;border:1px solid var(--border);box-shadow:0 20px 45px rgba(15,23,42,.25);animation:suksesPopIn .35s cubic-bezier(.22,1,.36,1)}
+    .check-ring{width:66px;height:66px;border-radius:999px;margin:0 auto 12px;background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%);border:2px solid #93c5fd;color:#1e3a8a;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;animation:ringPulse 1.8s infinite}
+    .pa-anim-strip{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:11px;font-weight:700;color:#334155;margin-bottom:8px}
+    .pa-bars{display:inline-flex;align-items:center;gap:2.5px;height:14px}
+    .pa-bars span{display:block;width:3px;height:12px;border-radius:999px;background:#1d4ed8;animation:waveBar .9s ease-in-out infinite}
+    .pa-bars span:nth-child(2){animation-delay:.15s}
+    .pa-bars span:nth-child(3){animation-delay:.3s}
+    .pa-bars span:nth-child(4){animation-delay:.45s}
     .sukses-meta{margin:12px 0;padding:12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);text-align:left;font-size:12.5px;line-height:1.6}
 
     @media print{.no-print,.topbar,.subbar,.site-footer{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
@@ -215,14 +251,13 @@
       <div class="logo-badge"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
       <div>
         <h1 class="brand-title">QR Code Attendance System</h1>
-        <div class="brand-sub" id="topSubTitle">Scan QR Code &amp; Foto Selfie</div>
+        <div class="brand-sub" id="topSubTitle">Scan QR &amp; Selfie</div>
       </div>
     </div>
     <div class="topbar-actions">
       <button id="btnBack" class="btn btn-xs" style="display:none" onclick="keBeranda()">Kembali</button>
       <a id="btnBantuanWaBeranda" class="btn btn-soft btn-xs" href="#" target="_blank" rel="noopener noreferrer">Bantuan CS</a>
       <button id="navAdmin" class="btn btn-p btn-xs" onclick="keAdmin()">Panel Admin</button>
-      <button id="btnLogout" class="btn btn-a btn-xs" style="display:none" onclick="logoutAdmin()">Keluar</button>
     </div>
   </div>
 
@@ -272,10 +307,11 @@
         <div>Staf: <strong id="lblStafAktif">-</strong></div>
         <button class="btn btn-soft btn-xs" onclick="resetSesiCabang()">Scan Ulang QR</button>
       </div>
-      <div class="staf-tabs-3">
+      <div class="staf-tabs-4">
         <button id="st-Scan" class="btn active" onclick="tabStaf('Scan')">Scanner</button>
         <button id="st-Rekap" class="btn" onclick="tabStaf('Rekap')">Log Harian</button>
         <button id="st-Jadwal" class="btn" onclick="tabStaf('Jadwal')">Jadwal Bulanan</button>
+        <button id="st-Cuti" class="btn" onclick="tabStaf('Cuti')">Peraturan Cuti</button>
       </div>
     </div>
 
@@ -333,7 +369,33 @@
               <button class="btn btn-soft btn-xs" onclick="muatGridStaf()">Refresh</button>
             </div>
           </div>
-          <div class="tbl-wrap"><table><thead id="thGridStaf"></thead><tbody id="tbGridStaf"></tbody></table></div>
+          <div class="tbl-wrap tbl-scroll-y"><table><thead id="thGridStaf"></thead><tbody id="tbGridStaf"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="p-Cuti" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title" id="judulPeraturanCuti">Peraturan Cuti</h3>
+              <div class="card-desc" id="subPeraturanCuti">Ketentuan pengajuan cuti, libur, keterlambatan, dan potongan gaji.</div>
+            </div>
+          </div>
+          <ul class="cuti-list">
+            <li class="cuti-item"><strong>a.</strong> Konfirmasi Cuti H-1 sebelum hari pelaksanaan.</li>
+            <li class="cuti-item"><strong>b.</strong> Cuti urgent/mendesak dapat dikondisikan dengan manajemen.</li>
+            <li class="cuti-item"><strong>c.</strong> Cuti Libur tanpa komfirmasi, Tidak memotong Cuti (Potong gaji), Batas konfirmasi sebelum jam masuk kerja 06:30 WIB.</li>
+            <li class="cuti-item"><strong>d.</strong> Jumlah potong Gaji adalah Floret Perhari, Tidak ada kali 2 atau 3 lagi (Jumlah gaji pokok di bagi Gaji Harian).</li>
+            <li class="cuti-item"><strong>e.</strong> Jika Cuti minus di akhir bulan, akan dikenakan pemotongan gaji.</li>
+            <li class="cuti-item"><strong>f.</strong> Cuti tidak dapat diberikan ke staf lain tidak dapat diperjual belikan.</li>
+            <li class="cuti-item"><strong>g.</strong> Satu hari maksimal jumlah cuti/libur hanya bisa 5 staff dalam satu kantor (berlaku Senin s/d Jumat).</li>
+            <li class="cuti-item"><strong>h.</strong> Tidak boleh cuti bersamaan dalam divisi/tim yang sama.</li>
+            <li class="cuti-item"><strong>i.</strong> Telat lebih dari 5 kali tidak mendapatkan bonus tahunan.</li>
+            <li class="cuti-item"><strong>j.</strong> Menabung libur maksimal 1 hari dalam satu bulan (kondisi normal).</li>
+            <li class="cuti-item"><strong>k.</strong> Waktu cuti berlaku dan harus dihabiskan sampai 30 September di tahun berjalan.</li>
+            <li class="cuti-item"><strong>l.</strong> Jika tidak konsisten, manajemen berhak meninjau ulang kebijakan cuti berikutnya.</li>
+          </ul>
+          <div class="cuti-note-box" id="catatanPeraturanCuti">Berlaku untuk seluruh staf cabang MMBC Bogor dan MMBC Padang.</div>
         </div>
       </div>
     </div>
@@ -347,10 +409,15 @@
   <div id="modalSuksesAbsen" class="sukses-modal">
     <div class="sukses-card">
       <div class="capsup" id="suksesCabangLabel">Absensi Berhasil</div>
-      <div class="check-ring">✓</div>
+      <div class="pa-anim-strip">
+        <span class="pa-bars"><span></span><span></span><span></span><span></span></span>
+        <span id="suksesAnnouncementText">Pengumuman Bandara Aktif</span>
+      </div>
+      <div class="check-ring" id="suksesIconRing">✓</div>
       <h2 id="suksesJudul" style="margin:0 0 6px;font-size:19px">Absen Berhasil!</h2>
       <div id="suksesPesan" style="font-size:13px;color:var(--muted)">Data kehadiran sudah tercatat.</div>
       <div id="suksesMeta" class="sukses-meta"></div>
+      <button type="button" class="btn btn-soft full" onclick="putarUlangPengumumanBandara()">🔊 Putar Ulang Suara</button>
       <button type="button" class="btn btn-p full" onclick="keLogHarianDariNotif()">Cek di Log Harian</button>
       <button type="button" class="btn btn-soft full" onclick="tutupNotifSukses()">Selesai</button>
     </div>
@@ -407,11 +474,6 @@
 
     <!-- 2. TAMPILAN SAAT SALAH SATU MENU DIPILIH (5 MENU DI ATAS DISEMBUNYIKAN) -->
     <div id="adminDetailStage" style="display:none">
-      <div class="card subbar">
-        <button type="button" class="btn btn-soft btn-xs" onclick="kembaliKeMenuAdmin()">← Kembali ke Menu Admin</button>
-        <button type="button" class="btn btn-a btn-xs" onclick="logoutAdmin()">Keluar</button>
-      </div>
-
       <div id="adminMenuBanner" class="admin-active-banner">
         <h2 id="adminMenuBannerTitle" class="admin-active-title">Jaringan &amp; IP</h2>
         <p id="adminMenuBannerDesc" class="admin-active-desc"></p>
@@ -730,6 +792,17 @@
     const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
     const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
 
+    /* Penutup grup libur mingguan MMBC Bogor */
+    const BGR_GROUP_END_NAMES = [
+      "ratna jumillah",
+      "m fadhil",
+      "maya w",
+      "abdul rohman",
+      "m yasin a",
+      "a rifai al hapid",
+      "syafrudin idris"
+    ];
+
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{}}, editTarget=null;
@@ -737,6 +810,7 @@
     let kuasAktif = "";
     let isDraggingKuas = false, pendingPaintMap = {};
     let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
+    let lastAnnouncementJenis = "masuk";
 
     const $ = id => document.getElementById(id);
     const tglWib = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -751,6 +825,20 @@
     const normStaffId = v => String(v || "").trim().toLowerCase();
     const normDate = v => String(v || "").slice(0, 10);
     const ambilFotoRow = row => row?.foto_selfie || row?.foto_url || row?.selfie_url || row?.photo_url || row?.selfie || row?.foto || "";
+    const normNamaStaf = n => String(n || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+    function isAkhirGrupJadwal(staffObj, idx, totalStaff, bCode) {
+      if (idx + 1 >= totalStaff) return false;
+      const up = String(bCode || "").toUpperCase();
+      if (up === "MMBC-PDG") {
+        return (idx + 1) % 3 === 0;
+      }
+      if (up === "MMBC-BGR") {
+        const namaNorm = normNamaStaf(staffObj?.full_name || staffObj?.staff_code || "");
+        return BGR_GROUP_END_NAMES.some(target => namaNorm === target || namaNorm.startsWith(target + " "));
+      }
+      return (idx + 1) % 4 === 0;
+    }
 
     function toYmd(val) {
       if (!val) return "";
@@ -961,29 +1049,104 @@
       $("panelScannerCard").style.display = tahap === "scan" ? "block" : "none";
       $("panelSelfieCard").style.display = tahap === "scan" ? "none" : "block";
     };
-    function bunyiSukses() {
+
+    /* Bunyi Chime ala Bandara (3 nada lembut + gaung halus) */
+    function bunyiChimeBandara() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
-        audioCtx ||= new Ctx(); if (audioCtx.state === "suspended") audioCtx.resume();
-        [587.33, 880].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-          osc.type = "triangle"; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.12);
-          gain.gain.setValueAtTime(0.15, audioCtx.currentTime + idx * 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.12 + 0.25);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + idx * 0.12); osc.stop(audioCtx.currentTime + idx * 0.12 + 0.27);
+        audioCtx ||= new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const notes = [
+          { freq: 523.25, start: 0.00, dur: 0.42 }, // C5
+          { freq: 659.25, start: 0.24, dur: 0.42 }, // E5
+          { freq: 783.99, start: 0.48, dur: 0.72 }  // G5
+        ];
+        notes.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.freq, audioCtx.currentTime + n.start);
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + n.start);
+          gain.gain.linearRampToValueAtTime(0.16, audioCtx.currentTime + n.start + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + n.start);
+          osc.stop(audioCtx.currentTime + n.start + n.dur + 0.05);
         });
       } catch {}
     }
+
+    /* Suara Perempuan dengan nada pengumuman bandara */
+    function pilihSuaraPerempuanId() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const femaleKeywords = ["female", "wanita", "perempuan", "gadis", "damayanti", "siti", "ayu", "putri", "samantha", "zira", "aria", "jenny", "google indonesia"];
+      const idVoices = voices.filter(v => String(v.lang || "").toLowerCase().startsWith("id"));
+      const pool = idVoices.length ? idVoices : voices;
+      const femaleMatch = pool.find(v => femaleKeywords.some(k => String(v.name || "").toLowerCase().includes(k)));
+      return femaleMatch || idVoices[0] || voices[0] || null;
+    }
+
+    function ucapkanPengumumanBandara(jenis) {
+      const isPulang = jenis === "pulang";
+      const kalimat = isPulang
+        ? "Absen pulang berhasil. Selamat jalan dan hati-hati!"
+        : "Absensi masuk berhasil. Selamat bekerja dan semangat!";
+
+      bunyiChimeBandara();
+
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        setTimeout(() => {
+          try {
+            const utter = new SpeechSynthesisUtterance(kalimat);
+            utter.lang = "id-ID";
+            utter.rate = 0.94;   // tenang & jelas seperti pengumuman bandara
+            utter.pitch = 1.18;  // nada ramah suara perempuan
+            utter.volume = 1.0;
+            const voice = pilihSuaraPerempuanId();
+            if (voice) utter.voice = voice;
+            window.speechSynthesis.speak(utter);
+          } catch {}
+        }, 720);
+      } catch {}
+    }
+
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        window.speechSynthesis.getVoices();
+      });
+    }
+
+    function putarUlangPengumumanBandara() {
+      ucapkanPengumumanBandara(lastAnnouncementJenis);
+    }
+
     function tampilkanNotifSukses(jenis, pesanServer) {
-      bunyiSukses();
+      lastAnnouncementJenis = jenis === "pulang" ? "pulang" : "masuk";
+      const isPulang = lastAnnouncementJenis === "pulang";
+      if ($("suksesIconRing")) $("suksesIconRing").textContent = isPulang ? "🛫" : "✈️";
+      if ($("suksesAnnouncementText")) {
+        $("suksesAnnouncementText").textContent = isPulang
+          ? "Selamat jalan & hati-hati"
+          : "Selamat bekerja & semangat";
+      }
       $("suksesCabangLabel").textContent = CAPSUP_CABANG[cabang] || labelCabang || cabang;
-      $("suksesJudul").textContent = jenis === "pulang" ? "Absen Pulang Berhasil!" : "Absen Masuk Berhasil!";
-      $("suksesPesan").textContent = pesanServer || "Absensi sudah tercatat.";
+      $("suksesJudul").textContent = isPulang ? "Absen Pulang Berhasil!" : "Absensi Masuk Berhasil!";
+      $("suksesPesan").textContent = isPulang
+        ? (pesanServer || "Selamat jalan dan hati-hati di perjalanan.")
+        : (pesanServer || "Selamat bekerja dan semangat menjalankan tugas hari ini.");
       $("suksesMeta").innerHTML = `<div><b>Staf:</b> ${escAttr(namaStafAktif||qrKode)}</div><div><b>Cabang:</b> ${escAttr(labelCabang||cabang)}</div><div><b>Lokasi:</b> ${escAttr(getLokasiAktif())}</div><div><b>Waktu:</b> ${escAttr(new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"}))} WIB</div>`;
       $("modalSuksesAbsen").classList.add("open");
+      ucapkanPengumumanBandara(lastAnnouncementJenis);
     }
-    const tutupNotifSukses = () => $("modalSuksesAbsen").classList.remove("open");
+    const tutupNotifSukses = () => {
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
+      $("modalSuksesAbsen").classList.remove("open");
+    };
     const keLogHarianDariNotif = () => { tutupNotifSukses(); tabStaf("Rekap"); };
 
     const fmtJamMenit = val => { if(!val)return"-"; const m=String(val).trim().match(/^(\d{1,2}):(\d{2})/); return m?`${m[1].padStart(2,"0")}:${m[2]}`:String(val); };
@@ -1151,7 +1314,7 @@
     }
     function setTema(code) {
       document.body.classList.toggle("theme-skj", String(code).toUpperCase()==="SKJ");
-      $("topSubTitle").textContent = CAPSUP_CABANG[code] ? `${CAPSUP_CABANG[code]} · Scan QR & Selfie Live` : "System Absensi QR Terpadu";
+      $("topSubTitle").textContent = CAPSUP_CABANG[code] ? `${CAPSUP_CABANG[code]} · Scan QR & Selfie Live` : "Scan QR & Selfie";
       perbaruiLinkWa();
     }
     function showScr(id) {
@@ -1160,7 +1323,6 @@
       $("btnBack").style.display = id==="scrStaf" ? "inline-flex" : "none";
       $("btnBantuanWaBeranda").style.display = id==="scrCabang" ? "inline-flex" : "none";
       $("navAdmin").style.display = id==="scrCabang" ? "inline-flex" : "none";
-      $("btnLogout").style.display = (id==="scrAdmin" && isAdmin) ? "inline-flex" : "none";
     }
     async function keBeranda() {
       await tutupKamera(); await hentikanKameraSelfie();
@@ -1174,13 +1336,13 @@
       ["Jaringan","Jadwal","Rekap","Akses","Qr"].forEach(k => { const p = $("a-"+k); if (p) p.classList.remove("active"); });
       if ($("adminDetailStage")) $("adminDetailStage").style.display = "none";
       if ($("adminMenuHub")) $("adminMenuHub").style.display = "block";
-      setTema("MMBC-BGR");
+      setTema("");
     }
 
     async function keAdmin() {
       if (!isAdmin) { $("inUser").value=""; $("inPass").value=""; $("loginErr").style.display="none"; resetPassInputs(); $("modalLogin").classList.add("open"); return; }
       await tutupKamera(); await hentikanKameraSelfie();
-      setTema("MMBC-BGR"); showScr("scrAdmin");
+      setTema(""); showScr("scrAdmin");
       kembaliKeMenuAdmin();
       siapkanSemuaDropdownBulan(BULAN_MULAI_DROPDOWN);
       if (!ipPublik) await ambilIp();
@@ -1320,11 +1482,24 @@
       else setBox("tambahWifiMsg", data?.pesan || "Gagal mengubah status Wi-Fi.", "err");
     }
 
+    function sinkronkanInfoPeraturanCuti(code) {
+      const up = String(code || "").toUpperCase();
+      if ($("judulPeraturanCuti")) {
+        $("judulPeraturanCuti").textContent = `Peraturan Cuti · ${CAPSUP_CABANG[up] || up || "Cabang"}`;
+      }
+      if ($("catatanPeraturanCuti")) {
+        $("catatanPeraturanCuti").textContent = (up === "MMBC-BGR" || up === "MMBC-PDG")
+          ? `Ketentuan Peraturan Cuti berlaku untuk ${CAPSUP_CABANG[up]} (konsisten dengan aturan cuti MMBC Bogor & MMBC Padang).`
+          : `Ketentuan Peraturan Cuti untuk ${CAPSUP_CABANG[up] || up}.`;
+      }
+    }
+
     async function bukaHalamanCabang(code, label) {
       if (!punyaAksesCabang(code)) return klikCabang(code, label);
       await tutupKamera(); await hentikanKameraSelfie();
       cabang=code; labelCabang=CAPSUP_CABANG[code]||label; qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
       setTema(code); showScr("scrStaf");
+      sinkronkanInfoPeraturanCuti(code);
       if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = `<div style="display:flex;justify-content:center">${renderLogoMark(code,"lg")}</div>`;
       updateJamBerjalan(); $("judulCabang").textContent=labelCabang;
       $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
@@ -1335,11 +1510,12 @@
       await tabStaf("Scan"); muatRekapStaf(); muatGridStaf();
     }
     async function tabStaf(t) {
-      ["Scan","Rekap","Jadwal"].forEach(k => { $("st-"+k).classList.toggle("active",k===t); $("p-"+k).classList.toggle("active",k===t); });
+      ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k).classList.toggle("active",k===t); $("p-"+k).classList.toggle("active",k===t); });
       if (t==="Scan") { setTahapScanner("scan"); await hentikanKameraSelfie(); await bukaKamera(); }
       else { await tutupKamera(); await hentikanKameraSelfie(); }
       if (t==="Rekap") muatRekapStaf();
       if (t==="Jadwal") muatGridStaf();
+      if (t==="Cuti") sinkronkanInfoPeraturanCuti(cabang);
     }
 
     async function bukaMenuAdmin(t) {
@@ -1354,7 +1530,7 @@
       if ($("adminMenuBannerTitle")) $("adminMenuBannerTitle").textContent = meta.title;
       if ($("adminMenuBannerDesc")) $("adminMenuBannerDesc").textContent = meta.desc;
 
-      if (t==="Jaringan"||t==="Akses") setTema("MMBC-BGR");
+      if (t==="Jaringan"||t==="Akses") setTema("");
       if (t==="Jaringan") { tampilkanIpKeUi(); await muatCabang(); await muatDaftarWifiCabang(); }
       if (t==="Akses") { isiFormKredensialCabang(); }
       if (t==="Qr") { await buatQrCabang(); }
@@ -1763,7 +1939,7 @@
 
       bar.innerHTML = `
         <span class="kuas-label">Kuas Cepat:</span>
-        <button type="button" class="kuas-btn ${kuasAktif === "" ? "active" : ""}" onclick="pilihKuasJadwal('')">Klik Normal</button>
+        <button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" onclick="pilihKuasJadwal('')">Klik Normal</button>
         ${btns}
         <span class="ket-note" style="margin:0 0 0 4px">${hint}</span>
       `;
@@ -1905,7 +2081,8 @@
       h1 += `</tr>`; h2 += `</tr>`;
 
       const nonMakanCodes = new Set(["OFF", "CUTI", "CD", "CL", "-"]);
-      const body = data.staff.map(s => {
+      const totalStaff = (data.staff || []).length;
+      const body = (data.staff || []).map((s, idx) => {
         const sid = normStaffId(s.id), kd = normCode(s.staff_code);
         let hariUangMakan = 0, telatJadwal = 0, cells = "";
 
@@ -1933,7 +2110,10 @@
         const sisaCuti = Math.max(0, kuotaAwal - terpakai + tambahan);
         const totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
 
-        return `<tr>
+        const isGroupEnd = isAkhirGrupJadwal(s, idx, totalStaff, bCode);
+        const trCls = isGroupEnd ? ` class="grp-sep"` : "";
+
+        return `<tr${trCls}>
           <td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name || s.staff_code || "-")}</span></td>
           <td><span class="pill p-cuti">${sisaCuti} hr</span></td>
           <td><span class="pill ${totalTelat > 0 ? "p-on" : ""}">${totalTelat}x</span></td>
