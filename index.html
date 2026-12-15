@@ -138,10 +138,15 @@
     .staf-sys-kicker{font-size:11px;font-weight:700;color:var(--d);letter-spacing:.02em}
     .staf-title-inline{margin:1px 0 0;font-size:16px;font-weight:800;color:var(--ink);line-height:1.2}
     .staf-right-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .staf-nav-pair{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
     .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid var(--border);font-size:11.5px;font-weight:600;color:#475569;font-variant-numeric:tabular-nums}
-    .staf-active-strip{margin-top:8px;padding:7px 12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);display:none;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
     .staf-tabs-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-    @media (max-width:640px){.staf-tabs-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:640px){
+      .staf-compact-top{flex-direction:column;align-items:flex-start;gap:8px}
+      .staf-right-meta{width:100%;justify-content:space-between;gap:6px}
+      .staf-clock-pill{font-size:11px;padding:4px 8px}
+      .staf-tabs-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
     .staf-tabs-4 .btn{justify-content:center}
     .site-footer{margin-top:18px;padding:12px 16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
 
@@ -334,109 +339,121 @@
         </div>
         <div class="staf-right-meta">
           <div class="staf-clock-pill"><span>🕒</span><span id="jamBerjalan">15 Desember 2026 · 00:00:00 WIB</span></div>
-          <button type="button" class="btn btn-soft btn-xs" onclick="keBeranda()">← Beranda</button>
-          <button type="button" class="btn btn-soft-danger btn-xs" onclick="kunciCabangAktif()">Keluar</button>
+          <div class="staf-nav-pair">
+            <button type="button" class="btn btn-soft btn-xs" onclick="keBeranda()">← Beranda</button>
+            <button type="button" class="btn btn-soft-danger btn-xs" onclick="kunciCabangAktif()">Keluar</button>
+          </div>
         </div>
       </div>
 
-      <div id="stafAktifBadge" class="staf-active-strip">
-        <div>Staf: <strong id="lblStafAktif">-</strong></div>
-        <button class="btn btn-soft btn-xs" onclick="resetSesiCabang()">Scan Ulang QR</button>
-      </div>
-
       <div class="staf-tabs-4">
-        <button id="st-Scan" class="btn active" onclick="tabStaf('Scan')">Scanner</button>
+        <button id="st-Scan" class="btn" onclick="tabStaf('Scan')">Scanner</button>
         <button id="st-Rekap" class="btn" onclick="tabStaf('Rekap')">Log Harian</button>
         <button id="st-Jadwal" class="btn" onclick="tabStaf('Jadwal')">Jadwal Bulanan</button>
         <button id="st-Cuti" class="btn" onclick="tabStaf('Cuti')">Peraturan Cuti</button>
       </div>
     </div>
 
-    <div id="kontenCabang">
-      <div id="p-Scan" class="panel active">
-        <div class="card" id="panelScannerCard">
-          <div class="card-head">
-            <div><h3 class="card-title">Kamera Scan QR</h3><div class="card-desc">Buka kamera lalu arahkan ke QR staf.</div></div>
+    <div id="stafDetailStage" style="display:none">
+      <div class="card" style="padding:11px 16px">
+        <div class="flex-row" style="justify-content:space-between">
+          <div>
+            <h3 id="stafMenuBannerTitle" class="admin-active-title">Scanner</h3>
+            <p id="stafMenuBannerDesc" class="admin-active-desc"></p>
           </div>
-          <div class="flex-row">
-            <button id="btnBukaKamera" class="btn btn-p" onclick="bukaKamera()">Buka Kamera</button>
-            <button id="btnTutupKamera" class="btn btn-m" disabled onclick="tutupKamera()">Matikan Kamera</button>
-          </div>
-          <div id="qrReader"></div>
-        </div>
-
-        <div class="card" id="panelSelfieCard" style="display:none">
-          <div class="card-head"><h3 class="card-title">Selfie &amp; Absen</h3></div>
-          <div class="staff-loc-bar">
-            <div id="namaStafSaja" class="staff-loc-name">-</div>
-            <select id="lokasiSelect" class="staff-loc-select" aria-label="Lokasi Kerja" onchange="updateLiveOverlay()"></select>
-          </div>
-          <div id="selfieBox" class="live-selfie-wrap">
-            <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
-              <strong>Kamera Selfie Live</strong>
-              <button type="button" class="btn btn-soft btn-xs" onclick="mulaiKameraSelfie()">Ulang Kamera</button>
-            </div>
-            <video id="selfieVideo" autoplay playsinline muted></video>
-            <canvas id="canvasPreview"></canvas>
-            <div class="flex-row" style="margin-top:8px">
-              <button id="btnAmbilSelfie" type="button" class="btn btn-p" style="flex:1;justify-content:center" onclick="ambilFotoLive()">Ambil Foto Selfie</button>
-              <button id="btnUlangFoto" type="button" class="btn btn-m" style="display:none" onclick="ulangFotoLive()">Foto Ulang</button>
-            </div>
-            <button id="btnAbsenSelesai" type="button" class="btn btn-p full" onclick="kirimMasuk()">Kirim Absen</button>
-          </div>
+          <button type="button" class="btn btn-soft btn-xs" onclick="kembaliKeMenuCabang()">← Menu Cabang</button>
         </div>
       </div>
 
-      <div id="p-Rekap" class="panel">
-        <div class="card">
-          <div class="card-head">
-            <h3 class="card-title">Log Absensi Harian</h3>
-            <button class="btn btn-soft btn-xs" onclick="muatRekapStaf()">Refresh</button>
-          </div>
-          <div class="tbl-wrap tbl-scroll-y"><table><thead><tr id="thLogStaf"></tr></thead><tbody id="tbRekapStaf"></tbody></table></div>
-        </div>
-      </div>
-
-      <div id="p-Jadwal" class="panel">
-        <div class="card">
-          <div class="card-head">
-            <h3 class="card-title">Jadwal Bulanan</h3>
+      <div id="kontenCabang">
+        <div id="p-Scan" class="panel">
+          <div class="card" id="panelScannerCard">
+            <div class="card-head">
+              <div><h3 class="card-title">Kamera Scan QR</h3><div class="card-desc">Buka kamera lalu arahkan ke QR staf.</div></div>
+            </div>
             <div class="flex-row">
-              <select id="blnStafSelect" aria-label="Bulan Jadwal Staf" style="width:auto;margin:0" onchange="muatGridStaf()"></select>
-              <button class="btn btn-soft btn-xs" onclick="muatGridStaf()">Refresh</button>
+              <button id="btnBukaKamera" class="btn btn-p" onclick="bukaKamera()">Buka Kamera</button>
+              <button id="btnTutupKamera" class="btn btn-m" disabled onclick="tutupKamera()">Matikan Kamera</button>
             </div>
+            <div id="qrReader"></div>
           </div>
-          <div class="jadwal-filter-row">
-            <input id="cariJadwalStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf..." oninput="filterBarisJadwalStaf()" />
-            <span id="infoFilterJadwalStaf" class="card-desc" style="margin:0"></span>
-          </div>
-          <div class="tbl-wrap tbl-scroll-y"><table><thead id="thGridStaf"></thead><tbody id="tbGridStaf"></tbody></table></div>
-        </div>
-      </div>
 
-      <div id="p-Cuti" class="panel">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title" id="judulPeraturanCuti">Peraturan Cuti</h3>
-              <div class="card-desc">Ketentuan pengajuan cuti, libur, keterlambatan, dan potongan gaji.</div>
+          <div class="card" id="panelSelfieCard" style="display:none">
+            <div class="card-head">
+              <h3 class="card-title">Selfie &amp; Absen</h3>
+              <button type="button" class="btn btn-soft btn-xs" onclick="resetSesiCabang()">Scan Ulang QR</button>
+            </div>
+            <div class="staff-loc-bar">
+              <div id="namaStafSaja" class="staff-loc-name">-</div>
+              <select id="lokasiSelect" class="staff-loc-select" aria-label="Lokasi Kerja" onchange="updateLiveOverlay()"></select>
+            </div>
+            <div id="selfieBox" class="live-selfie-wrap">
+              <div class="flex-row" style="justify-content:space-between;margin-bottom:6px">
+                <strong>Kamera Selfie Live</strong>
+                <button type="button" class="btn btn-soft btn-xs" onclick="mulaiKameraSelfie()">Ulang Kamera</button>
+              </div>
+              <video id="selfieVideo" autoplay playsinline muted></video>
+              <canvas id="canvasPreview"></canvas>
+              <div class="flex-row" style="margin-top:8px">
+                <button id="btnAmbilSelfie" type="button" class="btn btn-p" style="flex:1;justify-content:center" onclick="ambilFotoLive()">Ambil Foto Selfie</button>
+                <button id="btnUlangFoto" type="button" class="btn btn-m" style="display:none" onclick="ulangFotoLive()">Foto Ulang</button>
+              </div>
+              <button id="btnAbsenSelesai" type="button" class="btn btn-p full" onclick="kirimMasuk()">Kirim Absen</button>
             </div>
           </div>
-          <ul class="cuti-list">
-            <li class="cuti-item"><strong>a.</strong> Konfirmasi Cuti H-1 sebelum hari pelaksanaan.</li>
-            <li class="cuti-item"><strong>b.</strong> Cuti urgent/mendesak dapat dikondisikan dengan manajemen.</li>
-            <li class="cuti-item"><strong>c.</strong> Cuti Libur tanpa komfirmasi, Tidak memotong Cuti (Potong gaji), Batas konfirmasi sebelum jam masuk kerja 06:30 WIB.</li>
-            <li class="cuti-item"><strong>d.</strong> Jumlah potong Gaji adalah Floret Perhari, Tidak ada kali 2 atau 3 lagi (Jumlah gaji pokok di bagi Gaji Harian).</li>
-            <li class="cuti-item"><strong>e.</strong> Jika Cuti minus di akhir bulan, akan dikenakan pemotongan gaji.</li>
-            <li class="cuti-item"><strong>f.</strong> Cuti tidak dapat diberikan ke staf lain tidak dapat diperjual belikan.</li>
-            <li class="cuti-item"><strong>g.</strong> Satu hari maksimal jumlah cuti/libur hanya bisa 5 staff dalam satu kantor (berlaku Senin s/d Jumat).</li>
-            <li class="cuti-item"><strong>h.</strong> Tidak boleh cuti bersamaan dalam divisi/tim yang sama.</li>
-            <li class="cuti-item"><strong>i.</strong> Telat lebih dari 5 kali tidak mendapatkan bonus tahunan.</li>
-            <li class="cuti-item"><strong>j.</strong> Menabung libur maksimal 1 hari dalam satu bulan (kondisi normal).</li>
-            <li class="cuti-item"><strong>k.</strong> Waktu cuti berlaku dan harus dihabiskan sampai 30 September di tahun berjalan.</li>
-            <li class="cuti-item"><strong>l.</strong> Jika tidak konsisten, manajemen berhak meninjau ulang kebijakan cuti berikutnya.</li>
-          </ul>
-          <div class="cuti-note-box" id="catatanPeraturanCuti">Berlaku untuk seluruh staf cabang MMBC Bogor dan MMBC Padang.</div>
+        </div>
+
+        <div id="p-Rekap" class="panel">
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Log Absensi Harian</h3>
+              <button class="btn btn-soft btn-xs" onclick="muatRekapStaf()">Refresh</button>
+            </div>
+            <div class="tbl-wrap tbl-scroll-y"><table><thead><tr id="thLogStaf"></tr></thead><tbody id="tbRekapStaf"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="p-Jadwal" class="panel">
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Jadwal Bulanan</h3>
+              <div class="flex-row">
+                <select id="blnStafSelect" aria-label="Bulan Jadwal Staf" style="width:auto;margin:0" onchange="muatGridStaf()"></select>
+                <button class="btn btn-soft btn-xs" onclick="muatGridStaf()">Refresh</button>
+              </div>
+            </div>
+            <div class="jadwal-filter-row">
+              <input id="cariJadwalStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf..." oninput="filterBarisJadwalStaf()" />
+              <span id="infoFilterJadwalStaf" class="card-desc" style="margin:0"></span>
+            </div>
+            <div class="tbl-wrap tbl-scroll-y"><table><thead id="thGridStaf"></thead><tbody id="tbGridStaf"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="p-Cuti" class="panel">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title" id="judulPeraturanCuti">Peraturan Cuti</h3>
+                <div class="card-desc">Ketentuan pengajuan cuti, libur, keterlambatan, dan potongan gaji.</div>
+              </div>
+            </div>
+            <ul class="cuti-list">
+              <li class="cuti-item"><strong>a.</strong> Konfirmasi Cuti H-1 sebelum hari pelaksanaan.</li>
+              <li class="cuti-item"><strong>b.</strong> Cuti urgent/mendesak dapat dikondisikan dengan manajemen.</li>
+              <li class="cuti-item"><strong>c.</strong> Cuti Libur tanpa komfirmasi, Tidak memotong Cuti (Potong gaji), Batas konfirmasi sebelum jam masuk kerja 06:30 WIB.</li>
+              <li class="cuti-item"><strong>d.</strong> Jumlah potong Gaji adalah Floret Perhari, Tidak ada kali 2 atau 3 lagi (Jumlah gaji pokok di bagi Gaji Harian).</li>
+              <li class="cuti-item"><strong>e.</strong> Jika Cuti minus di akhir bulan, akan dikenakan pemotongan gaji.</li>
+              <li class="cuti-item"><strong>f.</strong> Cuti tidak dapat diberikan ke staf lain tidak dapat diperjual belikan.</li>
+              <li class="cuti-item"><strong>g.</strong> Satu hari maksimal jumlah cuti/libur hanya bisa 5 staff dalam satu kantor (berlaku Senin s/d Jumat).</li>
+              <li class="cuti-item"><strong>h.</strong> Tidak boleh cuti bersamaan dalam divisi/tim yang sama.</li>
+              <li class="cuti-item"><strong>i.</strong> Telat lebih dari 5 kali tidak mendapatkan bonus tahunan.</li>
+              <li class="cuti-item"><strong>j.</strong> Menabung libur maksimal 1 hari dalam satu bulan (kondisi normal).</li>
+              <li class="cuti-item"><strong>k.</strong> Waktu cuti berlaku dan harus dihabiskan sampai 30 September di tahun berjalan.</li>
+              <li class="cuti-item"><strong>l.</strong> Jika tidak konsisten, manajemen berhak meninjau ulang kebijakan cuti berikutnya.</li>
+            </ul>
+            <div class="cuti-note-box" id="catatanPeraturanCuti">Berlaku untuk seluruh staf cabang MMBC Bogor dan MMBC Padang.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -791,6 +808,13 @@
       Qr: { title: "QR Code Cabang", desc: "Tampilkan atau cetak QR Code staf aktif per cabang." }
     };
 
+    const STAF_MENU_META = {
+      Scan: { title: "Scanner", desc: "Scan QR staf lalu ambil foto selfie live untuk absen masuk atau pulang." },
+      Rekap: { title: "Log Harian", desc: "Pantau log kehadiran staf pada hari ini sesuai cabang." },
+      Jadwal: { title: "Jadwal Bulanan", desc: "Lihat jadwal shift bulanan staf, sisa cuti, dan uang makan." },
+      Cuti: { title: "Peraturan Cuti", desc: "Ketentuan pengajuan cuti, libur, keterlambatan, dan potongan gaji." }
+    };
+
     const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
     const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
     const BGR_GROUP_END_NAMES = ["ratna jumillah", "m fadhil", "maya w", "abdul rohman", "m yasin a", "a rifai al hapid", "syafrudin idris"];
@@ -1059,20 +1083,16 @@
       if ($("berandaPdgLogoWrap")) $("berandaPdgLogoWrap").innerHTML = renderMmbcBadgeSvg("");
     }
 
-    /* ILUSTRASI ANIMASI ABSEN MASUK (SESUAI FOTO: KARAKTER BERSEMANGAT / MELOMPAT) */
     function renderAnimasiMasukSvg() {
       return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animasi Semangat Absen Masuk">
         <ellipse cx="60" cy="111" rx="28" ry="5" fill="#cbd5e1" opacity="0.65" />
         <g class="anim-semangat-wrap">
-          <!-- Garis gerak semangat -->
           <path d="M18 44 Q12 52 17 60" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
           <path d="M102 44 Q108 52 103 60" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
-          <!-- Kaki & sepatu -->
           <path d="M49 82 L31 99 L37 104 L55 86 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
           <path d="M24 98 L36 105 L31 110 L20 103 Z" fill="#0f172a" />
           <path d="M71 82 L88 94 L83 100 L66 86 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
           <path d="M84 93 L97 99 L93 105 L81 98 Z" fill="#0f172a" />
-          <!-- Lengan terangkat penuh semangat -->
           <g class="arm-left-anim">
             <path d="M44 57 L24 34 L30 29 L49 51 Z" fill="#253868" stroke="#0f172a" stroke-width="2" />
             <circle cx="24" cy="30" r="7.5" fill="#fdba74" stroke="#0f172a" stroke-width="2" />
@@ -1081,16 +1101,13 @@
             <path d="M76 57 L96 34 L90 29 L71 51 Z" fill="#253868" stroke="#0f172a" stroke-width="2" />
             <circle cx="96" cy="30" r="7.5" fill="#fdba74" stroke="#0f172a" stroke-width="2" />
           </g>
-          <!-- Jas, kemeja & dasi merah -->
           <path d="M43 53 L77 53 L81 84 L39 84 Z" fill="#253868" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
           <polygon points="52,53 68,53 60,76" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
           <polygon points="58,55 62,55 64,73 60,78 56,73" fill="#dc2626" stroke="#0f172a" stroke-width="1.4" />
           <rect x="40" y="79" width="40" height="5" rx="1.5" fill="#1e293b" />
           <rect x="57" y="79" width="6" height="5" fill="#eab308" />
-          <!-- Kepala & rambut -->
           <circle cx="60" cy="39" r="18" fill="#fdba74" stroke="#0f172a" stroke-width="2.2" />
           <path d="M41 35 C41 18, 79 18, 79 35 C75 27, 67 25, 60 28 C53 24, 46 27, 41 35 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
-          <!-- Mata & senyum lebar -->
           <circle cx="53.5" cy="38" r="2.6" fill="#0f172a" />
           <circle cx="66.5" cy="38" r="2.6" fill="#0f172a" />
           <path d="M49 44 C52 54, 68 54, 71 44 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2" />
@@ -1099,31 +1116,24 @@
       </svg>`;
     }
 
-    /* ILUSTRASI ANIMASI ABSEN PULANG: RUMAH INDAH */
     function renderAnimasiRumahIndahSvg() {
       return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animasi Rumah Indah Pulang Kerja">
-        <!-- Langit & halaman rumput -->
         <rect x="0" y="92" width="120" height="28" rx="8" fill="#bbf7d0" />
         <circle cx="96" cy="24" r="10" fill="#fde047" opacity="0.9" />
         <g class="rumah-indah-wrap">
-          <!-- Pohon asri kiri -->
           <rect x="16" y="72" width="5" height="22" rx="2" fill="#78350f" />
           <circle cx="18.5" cy="64" r="11" fill="#16a34a" />
           <circle cx="12" cy="68" r="8" fill="#22c55e" />
           <circle cx="25" cy="68" r="8" fill="#22c55e" />
-          <!-- Badan rumah indah -->
           <rect x="34" y="54" width="54" height="40" rx="4" fill="#fffbeb" stroke="#0f172a" stroke-width="2" />
-          <!-- Cerobong & atap -->
           <rect x="72" y="28" width="8" height="16" rx="1.5" fill="#e11d48" stroke="#0f172a" stroke-width="1.8" />
           <polygon points="27,56 61,27 95,56" fill="#2563eb" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
-          <!-- Pintu & jendela bercahaya -->
           <rect x="55" y="66" width="13" height="28" rx="2" fill="#92400e" stroke="#0f172a" stroke-width="1.8" />
           <circle cx="65" cy="81" r="1.5" fill="#fde047" />
           <g class="jendela-glow">
             <rect x="40" y="64" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.6" />
             <rect x="73" y="64" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.6" />
           </g>
-          <!-- Jalan setapak -->
           <polygon points="56,94 66,94 70,112 52,112" fill="#fde68a" />
         </g>
       </svg>`;
@@ -1359,7 +1369,7 @@
       await hentikanKameraSelfie();
       try { if (cabang) localStorage.removeItem(`abs_cache_${cabang}`); } catch {}
       qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
-      $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
+      $("namaStafSaja").textContent="-";
       siapkanOpsiLokasiCabang(cabang);
       $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
       setTahapScanner("scan"); await bukaKamera();
@@ -1544,6 +1554,15 @@
       }
     }
 
+    async function kembaliKeMenuCabang() {
+      await tutupKamera(); await hentikanKameraSelfie();
+      ["Scan","Rekap","Jadwal","Cuti"].forEach(k => {
+        $("st-"+k)?.classList.remove("active");
+        $("p-"+k)?.classList.remove("active");
+      });
+      if ($("stafDetailStage")) $("stafDetailStage").style.display = "none";
+    }
+
     async function bukaHalamanCabang(code, label) {
       if (!punyaAksesCabang(code)) return klikCabang(code, label);
       await tutupKamera(); await hentikanKameraSelfie();
@@ -1551,17 +1570,32 @@
       setTema(code); showScr("scrStaf"); sinkronkanInfoPeraturanCuti(code);
       if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = renderLogoMark(code, "lg");
       updateJamBerjalan(); $("judulCabang").textContent = labelCabang;
-      $("stafAktifBadge").style.display="none"; $("namaStafSaja").textContent="-";
+      $("namaStafSaja").textContent="-";
       siapkanOpsiLokasiCabang(code);
       $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
       if ($("cariJadwalStafInput")) $("cariJadwalStafInput").value = "";
       isiSelectBulan("blnStafSelect", BULAN_MULAI_DROPDOWN);
-      setTahapScanner("scan"); await tabStaf("Scan"); muatRekapStaf(); muatGridStaf();
+      await kembaliKeMenuCabang();
     }
+
     async function tabStaf(t) {
-      ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k).classList.toggle("active", k===t); $("p-"+k).classList.toggle("active", k===t); });
-      if (t === "Scan") { setTahapScanner("scan"); await hentikanKameraSelfie(); await bukaKamera(); }
-      else { await tutupKamera(); await hentikanKameraSelfie(); }
+      if (!cabang) return;
+      if ($("stafDetailStage")) $("stafDetailStage").style.display = "block";
+      const meta = STAF_MENU_META[t] || { title: t, desc: "" };
+      if ($("stafMenuBannerTitle")) $("stafMenuBannerTitle").textContent = meta.title;
+      if ($("stafMenuBannerDesc")) $("stafMenuBannerDesc").textContent = meta.desc;
+      ["Scan","Rekap","Jadwal","Cuti"].forEach(k => {
+        $("st-"+k).classList.toggle("active", k===t);
+        $("p-"+k).classList.toggle("active", k===t);
+      });
+      if (t === "Scan") {
+        qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
+        $("namaStafSaja").textContent="-";
+        $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
+        setTahapScanner("scan"); await hentikanKameraSelfie(); await bukaKamera();
+      } else {
+        await tutupKamera(); await hentikanKameraSelfie();
+      }
       if (t === "Rekap") muatRekapStaf();
       if (t === "Jadwal") muatGridStaf();
       if (t === "Cuti") sinkronkanInfoPeraturanCuti(cabang);
@@ -1659,7 +1693,7 @@
       if (!d?.status) { alert(d?.pesan||"QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
       qrKode=cleanCode; namaStafAktif=String(d.nama||cleanCode).slice(0, 80);
       siapkanOpsiLokasiCabang(cabang);
-      $("stafAktifBadge").style.display="flex"; $("lblStafAktif").textContent=namaStafAktif; $("namaStafSaja").textContent=namaStafAktif;
+      $("namaStafSaja").textContent=namaStafAktif;
       setTahapScanner("selfie");
       if (d.tipe==="pulang") { $("selfieBox").style.display="none"; await prosesAbsenPulangLangsung(); }
       else { $("selfieBox").style.display="block"; await mulaiKameraSelfie(); }
