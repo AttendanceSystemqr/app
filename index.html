@@ -196,20 +196,21 @@
       box-shadow:0 8px 22px rgba(15,23,42,.06)
     }
     .staf-compact-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-    .staf-brand-left{display:flex;align-items:center;gap:11px;min-width:0}
-    .staf-sys-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .staf-sys-kicker{font-size:10.5px;font-weight:700;color:var(--d);letter-spacing:.03em;text-transform:uppercase}
-    .staf-live-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
-    .staf-title-inline{margin:2px 0 0;font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;letter-spacing:.01em}
+    .staf-brand-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
+    .staf-sys-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    /* Font diperbesar sesuai permintaan */
+    .staf-sys-kicker{font-size:13.5px;font-weight:800;color:var(--d);letter-spacing:.02em;line-height:1.3}
+    .staf-live-tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
+    .staf-title-inline{margin:3px 0 0;font-size:17.5px;font-weight:800;color:#0f172a;line-height:1.2;letter-spacing:.01em}
 
-    /* Desktop/laptop: jam di paling kiri sejajar dengan tombol kanan */
+    /* Waktu di sebelah kanan atas sejajar dengan tombol Kembali & Keluar */
     .staf-right-meta{
       display:flex;
       align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      flex:1 1 360px;
-      min-width:260px
+      justify-content:flex-end;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-left:auto
     }
     .staf-nav-pair{
       display:flex;
@@ -231,8 +232,7 @@
       font-weight:600;
       color:#334155;
       font-variant-numeric:tabular-nums;
-      box-shadow:0 1px 3px rgba(15,23,42,.04);
-      margin-right:auto
+      box-shadow:0 1px 3px rgba(15,23,42,.04)
     }
 
     /* Menu halaman cabang ke bawah (1 kolom vertikal) & tulisan + icon di tengah */
@@ -266,11 +266,12 @@
     #kontenCabang .panel.active{display:block;width:100%}
 
     @media (max-width:640px){
+      .staf-sys-kicker{font-size:12px}
       .staf-compact-top{flex-direction:column;align-items:stretch;gap:9px}
-      .staf-right-meta{width:100%;min-width:0;flex:none;flex-direction:column;align-items:stretch;gap:8px}
-      .staf-clock-pill{width:100%;justify-content:center;margin-right:0;font-size:11.5px;padding:6px 10px}
-      .staf-nav-pair{display:flex;gap:6px;width:100%}
-      .staf-nav-pair .btn{flex:1 1 0}
+      .staf-right-meta{width:100%;margin-left:0;justify-content:flex-end;align-items:center;gap:6px}
+      .staf-clock-pill{font-size:11px;padding:5px 9px}
+      .staf-nav-pair{display:flex;gap:6px}
+      .staf-nav-pair .btn{padding:6px 10px;font-size:11.5px}
       .staf-tabs-4{gap:8px}
       .staf-tabs-4 .btn{padding:12px 14px;font-size:13px}
     }
@@ -1709,9 +1710,11 @@
     const qrMilikCabang = (code, b) => (PREFIX_CABANG[b]||[]).some(p => normCode(code).startsWith(p));
     function cocokCabang(row, code) {
       if (!code) return true;
-      const c = normCode(code), cb = String(row?.cabang||row?.branch_code||row?.branch_name||"").toLowerCase(), id = normCode(row?.id_staf||row?.staff_code||"");
-      if (c === "MMBC-BGR") return cb.includes("bogor")||cb.includes("mmbc-bgr")||id.startsWith("MMBC");
-      if (c === "MMBC-PDG") return cb.includes("padang")||cb.includes("mmbc-pdg")||id.startsWith("PDG");
+      const c = normCode(code);
+      const cb = String(row?.cabang||row?.branch_code||row?.branch_name||"").toLowerCase().trim();
+      const id = normCode(row?.id_staf||row?.staff_code||"");
+      if (c === "MMBC-BGR") return cb.includes("bogor")||cb.includes("mmbc-bgr")||cb==="mmbc bgr"||id.startsWith("MMBC");
+      if (c === "MMBC-PDG") return cb.includes("padang")||cb.includes("mmbc-pdg")||cb==="mmbc padang"||id.startsWith("PDG");
       if (c === "SKJ") return cb.includes("skj")||id.startsWith("SKJ");
       return true;
     }
@@ -2088,16 +2091,17 @@
       $("thLogStaf").innerHTML = `<th>No</th><th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
       try {
         const tgl = tglWib();
-        const r = await api(`v_rekap_absensi?tanggal=eq.${tgl}&_t=${Date.now()}`, { cache: "no-store" });
-        const rows = (r.ok ? await r.json() : []).filter(x => {
+        const r = await api(`v_rekap_absensi?tanggal=gte.${tgl}&tanggal=lte.${tgl}&_t=${Date.now()}`, { cache: "no-store" });
+        const allToday = r.ok ? await r.json() : [];
+        const rows = (Array.isArray(allToday) ? allToday : []).filter(x => {
           if (!cocokCabang(x, cabang)) return false;
           const kd = normCode(x.id_staf || x.staff_code);
-          const tg = normDate(x.tanggal || tgl);
+          const tg = toYmd(x.tanggal) || tgl;
           return !(kd && tg && isRowDihapusLokal(kd, tg));
         });
         $("tbRekapStaf").innerHTML = rows.map((x, idx) => `<tr>
           <td>${idx + 1}</td>
-          <td><span class="pill p-ket">${escAttr(normDate(x.tanggal))}</span></td>
+          <td><span class="pill p-ket">${escAttr(toYmd(x.tanggal) || tgl)}</span></td>
           <td><span class="pill p-ket">${escAttr(x.nama_staf||"-")}</span></td>
           <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td>
           <td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
