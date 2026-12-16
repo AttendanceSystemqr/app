@@ -659,11 +659,11 @@
         </button>
         <button type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Akses')">
           <div class="admin-menu-icon">🔑</div>
-          <div><div class="admin-menu-title">Reset Password</div><div class="admin-menu-sub">Akun login masing-masing cabang</div></div>
+          <div><div class="admin-menu-title">Reset Password</div><div class="admin-menu-sub">Akun login aktif</div></div>
         </button>
         <button type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Qr')">
           <div class="admin-menu-icon">🔳</div>
-          <div><div class="admin-menu-title">QR Code Cabang</div><div class="admin-menu-sub">Daftar QR staf aktif per cabang</div></div>
+          <div><div class="admin-menu-title">QR Code </div><div class="admin-menu-sub">Daftar QR staf aktif</div></div>
         </button>
       </div>
     </div>
@@ -2087,33 +2087,64 @@
       finally { btn.disabled=false; btn.textContent="Kirim Absen"; }
     }
 
-    async function muatRekapStaf() {
+   async function muatRekapStaf() {
       $("thLogStaf").innerHTML = `<th>No</th><th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
       try {
         const tgl = tglWib();
-        const r = await api(`v_rekap_absensi?tanggal=gte.${tgl}&tanggal=lte.${tgl}&_t=${Date.now()}`, { cache: "no-store" });
-        const allToday = r.ok ? await r.json() : [];
-        const rows = (Array.isArray(allToday) ? allToday : []).filter(x => {
-          if (!cocokCabang(x, cabang)) return false;
-          const kd = normCode(x.id_staf || x.staff_code);
-          const tg = toYmd(x.tanggal) || tgl;
+        if (!mapCabang[cabang]?.id) await muatCabang();
+        const bId = mapCabang[cabang]?.id || "";
+
+        const [rkRes, stRes] = await Promise.all([
+          api(`v_rekap_absensi?order=tanggal.desc,jam_masuk.desc&limit=100&_t=${Date.now()}`, { cache: "no-store" }),
+          api(`staff?select=id,staff_code,full_name,branch_id${bId ? `&branch_id=eq.${bId}` : ""}`)
+        ]);
+
+        const allRows = rkRes.ok ? await rkRes.json() : [];
+        const branchStaff = stRes.ok ? await stRes.json() : [];
+
+        const validCodes = new Set(
+          (Array.isArray(branchStaff) ? branchStaff : []).map(s => normCode(s.staff_code)).filter(Boolean)
+        );
+        const validNames = new Set(
+          (Array.isArray(branchStaff) ? branchStaff : []).map(s => normNamaStaf(s.full_name)).filter(Boolean)
+        );
+
+        const rowsCabang = (Array.isArray(allRows) ? allRows : []).filter(x => {
+          const kd = normCode(x.id_staf || x.staff_code || x.code);
+          const nm = normNamaStaf(x.nama_staf || x.full_name);
+          const matchByStaff = (kd && validCodes.has(kd)) || (nm && validNames.has(nm));
+          const matchByBranch = cocokCabang(x, cabang);
+          if (!matchByStaff && !matchByBranch) return false;
+
+          const tg = toYmd(x.tanggal || x.attendance_date) || tgl;
           return !(kd && tg && isRowDihapusLokal(kd, tg));
         });
-        $("tbRekapStaf").innerHTML = rows.map((x, idx) => `<tr>
+
+        const rowsHariIni = rowsCabang.filter(x => (toYmd(x.tanggal || x.attendance_date) || tgl) === tgl);
+        const rowsTampil = rowsHariIni.length ? rowsHariIni : rowsCabang.slice(0, 20);
+        const isFallbackRiwayat = !rowsHariIni.length && rowsCabang.length > 0;
+
+        $("tbRekapStaf").innerHTML = rowsTampil.map((x, idx) => `<tr>
           <td>${idx + 1}</td>
-          <td><span class="pill p-ket">${escAttr(toYmd(x.tanggal) || tgl)}</span></td>
-          <td><span class="pill p-ket">${escAttr(x.nama_staf||"-")}</span></td>
+          <td><span class="pill p-ket">${escAttr(toYmd(x.tanggal || x.attendance_date) || tgl)}</span></td>
+          <td><span class="pill p-ket">${escAttr(x.nama_staf || x.full_name || "-")}</span></td>
           <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td>
           <td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
-          <td><span class="pill">${escAttr(x.status_shift||"-")}</span></td>
-          <td><span class="pill p-ket">${escAttr(x.lokasi||x.location_note||"-")}</span></td>
+          <td><span class="pill">${escAttr(x.status_shift || x.status || "-")}</span></td>
+          <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
           <td><span class="pill p-priv">Privat</span></td>
-        </tr>`).join("") || `<tr><td colspan="8"><span class="pill">Belum ada data log harian untuk ${escAttr(labelCabang||cabang)}</span></td></tr>`;
+        </tr>`).join("") || `<tr><td colspan="8"><span class="pill">Belum ada data log harian untuk ${escAttr(labelCabang || cabang)}</span></td></tr>`;
+
+        if (isFallbackRiwayat) {
+          $("tbRekapStaf").insertAdjacentHTML(
+            "beforeend",
+            `<tr><td colspan="8"><span class="pill p-ket">Menampilkan log terakhir ${escAttr(labelCabang || cabang)} (belum ada absen tanggal ${escAttr(tgl)})</span></td></tr>`
+          );
+        }
       } catch {
         $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal memuat log harian.</span></td></tr>`;
       }
     }
-
     function bersihkanLabelTerlambat(rawStatus, jamMasuk, jamPulang) {
       const cleaned = String(rawStatus || "")
         .replace(/\s*[·|-]\s*(terlambat|telat|late)\b/ig, "")
