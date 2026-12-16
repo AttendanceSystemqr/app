@@ -83,7 +83,6 @@
     .btn-xs{padding:4px 8px;font-size:11px;border-radius:7px}
     .full{width:100%;padding:10px;margin-top:8px;justify-content:center}
 
-    /* Animasi Icon Menu Cabang */
     @keyframes scanLaserMove{0%,100%{transform:translateY(-4px)}50%{transform:translateY(4px)}}
     @keyframes calHop{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-2px) rotate(-3deg)}}
     @keyframes logPulseBar{0%,100%{opacity:.45;transform:scaleX(.75)}50%{opacity:1;transform:scaleX(1)}}
@@ -104,7 +103,6 @@
     .admin-menu-title{font-size:13px;font-weight:800;color:#0f172a}
     .admin-menu-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3}
 
-    .admin-active-banner{padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#eff6ff 0%,#ffffff 100%);border:1px solid #bfdbfe;margin-bottom:12px}
     .admin-active-title{margin:0;font-size:14.5px;font-weight:800;color:#0f296b}
     .admin-active-desc{margin:3px 0 0;font-size:12px;color:#334155;line-height:1.4}
 
@@ -256,7 +254,6 @@
       .rekap-section-title{flex-direction:column;align-items:flex-start;gap:2px}
     }
 
-    /* Tabel, Scrollbar Besar & Sticky Header Aman Saat Digeser Kiri/Kanan */
     .tbl-wrap{
       overflow:auto;
       margin-top:6px;
@@ -365,7 +362,7 @@
     .arm-left-anim{transform-origin:42px 62px;animation:tanganSemangatKiri .75s ease-in-out infinite}
     .arm-right-anim{transform-origin:84px 62px;animation:tanganSemangatKanan .75s ease-in-out infinite}
     .rumah-indah-wrap{transform-origin:center bottom;animation:rumahHangat 2.2s ease-in-out infinite}
-    .jendela-glow{animation:cayaJendela 1.6s ease-in-out infinite}
+    .jendela-glow{animation:cahayaJendela 1.6s ease-in-out infinite}
 
     .pa-anim-strip{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:11px;font-weight:700;color:#334155;margin-bottom:8px}
     .pa-bars{display:inline-flex;align-items:center;gap:2.5px;height:14px}
@@ -929,6 +926,7 @@
     let backupJadwalBulan=null, isSavingGrid=false, kuasAktif="", isDraggingKuas=false, pendingPaintMap={};
     let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
     let lastAnnouncementJenis="masuk", stafGridDataCache=null;
+    const signedFotoCache = new Map();
 
     const $ = id => document.getElementById(id);
     const tglWib = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -947,22 +945,83 @@
     const fmtDurasi = min => { const m=Math.max(0,Math.round(Number(min)||0)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
     const namaBulanYm = ym => { const [y,m]=String(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
 
-    function normalisasiUrlFoto(rawVal) {
+    /* --- SIGNED URL (BUCKET PRIVAT selfie-absensi) --- */
+    function ekstrakPathStorage(rawVal) {
       const s = String(rawVal || "").trim();
       if (!s || s === "-" || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return "";
-      if (/^https?:\/\//i.test(s)) return s;
-      const cleanedPath = s.replace(/^\/+/, "").replace(new RegExp(`^${BUCKET}/`, "i"), "");
-      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${cleanedPath}`;
+      const markerPub = `/storage/v1/object/public/${BUCKET}/`;
+      const idxPub = s.indexOf(markerPub);
+      if (idxPub !== -1) return decodeURIComponent(s.slice(idxPub + markerPub.length).split("?")[0]);
+      const markerSign = `/storage/v1/object/sign/${BUCKET}/`;
+      const idxSign = s.indexOf(markerSign);
+      if (idxSign !== -1) return decodeURIComponent(s.slice(idxSign + markerSign.length).split("?")[0]);
+      if (/^https?:\/\//i.test(s)) return "";
+      return s.replace(/^\/+/, "").replace(new RegExp(`^${BUCKET}/`, "i"), "");
+    }
+
+    function normalisasiUrlFoto(rawVal) {
+      const path = ekstrakPathStorage(rawVal);
+      if (path) {
+        const cached = signedFotoCache.get(path);
+        if (cached && cached.exp > Date.now() + 30000) return cached.url;
+        return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+      }
+      const s = String(rawVal || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    async function ambilSignedUrlFoto(rawVal, expiresIn = 3600) {
+      const path = ekstrakPathStorage(rawVal);
+      if (!path) return isSafeUrl(rawVal) ? String(rawVal) : "";
+      const now = Date.now();
+      const cached = signedFotoCache.get(path);
+      if (cached && cached.exp > now + 30000) return cached.url;
+      try {
+        const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${BUCKET}/${encodedPath}`, {
+          method: "POST",
+          headers: { ...hGet, "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn })
+        });
+        if (!res.ok) return "";
+        const data = await res.json();
+        const signedPart = data?.signedURL || data?.signedUrl || "";
+        if (!signedPart) return "";
+        const fullUrl = signedPart.startsWith("http")
+          ? signedPart
+          : `${SUPABASE_URL}/storage/v1${signedPart.startsWith("/") ? "" : "/"}${signedPart}`;
+        signedFotoCache.set(path, { url: fullUrl, exp: now + expiresIn * 1000 });
+        return fullUrl;
+      } catch {
+        return "";
+      }
     }
 
     function ambilFotoRow(row) {
       if (!row || typeof row !== "object") return "";
       const keys = ["foto_selfie", "foto_url", "selfie_url", "photo_url", "foto", "selfie", "photo", "storage_path", "image_path"];
       for (const k of keys) {
-        const u = normalisasiUrlFoto(row[k]);
-        if (u) return u;
+        const v = String(row[k] || "").trim();
+        if (v && v !== "-" && v.toLowerCase() !== "null" && v.toLowerCase() !== "undefined") return v;
       }
       return "";
+    }
+
+    async function muatSemuaThumbnailRekap() {
+      const imgs = Array.from(document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]"));
+      await Promise.all(imgs.map(async img => {
+        const raw = img.getAttribute("data-foto-raw") || "";
+        const signedUrl = await ambilSignedUrlFoto(raw, 3600);
+        if (isSafeUrl(signedUrl)) {
+          img.onerror = () => {
+            img.style.display = "none";
+            if (img.parentElement) img.parentElement.innerHTML = `<span style="color:#e2e8f0;font-size:10px;font-weight:700">Foto</span>`;
+          };
+          img.src = signedUrl;
+        } else if (img.parentElement) {
+          img.parentElement.innerHTML = `<span style="color:#e2e8f0;font-size:10px;font-weight:700">Foto</span>`;
+        }
+      }));
     }
 
     function buatTokenAcakAman() {
@@ -1555,19 +1614,26 @@
       } else { e.style.display = "block"; e.textContent = data?.pesan || `Username/password ${label} salah.`; }
     }
 
-    function bukaFoto(url, caption = "") {
-      const safeUrl = normalisasiUrlFoto(url);
-      if (!isSafeUrl(safeUrl)) {
-        alert("URL foto selfie tidak tersedia atau belum tersimpan di database.");
+    async function bukaFoto(rawUrlOrPath, caption = "") {
+      const path = ekstrakPathStorage(rawUrlOrPath);
+      $("fotoCaption").textContent = `${caption || "Foto Selfie"} · Memuat foto...`;
+      $("fotoBesarImg").onload = null;
+      $("fotoBesarImg").onerror = null;
+      $("fotoBesarImg").src = "";
+      $("modalFoto").classList.add("open");
+
+      const finalUrl = path ? await ambilSignedUrlFoto(path, 3600) : normalisasiUrlFoto(rawUrlOrPath);
+      if (!isSafeUrl(finalUrl)) {
+        $("fotoCaption").textContent = `${caption || "Foto Selfie"} · Gagal memuat akses sementara (cek policy SELECT bucket ${BUCKET}).`;
         return;
       }
-      $("fotoBesarImg").onload = null;
+      $("fotoBesarImg").onload = () => {
+        $("fotoCaption").textContent = caption || "Foto Selfie Absensi";
+      };
       $("fotoBesarImg").onerror = () => {
         $("fotoCaption").textContent = `${caption || "Foto Selfie"} · Gagal memuat gambar (cek izin bucket ${BUCKET} di Supabase).`;
       };
-      $("fotoCaption").textContent = caption || "Foto Selfie Absensi";
-      $("fotoBesarImg").src = safeUrl;
-      $("modalFoto").classList.add("open");
+      $("fotoBesarImg").src = finalUrl;
     }
     const tutupFoto = () => {
       $("fotoBesarImg").onload = null;
@@ -1575,12 +1641,13 @@
       $("modalFoto").classList.remove("open");
       $("fotoBesarImg").src = "";
     };
-    const renderFotoAdminCell = (url, nama, tgl) => {
-      const safeUrl = normalisasiUrlFoto(url);
-      if (!safeUrl || !isSafeUrl(safeUrl)) return `<span class="pill">-</span>`;
+    const renderFotoAdminCell = (rawUrlOrPath, nama, tgl) => {
+      const path = ekstrakPathStorage(rawUrlOrPath);
+      const hasFoto = Boolean(path || isSafeUrl(normalisasiUrlFoto(rawUrlOrPath)));
+      if (!hasFoto) return `<span class="pill">-</span>`;
       const cap = `${nama || "-"} · ${tgl || ""}`;
-      return `<button type="button" class="thumb-btn" title="Klik untuk memperbesar foto" onclick="bukaFoto('${escAttr(safeUrl)}','${escAttr(cap)}')">` +
-        `<img src="${escAttr(safeUrl)}" alt="Selfie ${escAttr(nama||"Staf")}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'color:#e2e8f0;font-size:10px;font-weight:700\\'>Foto</span>'" />` +
+      return `<button type="button" class="thumb-btn" title="Klik untuk memperbesar foto" onclick="bukaFoto('${escAttr(rawUrlOrPath)}','${escAttr(cap)}')">` +
+        `<img data-foto-raw="${escAttr(rawUrlOrPath)}" src="" alt="Selfie ${escAttr(nama||"Staf")}" loading="lazy" />` +
         `</button>`;
     };
 
@@ -2044,6 +2111,7 @@
 
       if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${CAPSUP_CABANG[rekapBulanCache.cabang] || rekapBulanCache.cabang} · ${rekapBulanCache.labelBln} (${summaryFiltered.length} staf)`;
       if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${absenFiltered.length} catatan absen`;
+      muatSemuaThumbnailRekap();
     }
 
     function exportExcelRekapBulanan() {
@@ -2060,7 +2128,7 @@
         : `<tr><td>${idx+1}</td><td>${escExcel(st.nama_staf)}</td><td>${escExcel(rekapBulanCache.labelBln)}</td><td>${st.hadir}</td><td>${st.telat}</td><td>${st.tap}</td><td>${Number(st.hadir||0)*UANG_MAKAN_HARIAN}</td></tr>`
       ).join("");
       const detHtml = absenFiltered.map((r, idx) =>
-        `<tr><td>${idx+1}</td><td>${escExcel(r.tanggal)}</td><td>${escExcel(r.nama_staf)}</td><td>${escExcel(r.id_staf)}</td><td>${r.jam_masuk?escExcel(fmtJamMenit(r.jam_masuk)):"-"}</td><td>${r.jam_pulang?escExcel(fmtJamMenit(r.jam_pulang)):"-"}</td><td>${r.menit>0?fmtDurasi(r.menit):"-"}</td><td>${escExcel(r.statusInfo.label)}</td><td>${escExcel(r.keterangan||"-")}</td><td>${escExcel(r.fotoUrl||"-")}</td></tr>`
+        `<tr><td>${idx+1}</td><td>${escExcel(r.tanggal)}</td><td>${escExcel(r.nama_staf)}</td><td>${escExcel(r.id_staf)}</td><td>${r.jam_masuk?escExcel(fmtJamMenit(r.jam_masuk)):"-"}</td><td>${r.jam_pulang?escExcel(fmtJamMenit(r.jam_pulang)):"-"}</td><td>${r.menit>0?fmtDurasi(r.menit):"-"}</td><td>${escExcel(r.statusInfo.label)}</td><td>${escExcel(r.keterangan||"-")}</td><td>${escExcel(normalisasiUrlFoto(r.fotoUrl)||"-")}</td></tr>`
       ).join("");
       downloadXls(`<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead>${sumHead}</thead><tbody>${sumHtml}</tbody></table><br/><table border="1"><thead><tr><th>No</th><th>Tanggal</th><th>Nama Staf</th><th>ID</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th><th>Link Foto</th></tr></thead><tbody>${detHtml}</tbody></table></body></html>`, `Rekap_${rekapBulanCache.cabang}_${rekapBulanCache.ym || BULAN_MULAI_DROPDOWN}.xls`);
     }
@@ -2103,7 +2171,7 @@
           const rm = isSkjMode ? Math.max(0, Number(kor?.rehat_menit ?? dbLog?.break_minutes ?? 0)) : 0;
           const ket = kor?.keterangan ?? dbLog?.admin_note ?? x.keterangan ?? x.catatan ?? x.notes ?? "";
           const rawStatus = dbLog?.result_label || x.status_shift;
-          const statusMode = kor?.status_mode || (dbLog && dbLog.is_late === false && /terlambat|telat/i.test(String(x.status_shift||"")) ? "tidak_terlambat" : "asli");
+          const statusMode = kor?.status_mode || dbLog?.status_mode || (dbLog && dbLog.is_late === false && /terlambat|telat/i.test(String(x.status_shift||"")) ? "tidak_terlambat" : "asli");
           const menit = hitungMenitKerja(jm, jp, rm), statusInfo = formatStatusAbsenBulanan(jm, jp, rawStatus, statusMode);
           const fotoUrl = ambilFotoRow(x) || ambilFotoRow(dbLog);
           if (isHadirSahRow(jm, statusInfo.label, statusMode)) grup[kd].hadir += 1;
@@ -2125,7 +2193,8 @@
       const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
       try {
         const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`);
-        const rkPromise = api(`v_rekap_absensi?select=id_staf,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`);
+        const rkPromise = api(`v_rekap_absensi?select=id_staf,tanggal,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`);
+        const lgPromise = api(`attendance_logs?select=staff_id,attendance_date,is_late,status_mode,result_label&attendance_date=gte.${d1}&attendance_date=lte.${d2}`);
         let sc = [], scPeriode = [];
         if (isAdmin) {
           const [rpcBulan, rpcPeriode] = await Promise.all([rpcAdmin("admin_get_schedules", { p_start_date: d1, p_end_date: d2 }), rpcAdmin("admin_get_schedules", { p_start_date: cutiStart, p_end_date: d2 })]);
@@ -2134,9 +2203,11 @@
           const [scRes, scPeriodeRes] = await Promise.all([api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`), api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`)]);
           sc = scRes.ok ? await scRes.json() : []; scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
         }
-        const [stRes, rkRes] = await Promise.all([stPromise, rkPromise]);
-        const st = stRes.ok ? await stRes.json() : [], rk = rkRes.ok ? await rkRes.json() : [];
-        const map = {}, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {};
+        const [stRes, rkRes, lgRes] = await Promise.all([stPromise, rkPromise, lgPromise]);
+        const st = stRes.ok ? await stRes.json() : [], rk = rkRes.ok ? await rkRes.json() : [], lg = lgRes.ok ? await lgRes.json() : [];
+        const map = {}, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {}, staffIdToCode = {}, dbLogMap = {};
+        (st || []).forEach(s => { staffIdToCode[normStaffId(s.id)] = normCode(s.staff_code); });
+        (lg || []).forEach(l => { const kd = staffIdToCode[normStaffId(l.staff_id)]; if (kd) dbLogMap[`${kd}_${toYmd(l.attendance_date)}`] = l; });
         (sc || []).forEach(x => {
           const sid = normStaffId(x.staff_id), tglKey = toYmd(x.work_date), codeVal = String(x.shift_code||"").trim();
           if (!sid || !tglKey || (bCode === "MMBC-PDG" && codeVal.toUpperCase() === "S3")) return;
@@ -2150,8 +2221,13 @@
         });
         const telat = {}, hadir = {};
         (rk || []).forEach(x => {
-          const kd = normCode(x.id_staf || x.staff_code);
-          if (String(x.status_shift||"").toLowerCase().includes("terlambat") || String(x.status_shift||"").toUpperCase().includes("TLT")) telat[kd] = (telat[kd] || 0) + 1;
+          const kd = normCode(x.id_staf || x.staff_code), tg = toYmd(x.tanggal);
+          if (!kd || isRowDihapusLokal(kd, tg)) return;
+          const kor = getKoreksiRow(kd, tg), dbLog = dbLogMap[`${kd}_${tg}`];
+          const rawStatus = dbLog?.result_label || x.status_shift;
+          const statusMode = kor?.status_mode || dbLog?.status_mode || (dbLog && dbLog.is_late === false && /terlambat|telat/i.test(String(x.status_shift||"")) ? "tidak_terlambat" : "asli");
+          const isLate = statusMode === "tidak_terlambat" ? false : (String(rawStatus||"").toLowerCase().includes("terlambat") || String(rawStatus||"").toUpperCase().includes("TLT"));
+          if (isLate) telat[kd] = (telat[kd] || 0) + 1;
           if (x.jam_masuk) hadir[kd] = (hadir[kd] || 0) + 1;
         });
         return { y, m, days, staff: st || [], map, cutiTerpakaiPeriode, tabungLiburPeriode, periodeStartYear: periodeOkt.startYear, telat, hadir };
