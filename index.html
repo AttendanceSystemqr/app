@@ -1782,9 +1782,14 @@
       const c = normCode(code);
       const cb = String(row?.cabang||row?.branch_code||row?.branch_name||"").toLowerCase().trim();
       const id = normCode(row?.id_staf||row?.staff_code||"");
-      if (c === "MMBC-BGR") return cb.includes("bogor")||cb.includes("bgr")||cb.includes("mmbc")||id.startsWith("MMBC")||id.startsWith("BGR");
-      if (c === "MMBC-PDG") return cb.includes("padang")||cb.includes("pdg")||id.startsWith("PDG");
-      if (c === "SKJ") return cb.includes("skj")||id.startsWith("SKJ");
+      const isPdg = cb.includes("padang")||cb.includes("pdg")||id.startsWith("PDG");
+      const isSkj = cb.includes("skj")||id.startsWith("SKJ");
+      if (c === "MMBC-PDG") return isPdg;
+      if (c === "SKJ") return isSkj;
+      if (c === "MMBC-BGR") {
+        if (isPdg || isSkj) return false;
+        return cb.includes("bogor")||cb.includes("bgr")||id.startsWith("MMBC")||id.startsWith("BGR")||cb==="mmbc";
+      }
       return true;
     }
 
@@ -2187,13 +2192,20 @@
         const validNames = new Set(
           (Array.isArray(branchStaff) ? branchStaff : []).map(s => normNamaStaf(s.full_name)).filter(Boolean)
         );
+        const hasStaffFilter = validCodes.size > 0 || validNames.size > 0;
 
         const rowsCabang = (Array.isArray(allRows) ? allRows : []).filter(x => {
           const kd = normCode(x.id_staf || x.staff_code || x.code);
           const nm = normNamaStaf(x.nama_staf || x.full_name);
-          const matchByStaff = (kd && validCodes.has(kd)) || (nm && validNames.has(nm));
-          const matchByBranch = cocokCabang(x, cabang);
-          if (!matchByStaff && !matchByBranch) return false;
+
+          if (hasStaffFilter) {
+            const matchCode = kd ? validCodes.has(kd) : false;
+            const matchName = nm ? validNames.has(nm) : false;
+            if (!matchCode && !matchName) return false;
+            if (kd && !matchCode && !cocokCabang(x, cabang)) return false;
+          } else if (!cocokCabang(x, cabang)) {
+            return false;
+          }
 
           const tg = toYmd(x.tanggal || x.attendance_date) || tgl;
           return !(kd && tg && isRowDihapusLokal(kd, tg));
