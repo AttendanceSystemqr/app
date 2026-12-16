@@ -235,30 +235,37 @@
     .ok{background:#f1f5f9;color:#0f172a;border-color:#94a3b8}
     .err{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
 
-    .tbl-wrap{overflow:auto;margin-top:6px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;-webkit-overflow-scrolling:touch;position:relative;isolation:isolate;scrollbar-width:thick;scrollbar-color:#475569 #e2e8f0}
+    /* Perbaikan utama pada wrapper & sticky kolom agar Nama tidak ketutup saat scroll */
+    .tbl-wrap{overflow-x:auto;overflow-y:auto;margin-top:6px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;-webkit-overflow-scrolling:touch;scrollbar-width:thick;scrollbar-color:#475569 #e2e8f0}
     .tbl-wrap::-webkit-scrollbar{width:14px;height:14px}
     .tbl-wrap::-webkit-scrollbar-track{background:#e2e8f0;border-radius:8px}
     .tbl-wrap::-webkit-scrollbar-thumb{background:#475569;border-radius:8px;border:3px solid #e2e8f0;min-width:48px}
     .tbl-wrap::-webkit-scrollbar-thumb:hover{background:#1d4ed8}
     .tbl-scroll-y{max-height:430px}
-    .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;z-index:15;height:30px}
-    .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:30px;z-index:15;height:30px}
-    table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;position:relative}
-    th,td{position:relative;z-index:1;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;padding:6px 8px;text-align:center;white-space:nowrap;vertical-align:middle}
+    .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;height:30px}
+    .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:30px;height:30px}
+    table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+    th,td{border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;padding:6px 8px;text-align:center;white-space:nowrap;vertical-align:middle}
     th:first-child,td:first-child{border-left:1px solid #cbd5e1}
     tbody tr{background-color:#ffffff}
     tbody tr:nth-child(even){background-color:#f8fafc}
-    thead th{background-color:#1e293b;color:#f8fafc;font-weight:600;border-top:1px solid #1e293b;z-index:15}
-    thead tr:nth-child(2) th{background-color:#334155;color:#f1f5f9;border-top:none;z-index:15}
+    thead th{background-color:#1e293b;color:#f8fafc;font-weight:600;border-top:1px solid #1e293b;z-index:10}
+    thead tr:nth-child(2) th{background-color:#334155;color:#f1f5f9;border-top:none;z-index:10}
     .th-wknd{background-color:#334155!important;color:#e2e8f0!important}
     .th-today{background-color:#0f172a!important;color:#ffffff!important}
     th.wk-sep,td.wk-sep{border-left:1px solid #cbd5e1!important}
     tbody tr.grp-sep th,tbody tr.grp-sep td{border-bottom:1px solid #cbd5e1!important}
 
-    .sticky-n{position:sticky;left:0;background-color:#ffffff;background-clip:padding-box;z-index:10;text-align:left;font-weight:600;box-shadow:3px 0 6px rgba(15,23,42,.12);min-width:135px;max-width:175px;overflow:hidden;text-overflow:ellipsis}
-    tbody tr:nth-child(even) .sticky-n{background-color:#f8fafc;background-clip:padding-box}
-    thead th.sticky-n{background-color:#1e293b;background-clip:padding-box;color:#f8fafc;z-index:25}
-    thead tr:nth-child(2) th.sticky-n{background-color:#334155;background-clip:padding-box;color:#f1f5f9;z-index:25}
+    .sticky-no{position:sticky;left:0;min-width:38px;max-width:38px;background-color:#ffffff;z-index:18;box-shadow:1px 0 0 #cbd5e1}
+    tbody tr:nth-child(even) .sticky-no{background-color:#f8fafc}
+    thead th.sticky-no{background-color:#1e293b;color:#f8fafc;z-index:28}
+    thead tr:nth-child(2) th.sticky-no{background-color:#334155;color:#f1f5f9;z-index:28}
+
+    .sticky-n{position:sticky;left:38px;background-color:#ffffff;z-index:20;text-align:left;font-weight:600;box-shadow:3px 0 6px rgba(15,23,42,.12);min-width:130px;max-width:155px}
+    tbody tr:nth-child(even) .sticky-n{background-color:#f8fafc}
+    thead th.sticky-n{background-color:#1e293b;color:#f8fafc;z-index:30}
+    thead tr:nth-child(2) th.sticky-n{background-color:#334155;color:#f1f5f9;z-index:30}
+    .sticky-n-text{display:inline-block;max-width:138px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 
     td.grid-cell-td{min-width:48px;padding:6px 5px}
     .pill{padding:2px 7px;border-radius:999px;font-weight:600;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;display:inline-block;line-height:1.35}
@@ -1193,7 +1200,7 @@
     }
 
     const perbaruiLinkWa = () => {
-      const pesanWa = ["Halo Admin Absensi QR,", "", "Pengajuan Cuti berikut detailnya:", "", "• Nama Staff : ", "", "• Cabang : ", "", "• Tanggal Cuti : ", "", "• Keperluan : (opsional)", "", "Mohon dibantu update jadwalnya. Terima kasih."].join("\n");
+      const pesanWa = ["Halo Admin Absensi QR,", "", "Pengajuan Cuti berikut detailnya:", "", "• Nama Staff : ",  "• Cabang : ",  "• Tanggal Cuti : ",  "• Keperluan : (opsional)", "", "Mohon dibantu update jadwalnya. Terima kasih."].join("\n");
       if ($("btnBantuanWaBeranda")) $("btnBantuanWaBeranda").href = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent(pesanWa)}`;
     };
     const punyaAksesCabang = bCode => isAdmin || Boolean(getAuthCabangObj(bCode));
@@ -1338,7 +1345,7 @@
         mapCabang = {}; rows.forEach(b => mapCabang[b.code] = b);
         if ($("tbCabang")) {
           $("tbCabang").innerHTML = rows.map((b, idx) => `<tr>
-            <td>${idx + 1}</td><td>${renderBranchLogoBadge(b.code)}</td>
+            <td class="sticky-no">${idx + 1}</td><td>${renderBranchLogoBadge(b.code)}</td>
             <td><span class="pill ${b.allow_public_ip?"p-on":"p-ket"}">${b.allow_public_ip?"Mode Publik":"Kunci IP Kantor"}</span></td>
             <td><button type="button" class="btn btn-xs ${b.allow_public_ip?"btn-m":"btn-p"}" onclick="togglePublik('${escAttr(b.code)}',${!b.allow_public_ip})">${b.allow_public_ip?"Matikan":"Aktifkan"}</button></td>
           </tr>`).join("");
@@ -1366,7 +1373,7 @@
         $("tbDaftarWifi").innerHTML = aktifList.map((w, idx) => {
           const kd = kodeCabangDariId(w.branch_id) || "-";
           return `<tr>
-            <td>${idx + 1}</td>
+            <td class="sticky-no">${idx + 1}</td>
             <td>${kd !== "-" ? renderBranchLogoBadge(kd) : `<span class="pill p-ket">${escAttr(kd)}</span>`}</td>
             <td><span class="pill p-ket">${escAttr(w.wifi_name)}</span></td>
             <td><span class="pill p-ket-mono">${escAttr(w.public_ip||"-")}</span></td>
@@ -1584,7 +1591,7 @@
     }
 
     async function muatRekapStaf() {
-      $("thLogStaf").innerHTML = `<th>No</th><th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
+      $("thLogStaf").innerHTML = `<th class="sticky-no">No</th><th>Tanggal</th><th class="sticky-n">Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
       $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Memuat log harian...</span></td></tr>`;
       try {
         const tgl = tglWib();
@@ -1615,9 +1622,9 @@
         const rowsHariIni = rowsCabang.filter(x => (toYmd(x.tanggal || x.attendance_date) || tgl) === tgl);
         const rowsTampil = rowsHariIni.length ? rowsHariIni : rowsCabang.slice(0, 20);
         $("tbRekapStaf").innerHTML = rowsTampil.map((x, idx) => `<tr>
-          <td>${idx + 1}</td>
+          <td class="sticky-no">${idx + 1}</td>
           <td><span class="pill p-ket">${escAttr(toYmd(x.tanggal || x.attendance_date) || tgl)}</span></td>
-          <td><span class="pill p-ket">${escAttr(x.nama_staf || x.full_name || "-")}</span></td>
+          <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(x.nama_staf || x.full_name || "-")}</span></td>
           <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td><td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
           <td><span class="pill">${escAttr(x.status_shift || x.status || "-")}</span></td>
           <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
@@ -1665,12 +1672,12 @@
       const isSkjMode = rekapBulanCache.isSkj, showGaji = isSkjMode && rekapBulanCache.tarif > 0;
 
       $("thRekapPerStaf").innerHTML = isSkjMode
-        ? `<tr><th>No</th><th class="sticky-n">Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji ? `<th>Estimasi Gaji</th>` : ``}</tr>`
-        : `<tr><th>No</th><th class="sticky-n">Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Uang Makan</th></tr>`;
+        ? `<tr><th class="sticky-no">No</th><th class="sticky-n">Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji ? `<th>Estimasi Gaji</th>` : ``}</tr>`
+        : `<tr><th class="sticky-no">No</th><th class="sticky-n">Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Uang Makan</th></tr>`;
 
       $("tbRekapPerStaf").innerHTML = summaryFiltered.map((st, idx) => {
         const gajiStr = rp(Math.round(Number((st.totalMenit / 60).toFixed(2)) * rekapBulanCache.tarif));
-        const baseCells = `<td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(st.nama_staf)}</span></td><td><span class="pill">${escAttr(rekapBulanCache.labelBln)}</span></td><td><span class="pill p-on">${st.hadir}</span></td><td><span class="pill ${st.telat>0?"p-on":""}">${st.telat}</span></td><td><span class="pill ${st.tap>0?"p-cuti":""}">${st.tap}</span></td>`;
+        const baseCells = `<td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(st.nama_staf)}</span></td><td><span class="pill">${escAttr(rekapBulanCache.labelBln)}</span></td><td><span class="pill p-on">${st.hadir}</span></td><td><span class="pill ${st.telat>0?"p-on":""}">${st.telat}</span></td><td><span class="pill ${st.tap>0?"p-cuti":""}">${st.tap}</span></td>`;
         return isSkjMode
           ? `<tr>${baseCells}<td><span class="pill p-ket">${fmtDurasi(st.totalMenit)}</span></td>${showGaji?`<td><span class="pill p-on">${escAttr(gajiStr)}</span></td>`:``}</tr>`
           : `<tr>${baseCells}<td><span class="pill p-ket">${escAttr(rp(Number(st.hadir||0)*UANG_MAKAN_HARIAN))}</span></td></tr>`;
@@ -1680,7 +1687,7 @@
         const durStr = r.menit > 0 ? fmtDurasi(r.menit) : "-";
         const ketText = r.keterangan ? `<span class="pill p-ket">${escAttr(r.keterangan)}</span>` : `<span class="pill">-</span>`;
         return `<tr>
-          <td>${idx + 1}</td><td><span class="pill p-ket">${escAttr(r.tanggal)}</span></td><td class="sticky-n"><span class="pill p-ket">${escAttr(r.nama_staf)}</span></td>
+          <td class="sticky-no">${idx + 1}</td><td><span class="pill p-ket">${escAttr(r.tanggal)}</span></td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(r.nama_staf)}</span></td>
           <td>${r.jam_masuk ? `<span class="pill">${escAttr(fmtJamMenit(r.jam_masuk))}</span>` : `<span class="pill">-</span>`}</td>
           <td>${r.jam_pulang ? `<span class="pill">${escAttr(fmtJamMenit(r.jam_pulang))}</span>` : `<span class="pill">-</span>`}</td>
           <td><span class="pill ${r.menit>0?"p-on":""}">${escAttr(durStr)}</span></td>
@@ -1891,7 +1898,7 @@
     function renderGridHtml(data, editable = false, bCode = "", searchQuery = "") {
       const q = String(searchQuery || "").trim().toLowerCase(), isStaffSearchMode = !editable && q.length > 0;
       const hideMakan = isSkjCode(bCode), today = tglWib();
-      let h1 = `<tr><th rowspan="2">No</th><th class="sticky-n" rowspan="2">Nama</th>${!isStaffSearchMode ? `<th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}` : ""}`;
+      let h1 = `<tr><th class="sticky-no" rowspan="2">No</th><th class="sticky-n" rowspan="2">Nama</th>${!isStaffSearchMode ? `<th rowspan="2">Sisa Cuti</th><th rowspan="2">Jml Telat</th>${hideMakan ? "" : `<th rowspan="2">Uang Makan</th>`}` : ""}`;
       let h2 = `<tr>`; const weekSepDay = new Set([1]);
       for (let d = 1; d <= data.days; d++) {
         const tgl = `${data.y}-${String(data.m).padStart(2,"0")}-${String(d).padStart(2,"0")}`, w = new Date(`${tgl}T00:00:00`).getDay();
@@ -1921,12 +1928,12 @@
           cells += `<td class="grid-cell-td ${tdCls}" ${editAttr}><span class="pill ${getShiftPillClass(up)}" ${pillClickAttr}>${escAttr(k)}</span></td>`;
         }
         const trCls = (!isStaffSearchMode && isAkhirGrupJadwal(s, idx, filteredStaff.length, bCode)) ? ` class="grp-sep"` : "";
-        if (isStaffSearchMode) return `<tr${trCls}><td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||"-")}</span></td>${cells}</tr>`;
+        if (isStaffSearchMode) return `<tr${trCls}><td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.full_name||"-")}</span></td>${cells}</tr>`;
         const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
         const sisaCuti = Math.max(0, kuotaAwal - Math.max(Number((data.cutiTerpakaiPeriode||{})[sid]||0), cutiGridBulan) + Number((data.tabungLiburPeriode||{})[sid]||0));
         const totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
         return `<tr${trCls}>
-          <td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||"-")}</span></td>
+          <td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.full_name||"-")}</span></td>
           <td><span class="pill p-cuti">${sisaCuti} hr</span></td><td><span class="pill ${totalTelat>0?"p-on":""}">${totalTelat}x</span></td>
           ${hideMakan ? "" : `<td><span class="pill p-ket">${escAttr(rp(hariUangMakan * UANG_MAKAN_HARIAN))}</span></td>`}${cells}
         </tr>`;
