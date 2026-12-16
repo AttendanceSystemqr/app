@@ -2165,21 +2165,16 @@
         if (!mapCabang[cabang]?.id) await muatCabang();
         const bId = mapCabang[cabang]?.id || "";
 
-        // 1. Ambil data view dengan fallback urutan agar tidak gagal jika kolom order berbeda
-        let rkRes = await api(`v_rekap_absensi?order=tanggal.desc,jam_masuk.desc&limit=150&_t=${Date.now()}`, { cache: "no-store" });
+        let rkRes = await api(`v_rekap_absensi?order=tanggal.desc&limit=150`, { cache: "no-store" });
         if (!rkRes.ok) {
-          rkRes = await api(`v_rekap_absensi?order=tanggal.desc&limit=150&_t=${Date.now()}`, { cache: "no-store" });
-        }
-        if (!rkRes.ok) {
-          rkRes = await api(`v_rekap_absensi?limit=150&_t=${Date.now()}`, { cache: "no-store" });
+          rkRes = await api(`v_rekap_absensi?limit=150`, { cache: "no-store" });
         }
 
         const stRes = await api(`staff?select=id,staff_code,full_name,branch_id${bId ? `&branch_id=eq.${bId}` : ""}`);
 
         if (!rkRes.ok) {
-          const errText = await rkRes.text().catch(() => "");
-          $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal baca v_rekap_absensi (HTTP ${rkRes.status}). Cek RLS/kolom view.</span></td></tr>`;
-          console.warn("Gagal muat v_rekap_absensi:", rkRes.status, errText);
+          const errJson = await rkRes.json().catch(() => ({}));
+          $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal baca v_rekap_absensi (${escAttr(errJson.code || rkRes.status)}): ${escAttr(errJson.message || "Cek query/RLS")}</span></td></tr>`;
           return;
         }
 
