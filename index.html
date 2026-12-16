@@ -22,13 +22,15 @@
     .card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e2e8f0}
     .card-title{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
     .card-desc{font-size:12px;color:var(--muted);margin-top:2px}
-    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:4px solid var(--p);background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%);padding:11px 16px}
-    .brand-left-col{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1 1 auto;min-width:0}
-    .brand-hero{display:flex;align-items:center;gap:10px;min-width:0}
+    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:4px solid var(--p);background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%);padding:12px 16px}
+    .brand-left-col{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1 1 auto;min-width:0}
+    .brand-hero{display:flex;align-items:center;gap:11px;min-width:0}
     .brand-title{margin:0;font-size:18px;font-weight:800;color:#0f296b;line-height:1.2}
-    .brand-sub{font-size:11.5px;color:#475569;margin-top:1px}
-    .cuti-left-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .topbar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+    .brand-sub{font-size:11.5px;color:#475569;margin-top:2px}
+    .cuti-left-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .cuti-left-row .btn{min-height:30px;padding:6px 13px;font-size:12px;border-radius:8px;justify-content:center}
+    .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;align-self:flex-end}
+    .topbar-actions .btn{min-height:30px;padding:6px 13px;font-size:12px;border-radius:8px;justify-content:center}
 
     .logo-badge{width:46px;height:46px;border-radius:999px;padding:2.5px;background:linear-gradient(135deg,#fde047 0%,#eab308 45%,#ffffff 75%,#d97706 100%);box-shadow:0 4px 12px rgba(15,23,42,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .logo-badge.sm{width:34px;height:34px;padding:2px}.logo-badge.lg{width:44px;height:44px;padding:2px}
@@ -204,13 +206,15 @@
       .staf-tabs-4 .btn{padding:11px 14px;font-size:13px;border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
       body{margin:10px auto;padding:0 10px 36px}
       .card{padding:12px 13px;border-radius:12px}
-      .topbar{gap:8px;align-items:center;flex-wrap:nowrap}
-      .brand-left-col{gap:8px;flex:1 1 auto;min-width:0}
-      .brand-hero{gap:9px;align-items:center}
-      .brand-title{font-size:15.5px}
+      .topbar{flex-direction:column;align-items:stretch;gap:10px;padding:12px}
+      .brand-left-col{width:100%;flex:none;gap:8px}
+      .brand-hero{gap:10px;align-items:center}
+      .brand-title{font-size:16px}
       .brand-sub{font-size:11px}
-      .topbar-actions{gap:5px;flex-shrink:0;margin-left:auto}
-      .topbar-actions .btn-xs,.cuti-left-row .btn-xs{padding:5px 9px;font-size:11px}
+      .cuti-left-row{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .cuti-left-row .btn{width:100%;min-height:34px;padding:7px 10px;font-size:12px}
+      .topbar-actions{width:100%;margin-left:0;display:grid;grid-template-columns:1fr;gap:8px}
+      .topbar-actions .btn{width:100%;min-height:34px;padding:7px 10px;font-size:12px}
       .rekap-inline-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
       .rekap-inline-controls select,.rekap-inline-controls input,.rekap-inline-controls .btn{width:100%!important;justify-content:center;padding:8px 8px!important;font-size:12px!important}
       .rekap-inline-controls .btn-p{grid-column:1 / -1}
@@ -326,11 +330,11 @@
       </div>
       <div id="cutiLeftRow" class="cuti-left-row">
         <a id="btnBantuanWaBeranda" class="btn btn-soft btn-xs" href="#" target="_blank" rel="noopener noreferrer">Pengajuan Cuti</a>
+        <button id="navAdmin" class="btn btn-p btn-xs" onclick="keAdmin()">Panel Admin</button>
       </div>
     </div>
     <div class="topbar-actions">
       <button id="btnBack" class="btn btn-xs" style="display:none" onclick="keBeranda()">← Beranda</button>
-      <button id="navAdmin" class="btn btn-p btn-xs" onclick="keAdmin()">Panel Admin</button>
     </div>
   </div>
 
