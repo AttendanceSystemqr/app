@@ -46,12 +46,22 @@
 
     .skj-svg-wrap,.mmbc-svg-wrap{width:58px;height:58px;border-radius:999px;box-shadow:0 4px 12px rgba(15,23,42,.14);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
     .skj-svg-wrap.xs,.mmbc-svg-wrap.xs{width:22px;height:22px;box-shadow:0 1px 4px rgba(15,23,42,.14)}
-    .skj-svg-wrap.sm,.mmbc-svg-wrap.sm{width:32px;height:32px;box-shadow:0 2px 6px rgba(15,23,42,.12)}
+    .skj-svg-wrap.sm,.mmbc-svg-wrap.sm{width:30px;height:30px;box-shadow:0 2px 6px rgba(15,23,42,.12)}
     .skj-svg-wrap.lg,.mmbc-svg-wrap.lg{width:44px;height:44px;box-shadow:0 4px 10px rgba(15,23,42,.14)}
     .mmbc-svg-wrap{border:2px solid #cbd5e1;background:#ffffff}
     .mmbc-svg-wrap.xs,.mmbc-svg-wrap.sm,.mmbc-svg-wrap.lg{border-width:1.5px}
     .skj-svg-wrap svg,.mmbc-svg-wrap svg{width:100%;height:100%;display:block}
-    .admin-branch-logo{display:inline-flex;align-items:center;gap:7px;padding:3px 9px 3px 4px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-weight:700;font-size:11px;color:#0f172a}
+
+    /* Badge cabang dipanjangkan ke kanan agar rapi */
+    .admin-branch-logo{
+      display:flex;align-items:center;gap:10px;
+      padding:6px 14px 6px 8px;border-radius:12px;
+      background:#f8fafc;border:1px solid #cbd5e1;
+      font-weight:700;font-size:12px;color:#0f172a;
+      flex:1 1 220px;min-width:210px;justify-content:flex-start
+    }
+    .admin-branch-title{font-weight:800;font-size:12.5px;color:#0f172a}
+    .admin-branch-sub{font-size:10.5px;color:#64748b;font-weight:500;margin-left:auto}
 
     .live-banner{display:flex;justify-content:center;align-items:center;text-align:center;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
     .live-clock-main{font-size:14px;font-weight:500;color:#475569;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:7px}
@@ -99,15 +109,18 @@
     .admin-active-title{margin:0;font-size:14.5px;font-weight:800;color:#0f296b}
     .admin-active-desc{margin:3px 0 0;font-size:12px;color:#334155;line-height:1.4}
 
+    .admin-bottom-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+    .admin-bottom-nav .btn{justify-content:center;padding:9px 10px;font-size:12px}
+
     .cuti-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
     .cuti-item{padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;line-height:1.5;color:#1e293b}
     .cuti-note-box{margin-top:12px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12px;color:#1e3a8a}
 
     .kuas-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1}
     .kuas-label{font-size:11.5px;font-weight:700;color:#334155;margin-right:2px}
-    .kuas-btn{padding:4px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:11.5px;font-weight:700;cursor:pointer;transition:.12s}
+    .kuas-btn{padding:5px 11px;border-radius:999px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:11.5px;font-weight:700;cursor:pointer;transition:.12s;line-height:1.2}
     .kuas-btn:hover{background:#e2e8f0}
-    .kuas-btn.kuas-normal{border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:500;background:#ffffff;color:#1e293b;border-color:#cbd5e1}
+    .kuas-btn.kuas-normal{border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;background:#ffffff;color:#1e293b;border-color:#cbd5e1;line-height:1.25}
     .kuas-btn.kuas-normal:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
     .kuas-btn.kuas-normal.active{background:#334155;color:#f8fafc;border-color:#475569;box-shadow:none}
     .kuas-btn.kuas-normal.active:hover{background:#475569;border-color:#64748b;color:#ffffff}
@@ -117,6 +130,15 @@
     .kuas-btn.k-m.active{background:#0f172a;border-color:#0f172a}
     .grid-paint-mode td.grid-cell-td{cursor:crosshair;user-select:none}
     .pill.paint-pending{outline:2px solid #2563eb;transform:scale(1.06)}
+
+    .jadwal-toolbar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+    .jadwal-toolbar-row select{width:auto;min-width:130px;margin:0;padding:7px 10px;font-size:12.5px}
+    .jadwal-toolbar-row .btn{padding:7px 12px;font-size:12.5px;justify-content:center}
+    @media (max-width:640px){
+      .jadwal-toolbar-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .jadwal-toolbar-row select,.jadwal-toolbar-row .btn{width:100%!important;min-width:0}
+      .jadwal-toolbar-row .btn-default-full{grid-column:1 / -1}
+    }
 
     input,select{width:100%;padding:8px 10px;margin-top:4px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#fff;color:var(--ink)}
     input:focus,select:focus{outline:none;border-color:#475569}
@@ -142,20 +164,25 @@
 
     .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#1e293b}
     .ip-dot{width:7px;height:7px;border-radius:999px;background:#475569}
-    .wifi-quick-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
-    .wifi-quick-field{flex:1 1 280px;min-width:0}
-    .wifi-quick-action{margin-left:auto;display:flex;align-items:center;justify-content:flex-end}
+
+    /* Wi-Fi quick row rapi tanpa spasi kosong panjang */
+    .wifi-quick-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
+    .wifi-quick-field{flex:1 1 240px;min-width:0}
+    .wifi-quick-action{display:flex;align-items:center;justify-content:flex-end}
+    .wifi-list-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:4px}
+    .wifi-list-actions .btn{width:100%;justify-content:center;padding:8px 10px;font-size:12px}
+
     .wifi-add-box{margin-top:10px;padding:14px;border-radius:10px;background:#f8fafc;border:1px solid var(--border)}
     .wifi-add-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
     .wifi-add-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
     @media (max-width:780px){.wifi-add-grid{grid-template-columns:1fr}}
     @media (max-width:680px){
       .wifi-quick-row{flex-direction:column;align-items:stretch}
-      .wifi-quick-action{margin-left:0;width:100%}
+      .wifi-quick-action{width:100%}
       .wifi-quick-action .btn,.wifi-add-actions .btn{width:100%;justify-content:center}
     }
 
-    /* Elegan & Profesional Halaman Cabang */
+    /* Halaman Cabang */
     .staf-header-card{
       padding:14px 16px;
       border-radius:16px;
@@ -226,25 +253,39 @@
       .rekap-section-title{flex-direction:column;align-items:flex-start;gap:2px}
     }
 
-    .tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:8px;border:1px solid #cbd5e1}
-    .tbl-scroll-y{max-height:420px;overflow-y:auto}
-    .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;z-index:4}
-    .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:31px;z-index:4}
-    table{width:100%;border-collapse:collapse;font-size:12px}
-    th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:center;white-space:nowrap;vertical-align:middle}
+    /* Tabel & Sticky Header Aman dari Tumpang Tindih */
+    .tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff}
+    .tbl-scroll-y{max-height:430px;overflow-y:auto;position:relative}
+    .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;z-index:10;height:30px}
+    .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:30px;z-index:10;height:30px}
+    table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+    th,td{border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;padding:6px 8px;text-align:center;white-space:nowrap;vertical-align:middle}
+    th:first-child,td:first-child{border-left:1px solid #cbd5e1}
+    tbody tr{background:#ffffff}
     tbody tr:nth-child(even){background:#f8fafc}
-    thead th{background:#1e293b;color:#f8fafc;font-weight:600}thead tr:nth-child(2) th{background:#334155;color:#f1f5f9}
-    .th-wknd{background:#334155!important;color:#e2e8f0!important}.th-today{background:#0f172a!important;color:#fff!important}
+    thead th{background:#1e293b;color:#f8fafc;font-weight:600;border-top:1px solid #1e293b}
+    thead tr:nth-child(2) th{background:#334155;color:#f1f5f9;border-top:none}
+    .th-wknd{background:#334155!important;color:#e2e8f0!important}
+    .th-today{background:#0f172a!important;color:#ffffff!important}
 
-    th.wk-sep, td.wk-sep{border-left:1.5px solid #94a3b8!important}
-    tbody tr.grp-sep th, tbody tr.grp-sep td{border-bottom:1.5px solid #94a3b8!important}
+    th.wk-sep, td.wk-sep{border-left:2px solid #94a3b8!important}
+    tbody tr.grp-sep th, tbody tr.grp-sep td{border-bottom:2px solid #94a3b8!important}
 
-    .sticky-n{position:sticky;left:0;background:#fff;z-index:2;text-align:left;font-weight:600;box-shadow:2px 0 5px rgba(15,23,42,.06)}
-    thead th.sticky-n{background:#1e293b;z-index:5}
-    thead tr:nth-child(2) th.sticky-n{background:#334155;z-index:5}
+    .sticky-n{
+      position:sticky;left:0;
+      background:#ffffff;
+      z-index:8;
+      text-align:left;font-weight:600;
+      box-shadow:2px 0 5px rgba(15,23,42,.08);
+      min-width:128px;max-width:170px;
+      overflow:hidden;text-overflow:ellipsis
+    }
     tbody tr:nth-child(even) .sticky-n{background:#f8fafc}
+    thead th.sticky-n{background:#1e293b;color:#f8fafc;z-index:20}
+    thead tr:nth-child(2) th.sticky-n{background:#334155;color:#f1f5f9;z-index:20}
 
-    .pill{padding:2px 8px;border-radius:999px;font-weight:600;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;display:inline-block}
+    td.grid-cell-td{min-width:48px;padding:6px 5px}
+    .pill{padding:2px 7px;border-radius:999px;font-weight:600;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;display:inline-block;line-height:1.35}
     .pill.p-ket{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe;font-weight:600}
     .pill.p-ket-mono{background:#f8fafc;color:#0f172a;border-color:#cbd5e1;font-family:Consolas,Monaco,monospace;font-size:10.5px}
     .p-on{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
@@ -325,7 +366,7 @@
   <div id="scrCabang" class="screen active">
     <div class="card live-banner">
       <div>
-        <div class="live-clock-main"><span>🕒</span><span id="waktuBerandaRealTime">15 Desember 2026 · 00:00:00 WIB</span></div>
+        <div class="live-clock-main"><span>🕒</span><span id="waktuBerandaRealTime">16 Desember 2026 · 00:00:00 WIB</span></div>
         <div class="live-prompt-sub">Klik tombol cabang di bawah untuk memulai scan QR &amp; Foto selfie</div>
       </div>
     </div>
@@ -372,7 +413,7 @@
           </div>
         </div>
         <div class="staf-right-meta">
-          <div class="staf-clock-pill"><span>🕒</span><span id="jamBerjalan">15 Desember 2026 · 00:00:00 WIB</span></div>
+          <div class="staf-clock-pill"><span>🕒</span><span id="jamBerjalan">16 Desember 2026 · 00:00:00 WIB</span></div>
           <div class="staf-nav-pair">
             <button type="button" class="btn btn-soft btn-xs" onclick="keBeranda()">← Beranda</button>
             <button type="button" class="btn btn-soft-danger btn-xs" onclick="kunciCabangAktif()">Keluar</button>
@@ -558,17 +599,8 @@
 
     <div id="adminDetailStage" style="display:none">
       <div class="card" style="padding:11px 16px">
-        <div class="flex-row" style="justify-content:space-between">
-          <div>
-            <h2 id="adminMenuBannerTitle" class="admin-active-title">Jaringan &amp; IP</h2>
-            <p id="adminMenuBannerDesc" class="admin-active-desc"></p>
-          </div>
-          <div class="flex-row">
-            <button type="button" class="btn btn-soft btn-xs" onclick="kembaliKeMenuAdmin()">← Menu Admin</button>
-            <button type="button" class="btn btn-soft btn-xs" onclick="keBeranda()">← Beranda</button>
-            <button type="button" class="btn btn-soft-danger btn-xs" onclick="logoutAdmin()">Keluar Admin</button>
-          </div>
-        </div>
+        <h2 id="adminMenuBannerTitle" class="admin-active-title">Jaringan &amp; IP</h2>
+        <p id="adminMenuBannerDesc" class="admin-active-desc"></p>
       </div>
 
       <div id="a-Jaringan" class="panel">
@@ -603,8 +635,8 @@
 
         <div class="card">
           <div class="card-head">
-            <div><h3 class="card-title">Daftar Wi-Fi</h3><div class="card-desc">Menampilkan Wi-Fi yang sedang digunakan (aktif) per cabang.</div></div>
-            <div class="flex-row">
+            <div style="width:100%"><h3 class="card-title">Daftar Wi-Fi</h3><div class="card-desc">Menampilkan Wi-Fi yang sedang digunakan (aktif) per cabang.</div></div>
+            <div class="wifi-list-actions">
               <button type="button" class="btn btn-p btn-xs" onclick="toggleFormTambahWifi()">+ Tambah Wi-Fi</button>
               <button type="button" class="btn btn-soft btn-xs" onclick="muatDaftarWifiCabang()">Refresh</button>
             </div>
@@ -646,15 +678,15 @@
       <div id="a-Jadwal" class="panel">
         <div class="card">
           <div class="card-head">
-            <div class="flex-row" id="gridAdminLogoBadge"></div>
-            <div class="flex-row">
-              <select id="gridCabang" style="width:auto;margin:0" onchange="onFilterGridAdminChange()">
+            <div id="gridAdminLogoBadge" style="width:100%"></div>
+            <div class="jadwal-toolbar-row">
+              <select id="gridCabang" onchange="onFilterGridAdminChange()">
                 <option value="MMBC-BGR">MMBC Bogor</option>
                 <option value="MMBC-PDG">MMBC Padang</option>
                 <option value="SKJ">SKJ</option>
               </select>
-              <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal" style="width:auto;margin:0" onchange="onFilterGridAdminChange()"></select>
-              <button class="btn btn-p" onclick="isiDefaultBulan()">Isi Default Sebulan</button>
+              <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal" onchange="onFilterGridAdminChange()"></select>
+              <button class="btn btn-p btn-default-full" onclick="isiDefaultBulan()">Isi Default Sebulan</button>
               <button id="btnUndoDefaultBulan" class="btn btn-warn" style="display:none" onclick="kembalikanJadwalSebelumnya()">Kembalikan (Reset)</button>
             </div>
           </div>
@@ -742,7 +774,7 @@
       <div id="a-Qr" class="panel">
         <div class="card">
           <div class="card-head no-print">
-            <div class="flex-row" id="qrAdminLogoBadge"></div>
+            <div id="qrAdminLogoBadge" style="width:100%"></div>
             <div class="flex-row">
               <select id="qrCabang" style="width:auto;margin:0" onchange="buatQrCabang()">
                 <option value="MMBC-BGR">MMBC Bogor</option>
@@ -754,6 +786,15 @@
           </div>
           <div id="qrInfo" style="font-size:12px;color:var(--muted)"></div>
           <div id="qrGrid" class="qr-grid"></div>
+        </div>
+      </div>
+
+      <!-- Navigasi admin di bagian bawah -->
+      <div class="card" style="padding:11px 14px">
+        <div class="admin-bottom-nav">
+          <button type="button" class="btn btn-soft" onclick="kembaliKeMenuAdmin()">← Menu Admin</button>
+          <button type="button" class="btn btn-soft" onclick="keBeranda()">← Beranda</button>
+          <button type="button" class="btn btn-soft-danger" onclick="logoutAdmin()">Keluar Admin</button>
         </div>
       </div>
     </div>
@@ -1122,7 +1163,11 @@
       if (up === "MMBC-BGR" || up === "MMBC-PDG") return renderMmbcBadgeSvg(sizeClass);
       return `<div class="${["logo-badge",sizeClass].filter(Boolean).join(" ")}"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>`;
     }
-    const renderBranchLogoBadge = code => `<span class="admin-branch-logo">${renderLogoMark(code,"sm")}<span>${escAttr(String(code||"MMBC-BGR").toUpperCase())}</span></span>`;
+    const renderBranchLogoBadge = code => {
+      const up = String(code || "MMBC-BGR").toUpperCase();
+      const label = CAPSUP_CABANG[up] || up;
+      return `<div class="admin-branch-logo">${renderLogoMark(up,"sm")}<span class="admin-branch-title">${escAttr(up)}</span><span class="admin-branch-sub">${escAttr(label)}</span></div>`;
+    };
 
     function renderMenuAnimatedIcon(menuKey) {
       if (menuKey === "Scan") {
@@ -2061,10 +2106,7 @@
         const act = kuasAktif.toLowerCase() === st.toLowerCase() ? "active" : "";
         return `<button type="button" class="kuas-btn ${extraCls} ${act}" onclick="pilihKuasJadwal('${escAttr(st)}')">${escAttr(st)}</button>`;
       }).join("");
-      const hint = kuasAktif
-        ? `Mode Kuas <b>${escAttr(kuasAktif)}</b> aktif: klik atau tahan &amp; geser (drag) ke beberapa tanggal sekaligus.`
-        : `Mode Klik Normal: klik sel untuk ganti otomatis, atau pilih Kuas di samping untuk blok banyak tanggal sekaligus.`;
-      bar.innerHTML = `<span class="kuas-label">Kuas Cepat:</span><button type="button" class="kuas-btn kuas-normal ${kuasAktif===""?"active":""}" onclick="pilihKuasJadwal('')">Klik Normal</button>${btns}<span class="ket-note" style="margin:0 0 0 4px">${hint}</span>`;
+      bar.innerHTML = `<span class="kuas-label">Kuas Cepat:</span><button type="button" class="kuas-btn kuas-normal ${kuasAktif===""?"active":""}" onclick="pilihKuasJadwal('')">Klik Normal</button>${btns}`;
       const wrap = $("wrapGridAdmin"); if (wrap) wrap.classList.toggle("grid-paint-mode", Boolean(kuasAktif));
     }
 
@@ -2173,7 +2215,7 @@
           const tdCls = [editable ? "grid-cell-td" : "", weekSepDay.has(d) ? "wk-sep" : ""].filter(Boolean).join(" ");
           const editAttr = editable ? `onmousedown="mulaiDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild,event)" onmouseenter="masukDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild)"` : "";
           const pillClickAttr = editable ? `style="cursor:pointer" onclick="klikSel('${escAttr(s.id)}','${escAttr(tglKey)}','${escAttr(k)}')"` : "";
-          cells += `<td class="${tdCls}" ${editAttr}><span class="pill ${getShiftPillClass(up)}" ${pillClickAttr}>${escAttr(k)}</span></td>`;
+          cells += `<td class="grid-cell-td ${tdCls}" ${editAttr}><span class="pill ${getShiftPillClass(up)}" ${pillClickAttr}>${escAttr(k)}</span></td>`;
         }
         const trCls = (!isStaffSearchMode && isAkhirGrupJadwal(s, idx, filteredStaff.length, bCode)) ? ` class="grp-sep"` : "";
         if (isStaffSearchMode) {
@@ -2277,7 +2319,7 @@
         rows.forEach((s, i) => {
           const div = document.createElement("div"); div.className = "qr-item";
           const qBox = document.createElement("div"); qBox.id = "q-" + i;
-          const logoWrap = document.createElement("div"); logoWrap.style.cssText = "display:flex;justify-content:center"; logoWrap.innerHTML = renderBranchLogoBadge(b);
+          const logoWrap = document.createElement("div"); logoWrap.style.cssText = "display:flex;justify-content:center;width:100%"; logoWrap.innerHTML = renderBranchLogoBadge(b);
           const namaEl = document.createElement("div"); namaEl.style.cssText = "font-weight:700;margin-top:4px"; namaEl.textContent = s.full_name || s.staff_code;
           const kodeEl = document.createElement("div"); kodeEl.style.cssText = "font-size:12px;color:var(--muted)"; kodeEl.textContent = s.staff_code;
           div.append(logoWrap, namaEl, kodeEl, qBox); g.appendChild(div);
