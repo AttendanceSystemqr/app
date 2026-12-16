@@ -331,7 +331,7 @@
         <div class="logo-badge"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
         <div>
           <h1 class="brand-title">QR Code Attendance System</h1>
-          <div class="brand-sub" id="topSubTitle">Absensi terpadu Scan QR &amp; Selfie</div>
+          <div class="brand-sub" id="topSubTitle">Scan QR &amp; Selfie</div>
         </div>
       </div>
       <div id="cutiLeftRow" class="cuti-left-row">
@@ -373,7 +373,7 @@
         <div class="staf-brand-center">
           <div id="stafHeaderLogoWrap"></div>
           <div class="staf-sys-kicker">QR Code Attendance System</div>
-          <div class="staf-sys-sub">Absensi terpadu Scan QR &amp; Selfie</div>
+          <div class="staf-sys-sub">Scan QR &amp; Selfie</div>
           <h2 id="judulCabang" class="staf-title-inline">Absensi QR MMBC BOGOR</h2>
         </div>
         <div class="staf-right-meta">
@@ -1276,7 +1276,7 @@
     function setTema(code) {
       const up = String(code || "").toUpperCase();
       document.body.classList.toggle("theme-skj", up === "SKJ");
-      $("topSubTitle").textContent = CAPSUP_CABANG[up] ? `${CAPSUP_CABANG[up]} · Scan QR & Selfie Live` : "Scan QR & Selfie";
+      $("topSubTitle").textContent = CAPSUP_CABANG[up] ? `${CAPSUP_CABANG[up]} · Absensi Terpadu Scan QR & Selfie Live` : "Scan QR & Selfie";
       syncMenuCabangIcons(); perbaruiLinkWa();
     }
     function showScr(id) {
