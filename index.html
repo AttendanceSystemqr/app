@@ -202,32 +202,47 @@
     .staf-live-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
     .staf-title-inline{margin:2px 0 0;font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;letter-spacing:.01em}
     .staf-right-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .staf-nav-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
-    .staf-nav-pair .btn{justify-content:center;padding:6px 8px;font-size:11px}
+    .staf-nav-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;width:100%}
+    .staf-nav-pair .btn{justify-content:center;padding:6px 10px;font-size:11.5px}
     .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#ffffff;border:1px solid #cbd5e1;font-size:11.5px;font-weight:600;color:#334155;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(15,23,42,.04)}
-    .staf-tabs-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+
+    /* Menu halaman cabang ke bawah (1 kolom vertikal) */
+    .staf-tabs-4{
+      display:flex;
+      flex-direction:column;
+      gap:9px;
+      margin-top:12px;
+      width:100%
+    }
     .staf-tabs-4 .btn{
-      padding:10px 12px;
+      width:100%;
+      justify-content:flex-start;
+      gap:10px;
+      padding:12px 14px;
       border-radius:11px;
       background:#ffffff;
       border:1px solid #cbd5e1;
       box-shadow:0 2px 6px rgba(15,23,42,.04);
       font-weight:600;
-      font-size:12.5px
+      font-size:13px
     }
     .staf-tabs-4 .btn:hover{border-color:#94a3b8;background:#f8fafc;box-shadow:0 4px 10px rgba(15,23,42,.07)}
     .staf-tabs-4 .btn.active{background:#1e293b;color:#ffffff;border-color:#0f172a;box-shadow:0 4px 12px rgba(15,23,42,.16)}
     .staf-menu-logo{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 
+    #stafDetailStage{width:100%}
+    #kontenCabang{width:100%}
+    #kontenCabang .panel.active{display:block;width:100%}
+
     @media (max-width:640px){
       .staf-compact-top{flex-direction:column;align-items:stretch;gap:9px}
       .staf-right-meta{width:100%;flex-direction:column;align-items:stretch;gap:8px}
       .staf-clock-pill{width:100%;justify-content:center;font-size:11.5px;padding:6px 10px}
-      .staf-nav-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
-      .staf-tabs-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-      .staf-tabs-4 .btn{padding:11px 10px;font-size:12px}
+      .staf-nav-pair{display:flex;gap:6px;width:100%}
+      .staf-nav-pair .btn{flex:1 1 0}
+      .staf-tabs-4{gap:8px}
+      .staf-tabs-4 .btn{padding:12px 14px;font-size:13px}
     }
-    .staf-tabs-4 .btn{justify-content:center;gap:7px}
     .site-footer{margin-top:18px;padding:12px 16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
 
     .staff-loc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border)}
@@ -449,7 +464,7 @@
           <div class="staf-clock-pill"><span>🕒</span><span id="jamBerjalan">16 Desember 2026 · 00:00:00 WIB</span></div>
           <div class="staf-nav-pair">
             <button type="button" class="btn btn-soft btn-xs" onclick="keBeranda()">← Beranda</button>
-            <button type="button" class="btn btn-soft btn-xs" onclick="kembaliKeMenuCabang()">Kembali</button>
+            <button id="btnStafBack" type="button" class="btn btn-soft btn-xs" style="display:none" onclick="kembaliKeMenuCabang()">Kembali</button>
             <button type="button" class="btn btn-soft-danger btn-xs" onclick="kunciCabangAktif()">Keluar</button>
           </div>
         </div>
@@ -1868,7 +1883,8 @@
         $("p-"+k)?.classList.remove("active");
       });
       if ($("stafDetailStage")) $("stafDetailStage").style.display = "none";
-      if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "grid";
+      if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "flex";
+      if ($("btnStafBack")) $("btnStafBack").style.display = "none";
       syncMenuCabangIcons();
     }
 
@@ -1893,6 +1909,7 @@
       syncMenuCabangIcons();
       if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "none";
       if ($("stafDetailStage")) $("stafDetailStage").style.display = "block";
+      if ($("btnStafBack")) $("btnStafBack").style.display = "inline-flex";
       ["Scan","Rekap","Jadwal","Cuti"].forEach(k => {
         $("st-"+k).classList.toggle("active", k===t);
         $("p-"+k).classList.toggle("active", k===t);
