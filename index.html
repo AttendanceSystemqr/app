@@ -198,12 +198,10 @@
     .staf-compact-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
     .staf-brand-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
     .staf-sys-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    /* Font diperbesar sesuai permintaan */
     .staf-sys-kicker{font-size:13.5px;font-weight:800;color:var(--d);letter-spacing:.02em;line-height:1.3}
     .staf-live-tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
     .staf-title-inline{margin:3px 0 0;font-size:17.5px;font-weight:800;color:#0f172a;line-height:1.2;letter-spacing:.01em}
 
-    /* Waktu di sebelah kanan atas sejajar dengan tombol Kembali & Keluar */
     .staf-right-meta{
       display:flex;
       align-items:center;
@@ -235,7 +233,6 @@
       box-shadow:0 1px 3px rgba(15,23,42,.04)
     }
 
-    /* Menu halaman cabang ke bawah (1 kolom vertikal) & tulisan + icon di tengah */
     .staf-tabs-4{
       display:flex;
       flex-direction:column;
@@ -265,15 +262,87 @@
     #kontenCabang{width:100%}
     #kontenCabang .panel.active{display:block;width:100%}
 
+    /* Rapikan khusus tampilan HP (<= 640px) tanpa mengubah tampilan laptop */
     @media (max-width:640px){
-      .staf-sys-kicker{font-size:12px}
-      .staf-compact-top{flex-direction:column;align-items:stretch;gap:9px}
-      .staf-right-meta{width:100%;margin-left:0;justify-content:flex-end;align-items:center;gap:6px}
-      .staf-clock-pill{font-size:11px;padding:5px 9px}
-      .staf-nav-pair{display:flex;gap:6px}
-      .staf-nav-pair .btn{padding:6px 10px;font-size:11.5px}
-      .staf-tabs-4{gap:8px}
-      .staf-tabs-4 .btn{padding:12px 14px;font-size:13px}
+      .staf-header-card{
+        padding:12px;
+        border-radius:14px;
+        box-shadow:0 4px 14px rgba(15,23,42,.05)
+      }
+      .staf-compact-top{
+        flex-direction:column;
+        align-items:stretch;
+        gap:10px;
+        padding-bottom:10px;
+        border-bottom:1px solid #e2e8f0
+      }
+      .staf-brand-left{
+        align-items:center;
+        gap:10px
+      }
+      .staf-brand-left .mmbc-svg-wrap.lg,
+      .staf-brand-left .skj-svg-wrap.lg{
+        width:42px;
+        height:42px
+      }
+      .staf-sys-row{
+        gap:5px;
+        align-items:center
+      }
+      .staf-sys-kicker{
+        font-size:11px;
+        letter-spacing:.01em
+      }
+      .staf-live-tag{
+        font-size:9.5px;
+        padding:1.5px 7px
+      }
+      .staf-title-inline{
+        margin:2px 0 0;
+        font-size:16px;
+        line-height:1.2;
+        letter-spacing:0
+      }
+      .staf-right-meta{
+        width:100%;
+        margin-left:0;
+        display:flex;
+        flex-direction:column;
+        align-items:stretch;
+        gap:8px
+      }
+      .staf-clock-pill{
+        width:100%;
+        justify-content:center;
+        font-size:11.5px;
+        padding:6px 10px;
+        background:#f8fafc;
+        border-radius:9px;
+        box-shadow:none
+      }
+      .staf-nav-pair{
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+        width:100%
+      }
+      .staf-nav-pair .btn{
+        width:100%;
+        justify-content:center;
+        padding:7px 10px;
+        font-size:12px;
+        border-radius:8px
+      }
+      .staf-tabs-4{
+        gap:8px;
+        margin-top:10px
+      }
+      .staf-tabs-4 .btn{
+        padding:11px 14px;
+        font-size:13px;
+        border-radius:10px;
+        box-shadow:0 1px 3px rgba(15,23,42,.04)
+      }
     }
     .site-footer{margin-top:18px;padding:12px 16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
 
@@ -1527,10 +1596,10 @@
       }
     }
 
-    const keLogHarianDariNotif = () => {
+    const keLogHarianDariNotif = async () => {
       try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
       $("modalSuksesAbsen").classList.remove("open");
-      tabStaf("Rekap");
+      await tabStaf("Rekap");
     };
 
     const ambilSemuaKoreksi = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KOREKSI_KEY)||"{}")||{}; } catch { return {}; } };
@@ -1713,8 +1782,8 @@
       const c = normCode(code);
       const cb = String(row?.cabang||row?.branch_code||row?.branch_name||"").toLowerCase().trim();
       const id = normCode(row?.id_staf||row?.staff_code||"");
-      if (c === "MMBC-BGR") return cb.includes("bogor")||cb.includes("mmbc-bgr")||cb==="mmbc bgr"||id.startsWith("MMBC");
-      if (c === "MMBC-PDG") return cb.includes("padang")||cb.includes("mmbc-pdg")||cb==="mmbc padang"||id.startsWith("PDG");
+      if (c === "MMBC-BGR") return cb.includes("bogor")||cb.includes("bgr")||cb.includes("mmbc")||id.startsWith("MMBC")||id.startsWith("BGR");
+      if (c === "MMBC-PDG") return cb.includes("padang")||cb.includes("pdg")||id.startsWith("PDG");
       if (c === "SKJ") return cb.includes("skj")||id.startsWith("SKJ");
       return true;
     }
@@ -2064,7 +2133,7 @@
       if (!qrKode || !qrMilikCabang(qrKode, cabang)) return;
       if (!ipPublik) await ambilIp();
       const pj = await panggilRpcPublik("proses_absen_pulang", {p_branch_code:cabang,p_staff_code:qrKode,p_client_ip:ipPublik});
-      if (pj?.status) { muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
+      if (pj?.status) { await muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
       else alert(pj?.pesan||"Gagal memproses absen pulang.");
     }
     async function kirimMasuk() {
@@ -2081,13 +2150,13 @@
         const j = await panggilRpcPublik("proses_absen_masuk", {p_branch_code:cabang,p_staff_code:qrKode,p_location_note:getLokasiAktif(),p_selfie_url:url,p_client_ip:ipPublik});
         if (j?.status) {
           await hentikanKameraSelfie(); blobFoto=null; fotoSudahDiambil=false; $("canvasPreview").style.display="none";
-          muatRekapStaf(); tampilkanNotifSukses("masuk", j?.pesan);
+          await muatRekapStaf(); tampilkanNotifSukses("masuk", j?.pesan);
         } else alert(j?.pesan||"Absen masuk gagal diproses.");
       } catch (err) { alert(`Kesalahan jaringan: ${err?.message||"coba lagi"}.`); }
       finally { btn.disabled=false; btn.textContent="Kirim Absen"; }
     }
 
-   async function muatRekapStaf() {
+    async function muatRekapStaf() {
       $("thLogStaf").innerHTML = `<th>No</th><th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
       try {
         const tgl = tglWib();
@@ -2145,6 +2214,7 @@
         $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal memuat log harian.</span></td></tr>`;
       }
     }
+
     function bersihkanLabelTerlambat(rawStatus, jamMasuk, jamPulang) {
       const cleaned = String(rawStatus || "")
         .replace(/\s*[·|-]\s*(terlambat|telat|late)\b/ig, "")
