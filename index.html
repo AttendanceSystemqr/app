@@ -2158,17 +2158,32 @@
 
     async function muatRekapStaf() {
       $("thLogStaf").innerHTML = `<th>No</th><th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
+      $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Memuat log harian...</span></td></tr>`;
+
       try {
         const tgl = tglWib();
         if (!mapCabang[cabang]?.id) await muatCabang();
         const bId = mapCabang[cabang]?.id || "";
 
-        const [rkRes, stRes] = await Promise.all([
-          api(`v_rekap_absensi?order=tanggal.desc,jam_masuk.desc&limit=100&_t=${Date.now()}`, { cache: "no-store" }),
-          api(`staff?select=id,staff_code,full_name,branch_id${bId ? `&branch_id=eq.${bId}` : ""}`)
-        ]);
+        // 1. Ambil data view dengan fallback urutan agar tidak gagal jika kolom order berbeda
+        let rkRes = await api(`v_rekap_absensi?order=tanggal.desc,jam_masuk.desc&limit=150&_t=${Date.now()}`, { cache: "no-store" });
+        if (!rkRes.ok) {
+          rkRes = await api(`v_rekap_absensi?order=tanggal.desc&limit=150&_t=${Date.now()}`, { cache: "no-store" });
+        }
+        if (!rkRes.ok) {
+          rkRes = await api(`v_rekap_absensi?limit=150&_t=${Date.now()}`, { cache: "no-store" });
+        }
 
-        const allRows = rkRes.ok ? await rkRes.json() : [];
+        const stRes = await api(`staff?select=id,staff_code,full_name,branch_id${bId ? `&branch_id=eq.${bId}` : ""}`);
+
+        if (!rkRes.ok) {
+          const errText = await rkRes.text().catch(() => "");
+          $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal baca v_rekap_absensi (HTTP ${rkRes.status}). Cek RLS/kolom view.</span></td></tr>`;
+          console.warn("Gagal muat v_rekap_absensi:", rkRes.status, errText);
+          return;
+        }
+
+        const allRows = await rkRes.json();
         const branchStaff = stRes.ok ? await stRes.json() : [];
 
         const validCodes = new Set(
@@ -2210,11 +2225,11 @@
             `<tr><td colspan="8"><span class="pill p-ket">Menampilkan log terakhir ${escAttr(labelCabang || cabang)} (belum ada absen tanggal ${escAttr(tgl)})</span></td></tr>`
           );
         }
-      } catch {
+      } catch (err) {
+        console.error("Error muatRekapStaf:", err);
         $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal memuat log harian.</span></td></tr>`;
       }
     }
-
     function bersihkanLabelTerlambat(rawStatus, jamMasuk, jamPulang) {
       const cleaned = String(rawStatus || "")
         .replace(/\s*[·|-]\s*(terlambat|telat|late)\b/ig, "")
