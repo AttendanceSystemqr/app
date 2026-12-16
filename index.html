@@ -14,8 +14,8 @@
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root{--bg:linear-gradient(180deg,#dbeafe 0%,#eff6ff 38%,#f8fafc 100%);--card:#ffffff;--ink:#0f172a;--muted:#64748b;--border:#cbd5e1;--p:#1d4ed8;--d:#0f296b;--a:#475569;--soft:#eff6ff}
-    body.theme-skj{--bg:linear-gradient(180deg,#e0f2fe 0%,#fef9c3 45%,#f8fafc 100%);--p:#334155;--d:#0f172a;--a:#475569;--soft:#f8fafc}
+    :root{--bg:linear-gradient(180deg,#dbeafe 0%,#eff6ff 38%,#f8fafc 100%);--card:#ffffff;--ink:#0f172a;--muted:#64748b;--border:#cbd5e1;--p:#1d4ed8;--d:#0f296b;--a:#475569;--soft:#eff6ff;--header-bg:linear-gradient(180deg,#ffffff 0%,#eff6ff 62%,#dbeafe 100%)}
+    body.theme-skj{--bg:linear-gradient(180deg,#fef9c3 0%,#f8fafc 46%,#e2e8f0 100%);--p:#334155;--d:#0f172a;--a:#475569;--soft:#fefce8;--header-bg:linear-gradient(180deg,#ffffff 0%,#fef9c3 64%,#e2e8f0 100%)}
     *{box-sizing:border-box}
     body{font-family:"Segoe UI",Arial,sans-serif;max-width:1240px;margin:14px auto;padding:0 14px 40px;min-height:100vh;background:var(--bg);color:var(--ink)}
     .card{background:var(--card);padding:14px 16px;border-radius:14px;box-shadow:0 4px 16px rgba(15,23,42,.05);margin-bottom:12px;border:1px solid var(--border)}
@@ -171,17 +171,18 @@
       .wifi-quick-action .btn,.wifi-add-actions .btn{width:100%;justify-content:center}
     }
 
-    .staf-header-card{padding:14px 16px;border-radius:16px;border:1px solid #cbd5e1;border-top:4px solid var(--p);background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);box-shadow:0 8px 22px rgba(15,23,42,.06)}
-    .staf-compact-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-    .staf-brand-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
-    .staf-sys-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .staf-sys-kicker{font-size:13.5px;font-weight:800;color:var(--d);letter-spacing:.02em;line-height:1.3}
-    .staf-live-tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
-    .staf-title-inline{margin:3px 0 0;font-size:17.5px;font-weight:800;color:#0f172a;line-height:1.2;letter-spacing:.01em}
-    .staf-right-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
-    .staf-nav-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+    /* Header atas cabang: Logo di tengah atas, teks sistem lebih besar di bawah logo, judul cabang di bawahnya */
+    .staf-header-card{padding:16px;border-radius:16px;border:1px solid var(--border);border-top:4px solid var(--p);background:var(--header-bg);box-shadow:0 8px 22px rgba(15,23,42,.06)}
+    .staf-compact-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,.35)}
+    .staf-brand-center{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+    .staf-brand-center .mmbc-svg-wrap,.staf-brand-center .skj-svg-wrap{width:62px;height:62px}
+    .staf-sys-kicker{font-size:16.5px;font-weight:800;color:var(--d);letter-spacing:.01em;line-height:1.25}
+    .staf-sys-sub{font-size:13px;font-weight:700;color:#334155;line-height:1.25}
+    .staf-title-inline{margin:2px 0 0;font-size:15.5px;font-weight:800;color:#0f172a;line-height:1.25;letter-spacing:.01em}
+    .staf-right-meta{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%}
+    .staf-nav-pair{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
     .staf-nav-pair .btn{justify-content:center;padding:6px 11px;font-size:11.5px}
-    .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#ffffff;border:1px solid #cbd5e1;font-size:11.5px;font-weight:600;color:#334155;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+    .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#334155;font-variant-numeric:tabular-nums}
     .staf-tabs-4{display:flex;flex-direction:column;gap:9px;margin-top:12px;width:100%}
     .staf-tabs-4 .btn{width:100%;justify-content:center;align-items:center;gap:10px;padding:12px 14px;border-radius:11px;background:#ffffff;border:1px solid #cbd5e1;box-shadow:0 2px 6px rgba(15,23,42,.04);font-weight:600;font-size:13px;text-align:center}
     .staf-tabs-4 .btn:hover{border-color:#94a3b8;background:#f8fafc;box-shadow:0 4px 10px rgba(15,23,42,.07)}
@@ -190,16 +191,14 @@
     #stafDetailStage,#kontenCabang,#kontenCabang .panel.active{width:100%}
 
     @media (max-width:640px){
-      .staf-header-card{padding:12px;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
-      .staf-compact-top{flex-direction:column;align-items:stretch;gap:10px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
-      .staf-brand-left{align-items:center;gap:10px}
-      .staf-brand-left .mmbc-svg-wrap.lg,.staf-brand-left .skj-svg-wrap.lg{width:42px;height:42px}
-      .staf-sys-row{gap:5px;align-items:center}
-      .staf-sys-kicker{font-size:11px;letter-spacing:.01em}
-      .staf-live-tag{font-size:9.5px;padding:1.5px 7px}
-      .staf-title-inline{margin:2px 0 0;font-size:16px;line-height:1.2;letter-spacing:0}
-      .staf-right-meta{width:100%;margin-left:0;display:flex;flex-direction:column;align-items:stretch;gap:8px}
-      .staf-clock-pill{width:100%;justify-content:center;font-size:11.5px;padding:6px 10px;background:#f8fafc;border-radius:9px;box-shadow:none}
+      .staf-header-card{padding:14px 12px;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+      .staf-compact-top{gap:9px;padding-bottom:10px}
+      .staf-brand-center .mmbc-svg-wrap,.staf-brand-center .skj-svg-wrap{width:56px;height:56px}
+      .staf-sys-kicker{font-size:15px;line-height:1.25}
+      .staf-sys-sub{font-size:12.5px}
+      .staf-title-inline{font-size:14.5px;line-height:1.25}
+      .staf-right-meta{flex-direction:column;align-items:stretch;gap:8px}
+      .staf-clock-pill{width:100%;justify-content:center;font-size:11.5px;padding:6px 10px;border-radius:9px}
       .staf-nav-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
       .staf-nav-pair .btn{width:100%;justify-content:center;padding:7px 10px;font-size:12px;border-radius:8px}
       .staf-tabs-4{gap:8px;margin-top:10px}
@@ -332,7 +331,7 @@
         <div class="logo-badge"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
         <div>
           <h1 class="brand-title">QR Code Attendance System</h1>
-          <div class="brand-sub" id="topSubTitle">Scan QR &amp; Selfie</div>
+          <div class="brand-sub" id="topSubTitle">Absensi terpadu Scan QR &amp; Selfie</div>
         </div>
       </div>
       <div id="cutiLeftRow" class="cuti-left-row">
@@ -371,15 +370,11 @@
   <div id="scrStaf" class="screen">
     <div class="card staf-header-card">
       <div class="staf-compact-top">
-        <div class="staf-brand-left">
+        <div class="staf-brand-center">
           <div id="stafHeaderLogoWrap"></div>
-          <div>
-            <div class="staf-sys-row">
-              <span class="staf-sys-kicker">QR Code Attendance System · Scan QR &amp; Selfie</span>
-              <span class="staf-live-tag">Cabang Aktif</span>
-            </div>
-            <h2 id="judulCabang" class="staf-title-inline">MMBC BOGOR</h2>
-          </div>
+          <div class="staf-sys-kicker">QR Code Attendance System</div>
+          <div class="staf-sys-sub">Scan QR &amp; Selfie</div>
+          <h2 id="judulCabang" class="staf-title-inline">Absensi QR MMBC BOGOR</h2>
         </div>
         <div class="staf-right-meta">
           <div class="staf-clock-pill"><span>🕒</span><span id="jamBerjalan">16 Desember 2026 · 00:00:00 WIB</span></div>
@@ -652,7 +647,7 @@
       <label>Password</label>
       <div class="pass-wrap"><input id="cabPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLoginCabang()" /><button type="button" class="pass-eye-btn" onclick="togglePassVisibility('cabPass', this)">👁️</button></div>
       <div id="cabLoginErr" class="box err" style="display:none"></div>
-      <div class="flex-row" style="margin-top:12px"><button class="btn btn-p" style="flex:1" onclick="submitLoginCabang()">Masuk Cabang</button><button class="btn" style="flex:1" onclick="tutupLoginCabang()">Batal</button></div>
+      <div class="flex-row" style="margin-top:12px"><button class="btn btn-p" style="flex:1" onclick="submitLoginCabang()">Login</button><button class="btn" style="flex:1" onclick="tutupLoginCabang()">Batal</button></div>
     </div>
   </div>
 
@@ -684,7 +679,7 @@
     const MAX_SELFIE_BYTES = 2.5 * 1024 * 1024;
     const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 35000;
     const BULAN_MULAI_DROPDOWN = "2026-12", BULAN_AKHIR_DROPDOWN = "2027-12";
-    const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SKJ": "SKJ-MALAYSIA" };
+    const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SKJ": "KEDAI SKJ" };
     const PREFIX_CABANG = { "MMBC-BGR": ["MMBC"], "MMBC-PDG": ["PDG"], "SKJ": ["SKJ"] };
     const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
     const BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -1453,7 +1448,7 @@
       cabang=code; labelCabang=CAPSUP_CABANG[code]||label; qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
       setTema(code); showScr("scrStaf"); sinkronkanInfoPeraturanCuti(code);
       if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = renderLogoMark(code, "lg");
-      syncMenuCabangIcons(); updateJamBerjalan(); $("judulCabang").textContent = labelCabang;
+      syncMenuCabangIcons(); updateJamBerjalan(); $("judulCabang").textContent = `Absensi QR ${labelCabang}`;
       $("namaStafSaja").textContent="-"; siapkanOpsiLokasiCabang(code);
       $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
       if ($("cariJadwalStafInput")) $("cariJadwalStafInput").value = "";
