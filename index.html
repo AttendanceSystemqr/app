@@ -506,7 +506,7 @@
     </div>
     <div class="topbar-actions">
       <button id="btnBack" class="btn btn-xs" style="display:none" onclick="keBeranda()">← Beranda</button>
-      <a id="btnBantuanWaBeranda" class="btn btn-soft btn-xs" href="#" target="_blank" rel="noopener noreferrer">Bantuan CS</a>
+      <a id="btnBantuanWaBeranda" class="btn btn-soft btn-xs" href="#" target="_blank" rel="noopener noreferrer">Pengajuan Cuti</a>
       <button id="navAdmin" class="btn btn-p btn-xs" onclick="keAdmin()">Panel Admin</button>
     </div>
   </div>
@@ -1701,7 +1701,23 @@
       } else setBox("aksesMsg", data?.pesan || "Gagal menyimpan kredensial.", "err");
     }
 
-    const perbaruiLinkWa = () => { if ($("btnBantuanWaBeranda")) $("btnBantuanWaBeranda").href = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent("Halo CS, bantuan terkait System Absensi QR.")}`; };
+    const perbaruiLinkWa = () => {
+  const pesanWa = [
+    "Halo Admin Absensi QR,",
+    "Saya ingin mengajukan izin/cuti dengan detail berikut:",
+    "",
+    "• Nama Staff : ",
+    "• ID Staff / Cabang : (MMBC Padang)",
+    "• Tanggal Cuti : ",
+    "• Keperluan : (opsional)",
+    "",
+    "Mohon dibantu update jadwalnya. Terima kasih."
+  ].join("\n");
+
+  if ($("btnBantuanWaBeranda")) {
+    $("btnBantuanWaBeranda").href = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent(pesanWa)}`;
+  }
+};
     const punyaAksesCabang = bCode => isAdmin || Boolean(getAuthCabangObj(bCode));
     async function kunciCabangAktif() {
       if (!cabang) return; await hentikanKameraSelfie();
