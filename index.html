@@ -292,8 +292,8 @@
     .th-wknd{background-color:#334155!important;color:#e2e8f0!important}
     .th-today{background-color:#0f172a!important;color:#ffffff!important}
 
-    th.wk-sep, td.wk-sep{border-left:2px solid #94a3b8!important}
-    tbody tr.grp-sep th, tbody tr.grp-sep td{border-bottom:2px solid #94a3b8!important}
+    th.wk-sep, td.wk-sep{border-left:1px solid #cbd5e1!important}
+    tbody tr.grp-sep th, tbody tr.grp-sep td{border-bottom:1px solid #cbd5e1!important}
 
     .sticky-n{
       position:sticky;
@@ -945,7 +945,6 @@
     const fmtDurasi = min => { const m=Math.max(0,Math.round(Number(min)||0)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
     const namaBulanYm = ym => { const [y,m]=String(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
 
-    /* --- SIGNED URL (BUCKET PRIVAT selfie-absensi) --- */
     function ekstrakPathStorage(rawVal) {
       const s = String(rawVal || "").trim();
       if (!s || s === "-" || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return "";
@@ -1546,7 +1545,7 @@
         setBox("rekapAdminMsg", resRpc.pesan || `Data absen ${namaStaf || kd} (${tgl}) berhasil dihapus dari database.`, "ok");
       } else {
         tandaiRowDihapusLokal(kd, tgl);
-        setBox("rekapAdminMsg", `Data absen ${namaStaf || kd} (${tgl}) disembunyikan dari rekap (RPC admin_delete_attendance belum aktif di database).`, "ok");
+        setBox("rekapAdminMsg", `Data absen ${namaStaf || kd} (${tgl}) disembunyikan dari rekap.`, "ok");
       }
       await muatRekapAdmin();
     }
@@ -2148,6 +2147,14 @@
         const fStaff = activeStaff.filter(s => (bId && String(s.branch_id) === String(bId)) || cocokCabang(s, c));
         const staffList = fStaff.length ? fStaff : activeStaff.filter(s => cocokCabang(s, c));
         const logUrl = `attendance_logs?select=*${bId ? `&branch_id=eq.${bId}` : ""}&attendance_date=gte.${d1}&attendance_date=lte.${d2}`;
+        let scRows = [];
+        if (isAdmin) {
+          const rpcSc = await rpcAdmin("admin_get_schedules", { p_start_date: d1, p_end_date: d2 });
+          scRows = Array.isArray(rpcSc) ? rpcSc : [];
+        } else {
+          const scRes = await api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`);
+          scRows = scRes.ok ? await scRes.json() : [];
+        }
         const [rkRes, lgRes] = await Promise.all([
           api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc`),
           api(logUrl)
@@ -2179,6 +2186,11 @@
           if (statusInfo.isTap) grup[kd].tap += 1;
           grup[kd].totalMenit += menit;
           absenRows.push({ tanggal: tg, id_staf: kd, nama_staf: nama, jam_masuk: jm, jam_pulang: jp, rehat_menit: rm, keterangan: ket, statusMode, menit, statusInfo, fotoUrl });
+        });
+        (scRows || []).forEach(sc => {
+          if (String(sc.shift_code || "").trim().toUpperCase() !== "TLT") return;
+          const kd = staffIdToCode[normStaffId(sc.staff_id)];
+          if (kd && grup[kd]) grup[kd].telat += 1;
         });
         rekapBulanCache = { cabang: c, ym, labelBln, isSkj: isSkjMode, tarif, staffSummary: Object.values(grup), absenRows };
       } catch {}
