@@ -201,12 +201,41 @@
     .staf-sys-kicker{font-size:10.5px;font-weight:700;color:var(--d);letter-spacing:.03em;text-transform:uppercase}
     .staf-live-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
     .staf-title-inline{margin:2px 0 0;font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;letter-spacing:.01em}
-    .staf-right-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .staf-nav-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;width:100%}
-    .staf-nav-pair .btn{justify-content:center;padding:6px 10px;font-size:11.5px}
-    .staf-clock-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#ffffff;border:1px solid #cbd5e1;font-size:11.5px;font-weight:600;color:#334155;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(15,23,42,.04)}
 
-    /* Menu halaman cabang ke bawah (1 kolom vertikal) */
+    /* Desktop/laptop: jam di paling kiri sejajar dengan tombol kanan */
+    .staf-right-meta{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex:1 1 360px;
+      min-width:260px
+    }
+    .staf-nav-pair{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:6px;
+      flex-wrap:wrap
+    }
+    .staf-nav-pair .btn{justify-content:center;padding:6px 11px;font-size:11.5px}
+    .staf-clock-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:5px 11px;
+      border-radius:999px;
+      background:#ffffff;
+      border:1px solid #cbd5e1;
+      font-size:11.5px;
+      font-weight:600;
+      color:#334155;
+      font-variant-numeric:tabular-nums;
+      box-shadow:0 1px 3px rgba(15,23,42,.04);
+      margin-right:auto
+    }
+
+    /* Menu halaman cabang ke bawah (1 kolom vertikal) & tulisan + icon di tengah */
     .staf-tabs-4{
       display:flex;
       flex-direction:column;
@@ -216,7 +245,8 @@
     }
     .staf-tabs-4 .btn{
       width:100%;
-      justify-content:flex-start;
+      justify-content:center;
+      align-items:center;
       gap:10px;
       padding:12px 14px;
       border-radius:11px;
@@ -224,7 +254,8 @@
       border:1px solid #cbd5e1;
       box-shadow:0 2px 6px rgba(15,23,42,.04);
       font-weight:600;
-      font-size:13px
+      font-size:13px;
+      text-align:center
     }
     .staf-tabs-4 .btn:hover{border-color:#94a3b8;background:#f8fafc;box-shadow:0 4px 10px rgba(15,23,42,.07)}
     .staf-tabs-4 .btn.active{background:#1e293b;color:#ffffff;border-color:#0f172a;box-shadow:0 4px 12px rgba(15,23,42,.16)}
@@ -236,8 +267,8 @@
 
     @media (max-width:640px){
       .staf-compact-top{flex-direction:column;align-items:stretch;gap:9px}
-      .staf-right-meta{width:100%;flex-direction:column;align-items:stretch;gap:8px}
-      .staf-clock-pill{width:100%;justify-content:center;font-size:11.5px;padding:6px 10px}
+      .staf-right-meta{width:100%;min-width:0;flex:none;flex-direction:column;align-items:stretch;gap:8px}
+      .staf-clock-pill{width:100%;justify-content:center;margin-right:0;font-size:11.5px;padding:6px 10px}
       .staf-nav-pair{display:flex;gap:6px;width:100%}
       .staf-nav-pair .btn{flex:1 1 0}
       .staf-tabs-4{gap:8px}
@@ -463,7 +494,7 @@
         <div class="staf-right-meta">
           <div class="staf-clock-pill"><span>🕒</span><span id="jamBerjalan">16 Desember 2026 · 00:00:00 WIB</span></div>
           <div class="staf-nav-pair">
-            <button type="button" class="btn btn-soft btn-xs" onclick="keBeranda()">← Beranda</button>
+            <button id="btnCabangBeranda" type="button" class="btn btn-soft btn-xs" onclick="keBeranda()">← Beranda</button>
             <button id="btnStafBack" type="button" class="btn btn-soft btn-xs" style="display:none" onclick="kembaliKeMenuCabang()">Kembali</button>
             <button type="button" class="btn btn-soft-danger btn-xs" onclick="kunciCabangAktif()">Keluar</button>
           </div>
@@ -1884,6 +1915,7 @@
       });
       if ($("stafDetailStage")) $("stafDetailStage").style.display = "none";
       if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "flex";
+      if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "inline-flex";
       if ($("btnStafBack")) $("btnStafBack").style.display = "none";
       syncMenuCabangIcons();
     }
@@ -1909,6 +1941,7 @@
       syncMenuCabangIcons();
       if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "none";
       if ($("stafDetailStage")) $("stafDetailStage").style.display = "block";
+      if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "none";
       if ($("btnStafBack")) $("btnStafBack").style.display = "inline-flex";
       ["Scan","Rekap","Jadwal","Cuti"].forEach(k => {
         $("st-"+k).classList.toggle("active", k===t);
@@ -1922,8 +1955,8 @@
       } else {
         await tutupKamera(); await hentikanKameraSelfie();
       }
-      if (t === "Rekap") muatRekapStaf();
-      if (t === "Jadwal") muatGridStaf();
+      if (t === "Rekap") await muatRekapStaf();
+      if (t === "Jadwal") await muatGridStaf();
       if (t === "Cuti") sinkronkanInfoPeraturanCuti(cabang);
     }
 
@@ -2054,8 +2087,14 @@
     async function muatRekapStaf() {
       $("thLogStaf").innerHTML = `<th>No</th><th>Tanggal</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
       try {
-        const r = await api(`v_rekap_absensi?tanggal=eq.${tglWib()}`);
-        const rows = (r.ok ? await r.json() : []).filter(x => cocokCabang(x, cabang));
+        const tgl = tglWib();
+        const r = await api(`v_rekap_absensi?tanggal=eq.${tgl}&_t=${Date.now()}`, { cache: "no-store" });
+        const rows = (r.ok ? await r.json() : []).filter(x => {
+          if (!cocokCabang(x, cabang)) return false;
+          const kd = normCode(x.id_staf || x.staff_code);
+          const tg = normDate(x.tanggal || tgl);
+          return !(kd && tg && isRowDihapusLokal(kd, tg));
+        });
         $("tbRekapStaf").innerHTML = rows.map((x, idx) => `<tr>
           <td>${idx + 1}</td>
           <td><span class="pill p-ket">${escAttr(normDate(x.tanggal))}</span></td>
