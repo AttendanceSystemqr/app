@@ -103,10 +103,14 @@
     .admin-menu-title{font-size:13px;font-weight:800;color:#0f172a}
     .admin-menu-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3}
 
+    .admin-active-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .admin-active-info{flex:1 1 auto;min-width:0}
     .admin-active-title{margin:0;font-size:14.5px;font-weight:800;color:#0f296b}
     .admin-active-desc{margin:3px 0 0;font-size:12px;color:#334155;line-height:1.4}
+    .admin-top-back-btn{flex-shrink:0;padding:7px 12px;font-size:12px;font-weight:700;background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
+    .admin-top-back-btn:hover{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
 
-    .admin-bottom-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+    .admin-bottom-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .admin-bottom-nav .btn{justify-content:center;padding:9px 10px;font-size:12px}
 
     .cuti-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -619,8 +623,13 @@
 
     <div id="adminDetailStage" style="display:none">
       <div class="card" style="padding:11px 16px">
-        <h2 id="adminMenuBannerTitle" class="admin-active-title">Jaringan &amp; IP</h2>
-        <p id="adminMenuBannerDesc" class="admin-active-desc"></p>
+        <div class="admin-active-head">
+          <div class="admin-active-info">
+            <h2 id="adminMenuBannerTitle" class="admin-active-title">Jaringan &amp; IP</h2>
+            <p id="adminMenuBannerDesc" class="admin-active-desc"></p>
+          </div>
+          <button type="button" class="btn btn-soft admin-top-back-btn" onclick="kembaliKeMenuAdmin()">← Menu Admin</button>
+        </div>
       </div>
 
       <div id="a-Jaringan" class="panel">
@@ -813,7 +822,6 @@
 
       <div class="card" style="padding:11px 14px">
         <div class="admin-bottom-nav">
-          <button type="button" class="btn btn-soft" onclick="kembaliKeMenuAdmin()">← Menu Admin</button>
           <button type="button" class="btn btn-soft" onclick="keBeranda()">← Beranda</button>
           <button type="button" class="btn btn-soft-danger" onclick="logoutAdmin()">Keluar Admin</button>
         </div>
@@ -1455,7 +1463,7 @@
       $("suksesCabangLabel").textContent = CAPSUP_CABANG[cabang] || labelCabang || cabang;
       $("suksesJudul").textContent = isPulang ? "Absen Pulang Berhasil!" : "Absensi Masuk Berhasil!";
       $("suksesPesan").textContent = isPulang ? (pesanServer || "Selamat pulang ke rumah indah dan hati-hati di perjalanan.") : (pesanServer || "Selamat bekerja dan semangat menjalankan tugas hari ini.");
-      $("suksesMeta").innerHTML = `<div><b>Staf:</b> ${escAttr(namaStafAktif||qrKode)}</div><div><b>Cabang:</b> ${escAttr(labelCabang||cabang)}</div><div><b>Lokasi:</b> ${escAttr(getLokasiAktif())}</div><div><b>Waktu:</b> ${escAttr(new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"}))} WIB</div>`;
+      $("suksesMeta").innerHTML = `<div><b>Staf:</b> ${escAttr(namaStafAktif||"-")}</div><div><b>Cabang:</b> ${escAttr(labelCabang||cabang)}</div><div><b>Lokasi:</b> ${escAttr(getLokasiAktif())}</div><div><b>Waktu:</b> ${escAttr(new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"}))} WIB</div>`;
       $("modalSuksesAbsen").classList.add("open");
       ucapkanPengumumanBandara(lastAnnouncementJenis);
     }
@@ -1495,8 +1503,8 @@
       const bCode = String(branchCode || rekapBulanCache.cabang || "").toUpperCase();
       const allowRehat = bCode === "SKJ";
       editTarget = { staffCode: normCode(staffCode), namaStaf, tanggal: normDate(tanggal), branchCode: bCode, allowRehat };
-      $("judulEditAbsen").textContent = `Edit Absen · ${namaStaf || staffCode}`;
-      $("infoEditAbsen").textContent = `${CAPSUP_CABANG[bCode] || bCode} · ID: ${staffCode} · Tanggal: ${normDate(tanggal)}`;
+      $("judulEditAbsen").textContent = `Edit Absen · ${namaStaf || "-"}`;
+      $("infoEditAbsen").textContent = `${CAPSUP_CABANG[bCode] || bCode} · Tanggal: ${normDate(tanggal)}`;
       $("editStatusPilihan").value = statusMode || "tidak_terlambat";
       $("wrapEditRehat").style.display = allowRehat ? "block" : "none";
       $("editRehatMenit").value = allowRehat ? Math.max(0, Number(rehatMenit || 0)) : 0;
@@ -1538,14 +1546,14 @@
       if (!isAdmin) return;
       const kd = normCode(staffCode), tgl = normDate(tanggal);
       if (!kd || !tgl) return;
-      if (!confirm(`Hapus data absensi ${namaStaf || kd} (${kd}) pada tanggal ${tgl}?`)) return;
+      if (!confirm(`Hapus data absensi ${namaStaf || "-"} pada tanggal ${tgl}?`)) return;
 
       const resRpc = await rpcAdmin("admin_delete_attendance", { p_staff_code: kd, p_attendance_date: tgl });
       if (resRpc?.ok) {
-        setBox("rekapAdminMsg", resRpc.pesan || `Data absen ${namaStaf || kd} (${tgl}) berhasil dihapus dari database.`, "ok");
+        setBox("rekapAdminMsg", resRpc.pesan || `Data absen ${namaStaf || "-"} (${tgl}) berhasil dihapus dari database.`, "ok");
       } else {
         tandaiRowDihapusLokal(kd, tgl);
-        setBox("rekapAdminMsg", `Data absen ${namaStaf || kd} (${tgl}) disembunyikan dari rekap.`, "ok");
+        setBox("rekapAdminMsg", `Data absen ${namaStaf || "-"} (${tgl}) disembunyikan dari rekap.`, "ok");
       }
       await muatRekapAdmin();
     }
@@ -1967,7 +1975,7 @@
       ctx.save(); if (isMirrored) { ctx.translate(w, 0); ctx.scale(-1, 1); } ctx.drawImage(sumberEl, 0, 0, w, h); ctx.restore();
       ctx.fillStyle = "rgba(15,23,42,.85)"; ctx.fillRect(0, h - 54, w, 54);
       ctx.fillStyle = "#fff"; ctx.font = "bold 13px Arial";
-      ctx.fillText(`${CAPSUP_CABANG[cabang]||labelCabang} | ${namaStafAktif||qrKode} | ${getLokasiAktif()}`, 12, h - 31);
+      ctx.fillText(`${CAPSUP_CABANG[cabang]||labelCabang} | ${namaStafAktif||"-"} | ${getLokasiAktif()}`, 12, h - 31);
       ctx.fillStyle = "#38bdf8"; ctx.fillText(new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB", 12, h - 12);
       return c;
     }
@@ -1988,11 +1996,11 @@
 
     async function verifikasiQrCabang(code) {
       const cleanCode = normCode(code);
-      if (!cleanCode || !qrMilikCabang(cleanCode, cabang)) { alert(`QR ${cleanCode||"-"} bukan milik ${labelCabang}.`); await bukaKamera(); return; }
+      if (!cleanCode || !qrMilikCabang(cleanCode, cabang)) { alert(`QR bukan milik ${labelCabang}.`); await bukaKamera(); return; }
       if (!ipPublik) await ambilIp();
       const d = await panggilRpcPublik("cek_status_absensi", {p_branch_code:cabang,p_staff_code:cleanCode,p_client_ip:ipPublik});
       if (!d?.status) { alert(d?.pesan||"QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
-      qrKode=cleanCode; namaStafAktif=String(d.nama||cleanCode).slice(0, 80);
+      qrKode=cleanCode; namaStafAktif=String(d.nama||"Staf").slice(0, 80);
       siapkanOpsiLokasiCabang(cabang);
       $("namaStafSaja").textContent=namaStafAktif;
       setTahapScanner("selfie");
@@ -2034,7 +2042,7 @@
         $("tbRekapStaf").innerHTML = rows.map((x, idx) => `<tr>
           <td>${idx + 1}</td>
           <td><span class="pill p-ket">${escAttr(normDate(x.tanggal))}</span></td>
-          <td><span class="pill p-ket">${escAttr(x.nama_staf||normCode(x.id_staf||x.staff_code))}</span></td>
+          <td><span class="pill p-ket">${escAttr(x.nama_staf||"-")}</span></td>
           <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td>
           <td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
           <td><span class="pill">${escAttr(x.status_shift||"-")}</span></td>
@@ -2075,20 +2083,20 @@
     function renderRekapBulanan() {
       const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
       const isSkjMode = rekapBulanCache.isSkj, showGaji = isSkjMode && rekapBulanCache.tarif > 0;
-      const matchQ = item => !q || String(item.nama_staf||"").toLowerCase().includes(q) || String(item.id_staf||"").toLowerCase().includes(q);
+      const matchQ = item => !q || String(item.nama_staf||"").toLowerCase().includes(q);
       const summaryFiltered = rekapBulanCache.staffSummary.filter(matchQ);
       const absenFiltered = rekapBulanCache.absenRows.filter(matchQ);
 
       $("thRekapPerStaf").innerHTML = isSkjMode
-        ? `<tr><th>No</th><th class="sticky-n">Nama Staf</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji ? `<th>Estimasi Gaji</th>` : ``}</tr>`
+        ? `<tr><th>No</th><th class="sticky-n">Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji ? `<th>Estimasi Gaji</th>` : ``}</tr>`
         : `<tr><th>No</th><th class="sticky-n">Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Uang Makan</th></tr>`;
 
       $("tbRekapPerStaf").innerHTML = summaryFiltered.map((st, idx) => {
         const gajiStr = rp(Math.round(Number((st.totalMenit / 60).toFixed(2)) * rekapBulanCache.tarif));
         return isSkjMode
-          ? `<tr><td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(st.nama_staf)}</span></td><td><span class="pill p-ket-mono">${escAttr(st.id_staf)}</span></td><td><span class="pill">${escAttr(rekapBulanCache.labelBln)}</span></td><td><span class="pill p-on">${st.hadir}</span></td><td><span class="pill ${st.telat>0?"p-on":""}">${st.telat}</span></td><td><span class="pill ${st.tap>0?"p-cuti":""}">${st.tap}</span></td><td><span class="pill p-ket">${fmtDurasi(st.totalMenit)}</span></td>${showGaji?`<td><span class="pill p-on">${escAttr(gajiStr)}</span></td>`:``}</tr>`
+          ? `<tr><td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(st.nama_staf)}</span></td><td><span class="pill">${escAttr(rekapBulanCache.labelBln)}</span></td><td><span class="pill p-on">${st.hadir}</span></td><td><span class="pill ${st.telat>0?"p-on":""}">${st.telat}</span></td><td><span class="pill ${st.tap>0?"p-cuti":""}">${st.tap}</span></td><td><span class="pill p-ket">${fmtDurasi(st.totalMenit)}</span></td>${showGaji?`<td><span class="pill p-on">${escAttr(gajiStr)}</span></td>`:``}</tr>`
           : `<tr><td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(st.nama_staf)}</span></td><td><span class="pill">${escAttr(rekapBulanCache.labelBln)}</span></td><td><span class="pill p-on">${st.hadir}</span></td><td><span class="pill ${st.telat>0?"p-on":""}">${st.telat}</span></td><td><span class="pill ${st.tap>0?"p-cuti":""}">${st.tap}</span></td><td><span class="pill p-ket">${escAttr(rp(Number(st.hadir||0)*UANG_MAKAN_HARIAN))}</span></td></tr>`;
-      }).join("") || `<tr><td colspan="${isSkjMode ? (showGaji?9:8) : 7}"><span class="pill">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</span></td></tr>`;
+      }).join("") || `<tr><td colspan="${isSkjMode ? (showGaji?8:7) : 7}"><span class="pill">Belum ada rekap staf pada ${escAttr(rekapBulanCache.labelBln)}.</span></td></tr>`;
 
       $("tbSemuaAbsenBulan").innerHTML = absenFiltered.map((r, idx) => {
         const durStr = r.menit > 0 ? fmtDurasi(r.menit) : "-";
@@ -2096,7 +2104,7 @@
         return `<tr>
           <td>${idx + 1}</td>
           <td><span class="pill p-ket">${escAttr(r.tanggal)}</span></td>
-          <td class="sticky-n"><span class="pill p-ket">${escAttr(r.nama_staf)}</span> <span class="pill p-ket-mono">${escAttr(r.id_staf)}</span></td>
+          <td class="sticky-n"><span class="pill p-ket">${escAttr(r.nama_staf)}</span></td>
           <td>${r.jam_masuk ? `<span class="pill">${escAttr(fmtJamMenit(r.jam_masuk))}</span>` : `<span class="pill">-</span>`}</td>
           <td>${r.jam_pulang ? `<span class="pill">${escAttr(fmtJamMenit(r.jam_pulang))}</span>` : `<span class="pill">-</span>`}</td>
           <td><span class="pill ${r.menit>0?"p-on":""}">${escAttr(durStr)}</span></td>
@@ -2115,21 +2123,21 @@
 
     function exportExcelRekapBulanan() {
       const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
-      const matchQ = item => !q || String(item.nama_staf||"").toLowerCase().includes(q) || String(item.id_staf||"").toLowerCase().includes(q);
+      const matchQ = item => !q || String(item.nama_staf||"").toLowerCase().includes(q);
       const summaryFiltered = rekapBulanCache.staffSummary.filter(matchQ), absenFiltered = rekapBulanCache.absenRows.filter(matchQ);
       if (!summaryFiltered.length && !absenFiltered.length) return alert("Tidak ada data untuk di-export.");
       const isSkjMode = rekapBulanCache.isSkj, showGaji = isSkjMode && rekapBulanCache.tarif > 0;
       const sumHead = isSkjMode
-        ? `<tr><th>No</th><th>Nama Staf</th><th>ID</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji?`<th>Estimasi Gaji</th>`:``}</tr>`
+        ? `<tr><th>No</th><th>Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Jam</th>${showGaji?`<th>Estimasi Gaji</th>`:``}</tr>`
         : `<tr><th>No</th><th>Nama Staf</th><th>Bulan</th><th>Hadir</th><th>Telat</th><th>TAP</th><th>Total Uang Makan</th></tr>`;
       const sumHtml = summaryFiltered.map((st, idx) => isSkjMode
-        ? `<tr><td>${idx+1}</td><td>${escExcel(st.nama_staf)}</td><td>${escExcel(st.id_staf)}</td><td>${escExcel(rekapBulanCache.labelBln)}</td><td>${st.hadir}</td><td>${st.telat}</td><td>${st.tap}</td><td>${fmtDurasi(st.totalMenit)}</td>${showGaji?`<td>${Math.round(Number((st.totalMenit/60).toFixed(2))*rekapBulanCache.tarif)}</td>`:``}</tr>`
+        ? `<tr><td>${idx+1}</td><td>${escExcel(st.nama_staf)}</td><td>${escExcel(rekapBulanCache.labelBln)}</td><td>${st.hadir}</td><td>${st.telat}</td><td>${st.tap}</td><td>${fmtDurasi(st.totalMenit)}</td>${showGaji?`<td>${Math.round(Number((st.totalMenit/60).toFixed(2))*rekapBulanCache.tarif)}</td>`:``}</tr>`
         : `<tr><td>${idx+1}</td><td>${escExcel(st.nama_staf)}</td><td>${escExcel(rekapBulanCache.labelBln)}</td><td>${st.hadir}</td><td>${st.telat}</td><td>${st.tap}</td><td>${Number(st.hadir||0)*UANG_MAKAN_HARIAN}</td></tr>`
       ).join("");
       const detHtml = absenFiltered.map((r, idx) =>
-        `<tr><td>${idx+1}</td><td>${escExcel(r.tanggal)}</td><td>${escExcel(r.nama_staf)}</td><td>${escExcel(r.id_staf)}</td><td>${r.jam_masuk?escExcel(fmtJamMenit(r.jam_masuk)):"-"}</td><td>${r.jam_pulang?escExcel(fmtJamMenit(r.jam_pulang)):"-"}</td><td>${r.menit>0?fmtDurasi(r.menit):"-"}</td><td>${escExcel(r.statusInfo.label)}</td><td>${escExcel(r.keterangan||"-")}</td><td>${escExcel(normalisasiUrlFoto(r.fotoUrl)||"-")}</td></tr>`
+        `<tr><td>${idx+1}</td><td>${escExcel(r.tanggal)}</td><td>${escExcel(r.nama_staf)}</td><td>${r.jam_masuk?escExcel(fmtJamMenit(r.jam_masuk)):"-"}</td><td>${r.jam_pulang?escExcel(fmtJamMenit(r.jam_pulang)):"-"}</td><td>${r.menit>0?fmtDurasi(r.menit):"-"}</td><td>${escExcel(r.statusInfo.label)}</td><td>${escExcel(r.keterangan||"-")}</td><td>${escExcel(normalisasiUrlFoto(r.fotoUrl)||"-")}</td></tr>`
       ).join("");
-      downloadXls(`<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead>${sumHead}</thead><tbody>${sumHtml}</tbody></table><br/><table border="1"><thead><tr><th>No</th><th>Tanggal</th><th>Nama Staf</th><th>ID</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th><th>Link Foto</th></tr></thead><tbody>${detHtml}</tbody></table></body></html>`, `Rekap_${rekapBulanCache.cabang}_${rekapBulanCache.ym || BULAN_MULAI_DROPDOWN}.xls`);
+      downloadXls(`<html><head><meta charset="UTF-8"/></head><body><table border="1"><thead>${sumHead}</thead><tbody>${sumHtml}</tbody></table><br/><table border="1"><thead><tr><th>No</th><th>Tanggal</th><th>Nama Staf</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th><th>Link Foto</th></tr></thead><tbody>${detHtml}</tbody></table></body></html>`, `Rekap_${rekapBulanCache.cabang}_${rekapBulanCache.ym || BULAN_MULAI_DROPDOWN}.xls`);
     }
 
     async function muatRekapAdmin() {
@@ -2165,14 +2173,14 @@
         staffList.forEach(s => {
           const kd = normCode(s.staff_code);
           staffIdToCode[normStaffId(s.id)] = kd;
-          if (kd) grup[kd] = { id_staf: kd, nama_staf: s.full_name || kd, hadir: 0, telat: 0, tap: 0, totalMenit: 0 };
+          if (kd) grup[kd] = { id_staf: kd, nama_staf: s.full_name || "-", hadir: 0, telat: 0, tap: 0, totalMenit: 0 };
         });
         (logRows || []).forEach(l => { const kd = staffIdToCode[normStaffId(l.staff_id)]; if (kd) dbLogMap[`${kd}_${toYmd(l.attendance_date)}`] = l; });
         const absenRows = [];
         rawRows.forEach(x => {
           const kd = normCode(x.id_staf || x.staff_code), tg = toYmd(x.tanggal);
           if (!kd || !tg || isRowDihapusLokal(kd, tg)) return;
-          const nama = x.nama_staf || x.full_name || grup[kd]?.nama_staf || kd;
+          const nama = x.nama_staf || x.full_name || grup[kd]?.nama_staf || "-";
           grup[kd] ||= { id_staf: kd, nama_staf: nama, hadir: 0, telat: 0, tap: 0, totalMenit: 0 };
           const kor = getKoreksiRow(kd, tg), dbLog = dbLogMap[`${kd}_${tg}`], jm = x.jam_masuk, jp = x.jam_pulang;
           const rm = isSkjMode ? Math.max(0, Number(kor?.rehat_menit ?? dbLog?.break_minutes ?? 0)) : 0;
@@ -2332,7 +2340,7 @@
         const nxt = (curClean === "-" || idx === -1) ? seq[0] : seq[(idx + 1) % seq.length];
         const ymd = toYmd(workDate), sidNorm = normStaffId(staffId);
         const stafObj = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === sidNorm);
-        const namaStaf = stafObj?.full_name || stafObj?.staff_code || staffId;
+        const namaStaf = stafObj?.full_name || "-";
         const data = await rpcAdmin("admin_upsert_schedules", { p_rows: [{ staff_id: staffId, work_date: ymd, shift_code: nxt }] });
         if (data?.ok) {
           const prevMap = gridAdminCache.map || {}, prevStaffRow = { ...(prevMap[sidNorm] || {}) };
@@ -2363,7 +2371,7 @@
 
       const nonMakanCodes = new Set(["OFF", "CUTI", "CD", "CL", "CN", "-"]);
       const sourceStaff = data.staff || [];
-      const filteredStaff = isStaffSearchMode ? sourceStaff.filter(s => String(s.full_name||s.staff_code||"").toLowerCase().includes(q)) : sourceStaff;
+      const filteredStaff = isStaffSearchMode ? sourceStaff.filter(s => String(s.full_name||"").toLowerCase().includes(q)) : sourceStaff;
 
       const body = filteredStaff.map((s, idx) => {
         const sid = normStaffId(s.id), kd = normCode(s.staff_code);
@@ -2383,7 +2391,7 @@
         }
         const trCls = (!isStaffSearchMode && isAkhirGrupJadwal(s, idx, filteredStaff.length, bCode)) ? ` class="grp-sep"` : "";
         if (isStaffSearchMode) {
-          return `<tr${trCls}><td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||s.staff_code||"-")}</span></td>${cells}</tr>`;
+          return `<tr${trCls}><td>${idx+1}</td><td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||"-")}</span></td>${cells}</tr>`;
         }
         const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
         const totalCutiTerpakai = Math.max(Number((data.cutiTerpakaiPeriode||{})[sid]||0), cutiGridBulan);
@@ -2391,7 +2399,7 @@
         const totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
         return `<tr${trCls}>
           <td>${idx+1}</td>
-          <td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||s.staff_code||"-")}</span></td>
+          <td class="sticky-n"><span class="pill p-ket">${escAttr(s.full_name||"-")}</span></td>
           <td><span class="pill p-cuti">${sisaCuti} hr</span></td>
           <td><span class="pill ${totalTelat>0?"p-on":""}">${totalTelat}x</span></td>
           ${hideMakan ? "" : `<td><span class="pill p-ket">${escAttr(rp(hariUangMakan * UANG_MAKAN_HARIAN))}</span></td>`}
@@ -2484,9 +2492,8 @@
           const div = document.createElement("div"); div.className = "qr-item";
           const qBox = document.createElement("div"); qBox.id = "q-" + i;
           const logoWrap = document.createElement("div"); logoWrap.style.cssText = "display:flex;justify-content:center;width:100%"; logoWrap.innerHTML = renderBranchLogoBadge(b);
-          const namaEl = document.createElement("div"); namaEl.style.cssText = "font-weight:700;margin-top:4px"; namaEl.textContent = s.full_name || s.staff_code;
-          const kodeEl = document.createElement("div"); kodeEl.style.cssText = "font-size:12px;color:var(--muted)"; kodeEl.textContent = s.staff_code;
-          div.append(logoWrap, namaEl, kodeEl, qBox); g.appendChild(div);
+          const namaEl = document.createElement("div"); namaEl.style.cssText = "font-weight:700;margin-top:4px"; namaEl.textContent = s.full_name || "-";
+          div.append(logoWrap, namaEl, qBox); g.appendChild(div);
           new QRCode(qBox, { text: s.staff_code, width: 128, height: 128 });
         });
       } catch { $("qrInfo").textContent = "Gagal memuat daftar QR staf."; }
