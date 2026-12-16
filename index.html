@@ -256,7 +256,7 @@
       .rekap-section-title{flex-direction:column;align-items:flex-start;gap:2px}
     }
 
-    /* Tabel & Sticky Header Aman Saat Digeser Kiri/Kanan (Kolom Nama Selalu di Atas Saat Digeser) */
+    /* Tabel, Scrollbar Besar & Sticky Header Aman Saat Digeser Kiri/Kanan */
     .tbl-wrap{
       overflow:auto;
       margin-top:6px;
@@ -265,8 +265,14 @@
       background:#ffffff;
       -webkit-overflow-scrolling:touch;
       position:relative;
-      isolation:isolate
+      isolation:isolate;
+      scrollbar-width:thick;
+      scrollbar-color:#475569 #e2e8f0
     }
+    .tbl-wrap::-webkit-scrollbar{width:14px;height:14px}
+    .tbl-wrap::-webkit-scrollbar-track{background:#e2e8f0;border-radius:8px}
+    .tbl-wrap::-webkit-scrollbar-thumb{background:#475569;border-radius:8px;border:3px solid #e2e8f0;min-width:48px}
+    .tbl-wrap::-webkit-scrollbar-thumb:hover{background:#1d4ed8}
     .tbl-scroll-y{max-height:430px}
     .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;z-index:15;height:30px}
     .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:30px;z-index:15;height:30px}
@@ -337,7 +343,7 @@
     .modal.open,.foto-modal.open,.sukses-modal.open{display:flex}
     .modal-box{background:#fff;padding:18px;border-radius:12px;max-width:400px;width:100%;border:1px solid var(--border)}
     .foto-box{position:relative;background:#0f172a;padding:14px;border-radius:12px;max-width:640px;width:100%}
-    .foto-box img{width:100%;max-height:76vh;object-fit:contain;border-radius:8px;display:block}
+    .foto-box img{width:100%;max-height:76vh;object-fit:contain;border-radius:8px;display:block;background:#1e293b}
     .foto-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
     .foto-close:hover{background:#dc2626}
     .foto-caption{color:#e2e8f0;font-size:12px;margin-top:10px;text-align:center}
@@ -737,6 +743,8 @@
             </div>
           </div>
 
+          <div id="rekapAdminMsg" class="box" style="display:none"></div>
+
           <div class="rekap-section-title">
             <span>Rekap Staf Per Bulan</span>
             <span class="card-desc" id="infoRingkasanBulan" style="margin:0">-</span>
@@ -754,7 +762,7 @@
               <thead>
                 <tr>
                   <th>No</th><th>Tanggal</th><th class="sticky-n">Nama Staf</th><th>Masuk</th><th>Pulang</th>
-                  <th>Durasi</th><th>Status</th><th>Keterangan</th><th>Foto</th><th>Edit</th>
+                  <th>Durasi</th><th>Status</th><th>Keterangan</th><th>Foto</th><th>Edit</th><th>Hapus</th>
                 </tr>
               </thead>
               <tbody id="tbSemuaAbsenBulan"></tbody>
@@ -892,7 +900,7 @@
     const SUPABASE_URL = "https://oghwpbdwszzmzahubzdb.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_n-ZSZIV0X583sTuy7zDqkw_hwCCaRev";
     const BUCKET = "selfie-absensi", CS_WA_NUMBER = "6287870967674";
-    const STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1", ADMIN_SESS_KEY = "adm_sess_v1";
+    const STORAGE_KOREKSI_KEY = "abs_koreksi_admin_v1", STORAGE_HAPUS_KEY = "abs_hapus_admin_v1", ADMIN_SESS_KEY = "adm_sess_v1";
     const MAX_SELFIE_BYTES = 2.5 * 1024 * 1024;
     const KUOTA_CUTI_AWAL = 12, UANG_MAKAN_HARIAN = 35000;
     const BULAN_MULAI_DROPDOWN = "2026-12", BULAN_AKHIR_DROPDOWN = "2027-12";
@@ -906,7 +914,7 @@
     const ADMIN_MENU_META = {
       Jaringan: { title: "Jaringan & IP", desc: "Atur mode akses jaringan cabang (IP kantor / publik), perbarui IP Wi-Fi aktif, dan kelola daftar Wi-Fi." },
       Jadwal: { title: "Jadwal Bulanan", desc: "Atur dan isi jadwal shift bulanan staf per cabang menggunakan klik sel atau kuas blok tanggal." },
-      Rekap: { title: "Rekap & Jam Kerja", desc: "Lihat rekap bulanan per staf, rincian absen masuk & pulang, koreksi admin, dan export Excel." },
+      Rekap: { title: "Rekap & Jam Kerja", desc: "Lihat rekap bulanan per staf, rincian absen masuk & pulang, koreksi admin, hapus data testing, dan export Excel." },
       Akses: { title: "Reset Password", desc: "Atur atau reset username dan password login cabang pada tabel app_users." },
       Qr: { title: "QR Code Cabang", desc: "Tampilkan atau cetak QR Code staf aktif per cabang." }
     };
@@ -934,11 +942,28 @@
     const normCode = v => String(v || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
     const normStaffId = v => String(v || "").trim().toLowerCase();
     const normDate = v => String(v || "").slice(0, 10);
-    const ambilFotoRow = row => row?.foto_selfie || row?.foto_url || row?.selfie_url || row?.photo_url || row?.selfie || row?.foto || "";
     const normNamaStaf = n => String(n || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const fmtJamMenit = val => { if(!val)return"-"; const m=String(val).trim().match(/^(\d{1,2}):(\d{2})/); return m?`${m[1].padStart(2,"0")}:${m[2]}`:String(val); };
     const fmtDurasi = min => { const m=Math.max(0,Math.round(Number(min)||0)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
     const namaBulanYm = ym => { const [y,m]=String(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
+
+    function normalisasiUrlFoto(rawVal) {
+      const s = String(rawVal || "").trim();
+      if (!s || s === "-" || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      const cleanedPath = s.replace(/^\/+/, "").replace(new RegExp(`^${BUCKET}/`, "i"), "");
+      return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${cleanedPath}`;
+    }
+
+    function ambilFotoRow(row) {
+      if (!row || typeof row !== "object") return "";
+      const keys = ["foto_selfie", "foto_url", "selfie_url", "photo_url", "foto", "selfie", "photo", "storage_path", "image_path"];
+      for (const k of keys) {
+        const u = normalisasiUrlFoto(row[k]);
+        if (u) return u;
+      }
+      return "";
+    }
 
     function buatTokenAcakAman() {
       try {
@@ -1398,6 +1423,15 @@
     const ambilSemuaKoreksi = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KOREKSI_KEY)||"{}")||{}; } catch { return {}; } };
     const getKoreksiRow = (code, tgl) => ambilSemuaKoreksi()[`${normCode(code)}_${normDate(tgl)}`] || null;
 
+    const ambilDaftarHapusLokal = () => { try { return JSON.parse(localStorage.getItem(STORAGE_HAPUS_KEY)||"{}")||{}; } catch { return {}; } };
+    const simpanDaftarHapusLokal = obj => { try { localStorage.setItem(STORAGE_HAPUS_KEY, JSON.stringify(obj||{})); } catch {} };
+    const isRowDihapusLokal = (code, tgl) => Boolean(ambilDaftarHapusLokal()[`${normCode(code)}_${normDate(tgl)}`]);
+    const tandaiRowDihapusLokal = (code, tgl) => {
+      const m = ambilDaftarHapusLokal();
+      m[`${normCode(code)}_${normDate(tgl)}`] = true;
+      simpanDaftarHapusLokal(m);
+    };
+
     function bukaEditAbsen(staffCode, namaStaf, tanggal, rehatMenit = 0, keterangan = "", statusMode = "tidak_terlambat", branchCode = "") {
       if (!isAdmin) return;
       const bCode = String(branchCode || rekapBulanCache.cabang || "").toUpperCase();
@@ -1440,6 +1474,22 @@
       localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all));
       await rpcAdmin("admin_koreksi_absensi", { p_staff_code: editTarget.staffCode, p_attendance_date: editTarget.tanggal, p_status_mode: "asli", p_keterangan: "", p_rehat_menit: 0 });
       tutupEditAbsen(); await muatRekapAdmin();
+    }
+
+    async function hapusBarisAbsenAdmin(staffCode, namaStaf, tanggal) {
+      if (!isAdmin) return;
+      const kd = normCode(staffCode), tgl = normDate(tanggal);
+      if (!kd || !tgl) return;
+      if (!confirm(`Hapus data absensi ${namaStaf || kd} (${kd}) pada tanggal ${tgl}?`)) return;
+
+      const resRpc = await rpcAdmin("admin_delete_attendance", { p_staff_code: kd, p_attendance_date: tgl });
+      if (resRpc?.ok) {
+        setBox("rekapAdminMsg", resRpc.pesan || `Data absen ${namaStaf || kd} (${tgl}) berhasil dihapus dari database.`, "ok");
+      } else {
+        tandaiRowDihapusLokal(kd, tgl);
+        setBox("rekapAdminMsg", `Data absen ${namaStaf || kd} (${tgl}) disembunyikan dari rekap (RPC admin_delete_attendance belum aktif di database).`, "ok");
+      }
+      await muatRekapAdmin();
     }
 
     function getAuthCabangObj(bCode) {
@@ -1506,15 +1556,33 @@
     }
 
     function bukaFoto(url, caption = "") {
-      if (!isSafeUrl(url)) return;
-      $("fotoBesarImg").src = url;
+      const safeUrl = normalisasiUrlFoto(url);
+      if (!isSafeUrl(safeUrl)) {
+        alert("URL foto selfie tidak tersedia atau belum tersimpan di database.");
+        return;
+      }
+      $("fotoBesarImg").onload = null;
+      $("fotoBesarImg").onerror = () => {
+        $("fotoCaption").textContent = `${caption || "Foto Selfie"} · Gagal memuat gambar (cek izin bucket ${BUCKET} di Supabase).`;
+      };
       $("fotoCaption").textContent = caption || "Foto Selfie Absensi";
+      $("fotoBesarImg").src = safeUrl;
       $("modalFoto").classList.add("open");
     }
-    const tutupFoto = () => { $("modalFoto").classList.remove("open"); $("fotoBesarImg").src = ""; };
-    const renderFotoAdminCell = (url, nama, tgl) => (!url || !isSafeUrl(url))
-      ? `<span class="pill">-</span>`
-      : `<button type="button" class="thumb-btn" title="Klik untuk memperbesar foto" onclick="bukaFoto('${escAttr(url)}','${escAttr(`${nama||"-"} · ${tgl||""}`)}')"><img src="${escAttr(url)}" alt="Selfie ${escAttr(nama||"Staf")}" loading="lazy" /></button>`;
+    const tutupFoto = () => {
+      $("fotoBesarImg").onload = null;
+      $("fotoBesarImg").onerror = null;
+      $("modalFoto").classList.remove("open");
+      $("fotoBesarImg").src = "";
+    };
+    const renderFotoAdminCell = (url, nama, tgl) => {
+      const safeUrl = normalisasiUrlFoto(url);
+      if (!safeUrl || !isSafeUrl(safeUrl)) return `<span class="pill">-</span>`;
+      const cap = `${nama || "-"} · ${tgl || ""}`;
+      return `<button type="button" class="thumb-btn" title="Klik untuk memperbesar foto" onclick="bukaFoto('${escAttr(safeUrl)}','${escAttr(cap)}')">` +
+        `<img src="${escAttr(safeUrl)}" alt="Selfie ${escAttr(nama||"Staf")}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'color:#e2e8f0;font-size:10px;font-weight:700\\'>Foto</span>'" />` +
+        `</button>`;
+    };
 
     document.addEventListener("keydown", e => { if(e.key==="Escape"){ tutupFoto(); tutupLogin(); tutupLoginCabang(); tutupEditAbsen(); tutupNotifSukses(); } });
 
@@ -1970,8 +2038,9 @@
           <td>${ketText}</td>
           <td>${renderFotoAdminCell(r.fotoUrl, r.nama_staf, r.tanggal)}</td>
           <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(r.id_staf)}','${escAttr(r.nama_staf)}','${escAttr(r.tanggal)}',${Number(r.rehat_menit||0)},'${escAttr(r.keterangan||"")}','${escAttr(r.statusMode||"asli")}','${escAttr(rekapBulanCache.cabang)}')">Edit</button></td>
+          <td><button type="button" class="btn btn-a btn-xs" onclick="hapusBarisAbsenAdmin('${escAttr(r.id_staf)}','${escAttr(r.nama_staf)}','${escAttr(r.tanggal)}')">Hapus</button></td>
         </tr>`;
-      }).join("") || `<tr><td colspan="10"><span class="pill">Belum ada data absen masuk/pulang pada ${escAttr(rekapBulanCache.labelBln)}.</span></td></tr>`;
+      }).join("") || `<tr><td colspan="11"><span class="pill">Belum ada data absen masuk/pulang pada ${escAttr(rekapBulanCache.labelBln)}.</span></td></tr>`;
 
       if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${CAPSUP_CABANG[rekapBulanCache.cabang] || rekapBulanCache.cabang} · ${rekapBulanCache.labelBln} (${summaryFiltered.length} staf)`;
       if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${absenFiltered.length} catatan absen`;
@@ -2010,7 +2079,7 @@
         const activeStaff = (stRes.ok ? await stRes.json() : []).filter(s => s.is_active !== false);
         const fStaff = activeStaff.filter(s => (bId && String(s.branch_id) === String(bId)) || cocokCabang(s, c));
         const staffList = fStaff.length ? fStaff : activeStaff.filter(s => cocokCabang(s, c));
-        const logUrl = `attendance_logs?select=staff_id,attendance_date,is_late,result_label,admin_note,break_minutes${bId ? `&branch_id=eq.${bId}` : ""}&attendance_date=gte.${d1}&attendance_date=lte.${d2}`;
+        const logUrl = `attendance_logs?select=*${bId ? `&branch_id=eq.${bId}` : ""}&attendance_date=gte.${d1}&attendance_date=lte.${d2}`;
         const [rkRes, lgRes] = await Promise.all([
           api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc`),
           api(logUrl)
@@ -2027,7 +2096,7 @@
         const absenRows = [];
         rawRows.forEach(x => {
           const kd = normCode(x.id_staf || x.staff_code), tg = toYmd(x.tanggal);
-          if (!kd || !tg) return;
+          if (!kd || !tg || isRowDihapusLokal(kd, tg)) return;
           const nama = x.nama_staf || x.full_name || grup[kd]?.nama_staf || kd;
           grup[kd] ||= { id_staf: kd, nama_staf: nama, hadir: 0, telat: 0, tap: 0, totalMenit: 0 };
           const kor = getKoreksiRow(kd, tg), dbLog = dbLogMap[`${kd}_${tg}`], jm = x.jam_masuk, jp = x.jam_pulang;
@@ -2035,7 +2104,8 @@
           const ket = kor?.keterangan ?? dbLog?.admin_note ?? x.keterangan ?? x.catatan ?? x.notes ?? "";
           const rawStatus = dbLog?.result_label || x.status_shift;
           const statusMode = kor?.status_mode || (dbLog && dbLog.is_late === false && /terlambat|telat/i.test(String(x.status_shift||"")) ? "tidak_terlambat" : "asli");
-          const menit = hitungMenitKerja(jm, jp, rm), statusInfo = formatStatusAbsenBulanan(jm, jp, rawStatus, statusMode), fotoUrl = ambilFotoRow(x);
+          const menit = hitungMenitKerja(jm, jp, rm), statusInfo = formatStatusAbsenBulanan(jm, jp, rawStatus, statusMode);
+          const fotoUrl = ambilFotoRow(x) || ambilFotoRow(dbLog);
           if (isHadirSahRow(jm, statusInfo.label, statusMode)) grup[kd].hadir += 1;
           if (statusInfo.isLate) grup[kd].telat += 1;
           if (statusInfo.isTap) grup[kd].tap += 1;
