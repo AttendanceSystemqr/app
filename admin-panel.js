@@ -1,245 +1,233 @@
-/* admin-panel.js - Modul Panel Admin QR Code Attendance System (Versi Lengkap - Sinkron Supabase) */
-document.addEventListener("mouseup", () => {
-  if (typeof isDraggingKuas !== "undefined" && isDraggingKuas && typeof selesaiDragSel === "function") {
-    selesaiDragSel();
-  }
-});
+/* =========================================================
+   admin-panel.js
+   Terintegrasi dengan index.html (QR Code Attendance System)
+   ========================================================= */
 
-function muatAuditLog() {
-  try { return JSON.parse(localStorage.getItem(AUDIT_LOG_KEY) || "[]") || []; } catch { return []; }
-}
-
-function catatAuditEdit(kategori, target, detail) {
-  const pelaku = getPelakuEdit();
-  const entry = { waktu: waktuWibSingkat(), pelaku, kategori, target, detail };
-  const list = [entry, ...muatAuditLog()].slice(0, 60);
-  try { localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(list)); } catch {}
-  renderAuditLogJadwal();
-  return entry;
-}
-
-function renderAuditLogJadwal() {
-  const box = $("logPerubahanJadwal");
-  if (!box) return;
-  const items = muatAuditLog().filter(x => x.kategori === "Jadwal").slice(0, 8);
-  if (!items.length) {
-    box.innerHTML = `<b>Log Perubahan Jadwal:</b> Belum ada perubahan tercatat pada sesi ini.`;
+function keAdmin() {
+  if (isAdmin && adminSession?.username && adminSession?.password) {
+    tampilkanPanelAdmin();
     return;
   }
-  box.innerHTML = `<b>Log Perubahan Jadwal (Siapa yang Edit):</b>` + items.map(it =>
-    `<div class="audit-item"><b>${escAttr(it.pelaku)}</b> mengubah | <b>${escAttr(it.target)}</b> | <b>${escAttr(it.detail)}</b> · <span style="color:#64748b">${escAttr(it.waktu)} WIB</span></div>`
-  ).join("");
-}
-function getEditorAbsenLabel(kd, tg) {
-  const hit = muatAuditLog().find(x => x.kategori === "Absensi" && x.target === `${normCode(kd)}_${normDate(tg)}`);
-  return hit ? `${hit.pelaku}` : "-";
-}
-
-function sinkronkanLabelTombolDashboard() {
-  document.querySelectorAll("[data-btn-dashboard], #btnPanelAdmin, #btnKeAdmin").forEach(el => {
-    if (el && el.tagName === "BUTTON") el.textContent = "Dashboard";
-  });
-}
-
-function terapkanHakAksesUiAdmin() {
-  sinkronkanLabelTombolDashboard();
-  const full = punyaAksesPenuhAdmin();
-  const u = adminSession?.username || "Admin";
-  if ($("infoHakAksesAdmin")) {
-    $("infoHakAksesAdmin").textContent = full
-      ? `Login: ${u} · Hak Akses Penuh`
-      : `Login: ${u} · Hak Akses Terbatas (Hanya Jaringan & IP)`;
-  }
-  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr"].forEach(k => {
-    const card = $("admCard-" + k);
-    if (!card) return;
-    const allowed = bolehAksesMenuAdmin(k);
-    card.disabled = !allowed;
-    card.classList.toggle("locked-menu", !allowed);
-    card.title = allowed ? "" : "Menu terkunci untuk user admin ini (hanya Jaringan & IP)";
-  });
-}
-
-function refreshGridAdminView(bCode = "") {
-  const b = bCode || gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
-  const { h, body } = renderGridHtml(gridAdminCache, true, b);
-  if ($("thGridAdmin")) $("thGridAdmin").innerHTML = h;
-  if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body;
-  renderAuditLogJadwal();
-}
-
-async function muatSemuaThumbnailRekap() {
-  const imgs = Array.from(document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]"));
-  await Promise.all(imgs.map(async img => {
-    const signedUrl = await ambilSignedUrlFoto(img.getAttribute("data-foto-raw") || "", 3600);
-    if (isSafeUrl(signedUrl)) {
-      img.onerror = () => {
-        img.style.display = "none";
-        if (img.parentElement) img.parentElement.innerHTML = `<span style="color:#e2e8f0;font-size:10px;font-weight:700">Foto</span>`;
-      };
-      img.src = signedUrl;
-    } else if (img.parentElement) {
-      img.parentElement.innerHTML = `<span style="color:#e2e8f0;font-size:10px;font-weight:700">Foto</span>`;
-    }
-  }));
-}
-
-function kembaliKeMenuAdmin() {
-  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr"].forEach(k => {
-    const p = $("a-" + k);
-    if (p) p.classList.remove("active");
-  });
-  if ($("adminDetailStage")) $("adminDetailStage").style.display = "none";
-  if ($("adminMenuHub")) $("adminMenuHub").style.display = "block";
-  terapkanHakAksesUiAdmin();
-  setTema("");
-}
-
-async function keAdmin() {
-  sinkronkanLabelTombolDashboard();
-  if (!isAdmin) {
-    if ($("inUser")) $("inUser").value = "";
-    if ($("inPass")) $("inPass").value = "";
-    if ($("loginErr")) $("loginErr").style.display = "none";
-    resetPassInputs();
-    if ($("modalLogin")) $("modalLogin").classList.add("open");
+  const saved = muatSesiAdminMemori();
+  if (saved?.username && saved?.password) {
+    isAdmin = true;
+    adminSession = saved;
+    tampilkanPanelAdmin();
     return;
   }
-  await tutupKamera();
-  await hentikanKameraSelfie();
-  setTema("");
-  showScr("scrAdmin");
-  kembaliKeMenuAdmin();
-  siapkanSemuaDropdownBulan(BULAN_MULAI_DROPDOWN);
-  if (!ipPublik) await ambilIp();
-  tampilkanIpKeUi();
+  $("inUser").value = "";
+  $("inPass").value = "";
+  $("loginErr").style.display = "none";
+  resetPassInputs();
+  $("modalLogin").classList.add("open");
+  setTimeout(() => $("inUser").focus(), 50);
 }
 
 async function loginAdmin() {
-  const u = $("inUser").value.trim();
-  const p = $("inPass").value;
-  const e = $("loginErr");
-  e.style.display = "none";
+  const u = ($("inUser").value || "").trim();
+  const p = $("inPass").value || "";
+  const errEl = $("loginErr");
+  errEl.style.display = "none";
+
   if (!u || !p) {
-    e.style.display = "block";
-    e.textContent = "Username dan password wajib diisi.";
+    errEl.style.display = "block";
+    errEl.textContent = "Username dan password wajib diisi.";
     return;
   }
+
   const data = await panggilRpcPublik("verifikasi_login_app", {
     p_username: u,
     p_password: p,
-    p_scope: "admin",
-    p_branch_code: null
+    p_scope: "admin"
   });
+
   if (data?.ok) {
     isAdmin = true;
     simpanSesiAdminMemori(data.username || u, p, data.role || "");
-    perbaruiBadgeCabang();
     tutupLogin();
-    await keAdmin();
+    perbaruiBadgeCabang();
+    tampilkanPanelAdmin();
   } else {
-    e.style.display = "block";
-    e.textContent = data?.pesan || "Username atau password salah.";
+    errEl.style.display = "block";
+    errEl.textContent = data?.pesan || "Username atau password admin salah.";
   }
 }
 
-async function bukaMenuAdmin(t) {
-  if (!isAdmin) return keAdmin();
-  if (!bolehAksesMenuAdmin(t)) {
-    return alert("Akun admin ini hanya memiliki hak akses ke menu Jaringan & IP.");
+function terapkanHakAksesUiAdmin() {
+  const penuh = punyaAksesPenuhAdmin();
+  const infoEl = $("infoHakAksesAdmin");
+  if (infoEl) {
+    const uname = adminSession?.username || "admin";
+    infoEl.textContent = penuh
+      ? `Hak akses penuh (${uname})`
+      : `Hak akses terbatas: Jaringan & IP (${uname})`;
   }
 
-  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr"].forEach(k => {
-    const p = $("a-" + k);
-    if (p) p.classList.toggle("active", k === t);
+  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage"].forEach(k => {
+    const card = $(`admCard-${k}`);
+    if (!card) return;
+    const boleh = bolehAksesMenuAdmin(k);
+    card.classList.toggle("locked-menu", !boleh);
+    card.disabled = !boleh;
   });
+}
+
+function tampilkanPanelAdmin() {
+  showScr("scrAdmin");
+  terapkanHakAksesUiAdmin();
+  kembaliKeMenuAdmin();
+}
+
+function kembaliKeMenuAdmin() {
+  if ($("adminMenuHub")) $("adminMenuHub").style.display = "block";
+  if ($("adminDetailStage")) $("adminDetailStage").style.display = "none";
+  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage"].forEach(k => {
+    $(`a-${k}`)?.classList.remove("active");
+  });
+}
+
+async function bukaMenuAdmin(menuKey) {
+  if (!bolehAksesMenuAdmin(menuKey)) {
+    alert("Akun ini hanya memiliki akses ke menu Jaringan & IP.");
+    return;
+  }
 
   if ($("adminMenuHub")) $("adminMenuHub").style.display = "none";
   if ($("adminDetailStage")) $("adminDetailStage").style.display = "block";
 
-  const meta = (typeof ADMIN_MENU_META !== "undefined" && ADMIN_MENU_META[t]) || { title: t, desc: "" };
+  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage"].forEach(k => {
+    $(`a-${k}`)?.classList.toggle("active", k === menuKey);
+  });
+
+  const meta = ADMIN_MENU_META[menuKey] || { title: menuKey, desc: "" };
   if ($("adminMenuBannerTitle")) $("adminMenuBannerTitle").textContent = meta.title;
   if ($("adminMenuBannerDesc")) $("adminMenuBannerDesc").textContent = meta.desc;
 
-  if (t === "Jaringan") {
+  if (menuKey === "Jaringan") {
     await muatCabang();
     await refreshIpTerdeteksi();
     await muatDaftarWifiCabang();
-  } else if (t === "Jadwal") {
+  } else if (menuKey === "Jadwal") {
+    isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN);
+    renderKuasToolbar();
     await onFilterGridAdminChange();
-  } else if (t === "Rekap") {
+  } else if (menuKey === "Rekap") {
+    isiSelectBulan("fBulanSelect", $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN);
     await muatRekapAdmin();
-  } else if (t === "Akses") {
-    isiFormKredensialCabang();
-  } else if (t === "Qr") {
+  } else if (menuKey === "Akses") {
+    await isiFormKredensialCabang();
+  } else if (menuKey === "Qr") {
     await buatQrCabang();
+  } else if (menuKey === "Storage") {
+    await muatStatusStorage();
   }
 }
 
 /* =========================================================
-- 1. MENU JARINGAN & IP
-- ========================================================= */
+   1. JARINGAN & IP
+   ========================================================= */
 async function togglePublik(bCode, nextAllowPublic) {
-  const res = await rpcAdmin("admin_toggle_branch_public_ip", {
+  const res = await rpcAdmin("admin_toggle_public_ip", {
     p_branch_code: bCode,
     p_allow_public_ip: Boolean(nextAllowPublic)
   });
   if (res?.ok === false) {
-    setBox("modeMsg", res.pesan || "Gagal mengubah mode jaringan.", "err");
-    return;
+    // Fallback REST jika RPC belum dibuat
+    try {
+      const r = await api(`branches?code=eq.${encodeURIComponent(bCode)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ allow_public_ip: Boolean(nextAllowPublic) })
+      });
+      if (!r.ok) return setBox("modeMsg", res.pesan || "Gagal mengubah mode jaringan.", "err");
+    } catch {
+      return setBox("modeMsg", res.pesan || "Gagal mengubah mode jaringan.", "err");
+    }
   }
-  setBox("modeMsg", `Mode cabang ${bCode} berhasil diubah.`, "ok");
+  setBox("modeMsg", `Mode ${bCode} berhasil diubah ke ${nextAllowPublic ? "Mode Publik" : "Kunci IP Kantor"}.`, "ok");
   await muatCabang();
 }
 
 async function muatDaftarWifiCabang() {
   try {
-    await muatCabang();
-    const r = await api("office_networks?select=id,branch_id,wifi_name,public_ip,is_active&order=id.asc", { cache: "no-store" });
+    if (!Object.keys(mapCabang).length) await muatCabang();
+    const r = await api("office_networks?select=id,branch_id,wifi_name,public_ip,is_active&order=wifi_name.asc", { cache: "no-store" });
     const rows = r.ok ? await r.json() : [];
     daftarWifi = Array.isArray(rows) ? rows : [];
 
     const sel = $("pilihWifiUpdate");
     if (sel) {
-      sel.innerHTML = daftarWifi.map(w => {
-        const bCode = kodeCabangDariId(w.branch_id) || "-";
-        return `<option value="${escAttr(w.id)}">[${escAttr(bCode)}] ${escAttr(w.wifi_name)} (${escAttr(w.public_ip)})</option>`;
-      }).join("") || `<option value="">Belum ada Wi-Fi</option>`;
+      sel.innerHTML = daftarWifi.length
+        ? daftarWifi.map(w => {
+            const bCode = kodeCabangDariId(w.branch_id) || "-";
+            return `<option value="${escAttr(w.id)}">${escAttr(w.wifi_name)} (${escAttr(bCode)}) — ${escAttr(w.public_ip)}</option>`;
+          }).join("")
+        : `<option value="">Belum ada daftar Wi-Fi</option>`;
     }
 
     const tb = $("tbDaftarWifi");
     if (tb) {
-      tb.innerHTML = daftarWifi.map((w, i) => {
-        const bCode = kodeCabangDariId(w.branch_id) || "-";
-        return `<tr>
-          <td>${i + 1}</td>
-          <td>${escAttr(bCode)}</td>
-          <td>${escAttr(w.wifi_name)}</td>
-          <td><span class="pill p-ket-mono">${escAttr(w.public_ip)}</span></td>
-          <td><span class="pill ${w.is_active !== false ? "p-on" : "p-off"}">${w.is_active !== false ? "Aktif" : "Nonaktif"}</span></td>
-          <td><button type="button" class="btn btn-xs" onclick="hapusWifiItem('${escAttr(w.id)}')">Hapus</button></td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="6"><span class="pill">Belum ada daftar Wi-Fi.</span></td></tr>`;
+      tb.innerHTML = daftarWifi.length
+        ? daftarWifi.map((w, idx) => {
+            const bCode = kodeCabangDariId(w.branch_id) || "-";
+            const aktif = w.is_active !== false;
+            return `<tr>
+              <td class="sticky-no">${idx + 1}</td>
+              <td><span class="pill p-ket">${escAttr(bCode)}</span></td>
+              <td style="text-align:left;font-weight:600">${escAttr(w.wifi_name || "-")}</td>
+              <td><span class="pill p-ket-mono">${escAttr(w.public_ip || "-")}</span></td>
+              <td><span class="pill ${aktif ? "p-on" : "p-off"}">${aktif ? "Aktif" : "Nonaktif"}</span></td>
+              <td>
+                <div class="flex-row" style="justify-content:center">
+                  <button type="button" class="btn btn-xs" onclick="pakaiIpSekarangUntukWifi('${escAttr(w.id)}')">Set IP Ini</button>
+                  <button type="button" class="btn btn-xs" onclick="hapusWifiItem('${escAttr(w.id)}','${escAttr(w.wifi_name || "")}')">Hapus</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="6"><span class="pill">Belum ada Wi-Fi terdaftar.</span></td></tr>`;
     }
   } catch {
-    if ($("tbDaftarWifi")) $("tbDaftarWifi").innerHTML = `<tr><td colspan="6"><span class="pill">Gagal memuat daftar Wi-Fi.</span></td></tr>`;
+    if ($("tbDaftarWifi")) {
+      $("tbDaftarWifi").innerHTML = `<tr><td colspan="6"><span class="pill">Gagal memuat daftar Wi-Fi.</span></td></tr>`;
+    }
   }
 }
 
-function onPilihWifiUpdate() {}
+function onPilihWifiUpdate() {
+  // Placeholder hook jika ingin menampilkan detail tambahan saat dropdown berubah
+}
 
 async function perbaruiIpWifiTerpilih() {
   const wifiId = $("pilihWifiUpdate")?.value;
   if (!wifiId) return setBox("wifiMsg", "Pilih Wi-Fi terlebih dahulu.", "err");
   if (!ipPublik) await ambilIp();
-  if (!ipPublik) return setBox("wifiMsg", "IP publik tidak terdeteksi.", "err");
+  if (!ipPublik) return setBox("wifiMsg", "IP publik belum terdeteksi. Klik Cek Ulang IP.", "err");
+  await updateIpWifiById(wifiId, ipPublik);
+}
 
+async function pakaiIpSekarangUntukWifi(wifiId) {
+  if (!ipPublik) await ambilIp();
+  if (!ipPublik) return setBox("wifiMsg", "IP publik belum terdeteksi.", "err");
+  await updateIpWifiById(wifiId, ipPublik);
+}
+
+async function updateIpWifiById(wifiId, newIp) {
   const res = await rpcAdmin("admin_update_wifi_ip", {
     p_wifi_id: wifiId,
-    p_public_ip: ipPublik
+    p_public_ip: newIp
   });
-  if (res?.ok === false) return setBox("wifiMsg", res.pesan || "Gagal update IP Wi-Fi.", "err");
-  setBox("wifiMsg", `IP Wi-Fi berhasil diperbarui ke ${ipPublik}.`, "ok");
+  if (res?.ok === false) {
+    try {
+      const r = await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ public_ip: newIp, is_active: true })
+      });
+      if (!r.ok) return setBox("wifiMsg", res.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
+    } catch {
+      return setBox("wifiMsg", res.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
+    }
+  }
+  setBox("wifiMsg", `IP Wi-Fi berhasil diperbarui menjadi ${newIp}.`, "ok");
   await muatDaftarWifiCabang();
 }
 
@@ -248,6 +236,9 @@ function toggleFormTambahWifi(forceState) {
   if (!box) return;
   const show = typeof forceState === "boolean" ? forceState : box.style.display === "none";
   box.style.display = show ? "block" : "none";
+  if (show && $("wifiIp") && !$("wifiIp").value && ipPublik) {
+    $("wifiIp").value = ipPublik;
+  }
 }
 
 async function pakaiIpSekarangKeForm() {
@@ -261,231 +252,239 @@ async function simpanWifiBaru() {
   const ip = ($("wifiIp")?.value || "").trim();
   if (!nama || !ip) return setBox("tambahWifiMsg", "Nama Wi-Fi dan Nomor IP wajib diisi.", "err");
 
-  const res = await rpcAdmin("admin_add_office_network", {
-    p_branch_code: bCode,
-    p_wifi_name: nama,
-    p_public_ip: ip
-  });
-  if (res?.ok === false) return setBox("tambahWifiMsg", res.pesan || "Gagal menambah Wi-Fi.", "err");
-  setBox("tambahWifiMsg", `Wi-Fi "${nama}" berhasil ditambahkan.`, "ok");
-  if ($("wifiNama")) $("wifiNama").value = "";
-  toggleFormTambahWifi(false);
-  await muatDaftarWifiCabang();
+  if (!mapCabang[bCode]?.id) await muatCabang();
+  const branchId = mapCabang[bCode]?.id;
+  if (!branchId) return setBox("tambahWifiMsg", `Branch ID untuk ${bCode} tidak ditemukan.`, "err");
+
+  try {
+    const r = await api("office_networks", {
+      method: "POST",
+      body: JSON.stringify({ branch_id: branchId, wifi_name: nama, public_ip: ip, is_active: true })
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      return setBox("tambahWifiMsg", e.message || "Gagal menambah Wi-Fi baru.", "err");
+    }
+    setBox("tambahWifiMsg", `Wi-Fi "${nama}" (${ip}) berhasil ditambahkan.`, "ok");
+    if ($("wifiNama")) $("wifiNama").value = "";
+    if ($("wifiIp")) $("wifiIp").value = "";
+    toggleFormTambahWifi(false);
+    await muatDaftarWifiCabang();
+  } catch {
+    setBox("tambahWifiMsg", "Kesalahan jaringan saat menyimpan Wi-Fi.", "err");
+  }
 }
 
-async function hapusWifiItem(wifiId) {
-  if (!confirm("Hapus Wi-Fi ini dari daftar?")) return;
-  const res = await rpcAdmin("admin_delete_office_network", { p_wifi_id: wifiId });
-  if (res?.ok === false) return setBox("tambahWifiMsg", res.pesan || "Gagal menghapus Wi-Fi.", "err");
-  setBox("tambahWifiMsg", "Wi-Fi berhasil dihapus.", "ok");
-  await muatDaftarWifiCabang();
+async function hapusWifiItem(wifiId, nama) {
+  if (!confirm(`Hapus Wi-Fi "${nama || wifiId}"?`)) return;
+  try {
+    const r = await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, { method: "DELETE" });
+    if (!r.ok) return setBox("wifiMsg", "Gagal menghapus Wi-Fi.", "err");
+    setBox("wifiMsg", `Wi-Fi "${nama}" berhasil dihapus.`, "ok");
+    await muatDaftarWifiCabang();
+  } catch {
+    setBox("wifiMsg", "Kesalahan jaringan saat menghapus Wi-Fi.", "err");
+  }
 }
 
 /* =========================================================
-- 2. MENU JADWAL BULANAN & KUAS CEPAT (SINKRON SUPABASE)
-- ========================================================= */
-function renderToolbarKuas(bCode) {
-  const bar = $("kuasToolbar");
-  if (!bar) return;
-  const opts = getShiftOptionsByBranch(bCode);
-  bar.innerHTML = `<span class="kuas-label">Kuas Cepat:</span>` +
-    `<button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" onclick="pilihKuas('')">Normal (Klik)</button>` +
-    opts.map(code => {
-      const low = code.toLowerCase();
-      const extraCls = low === "off" ? "k-off" : (low === "cuti" ? "k-cuti" : (low === "m" ? "k-m" : (low === "l" ? "k-l" : "")));
-      return `<button type="button" class="kuas-btn ${extraCls} ${kuasAktif === code ? "active" : ""}" onclick="pilihKuas('${escAttr(code)}')">${escAttr(code)}</button>`;
-    }).join("");
-  if ($("wrapGridAdmin")) $("wrapGridAdmin").classList.toggle("grid-paint-mode", Boolean(kuasAktif));
+   2. JADWAL BULANAN (ADMIN + KUAS DRAG)
+   ========================================================= */
+function catatAuditJadwal(teks) {
+  try {
+    const list = JSON.parse(sessionStorage.getItem(AUDIT_LOG_KEY) || "[]");
+    list.unshift({ t: waktuWibSingkat(), u: getPelakuEdit(), m: teks });
+    sessionStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(list.slice(0, 15)));
+  } catch {}
+  renderAuditLogJadwal();
 }
 
-function pilihKuas(val) {
-  kuasAktif = val || "";
-  renderToolbarKuas(gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR");
+function renderAuditLogJadwal() {
+  const el = $("logPerubahanJadwal");
+  if (!el) return;
+  let list = [];
+  try { list = JSON.parse(sessionStorage.getItem(AUDIT_LOG_KEY) || "[]"); } catch {}
+  if (!list.length) {
+    el.innerHTML = `<b>Log Perubahan Jadwal:</b> Belum ada perubahan tercatat pada sesi ini.`;
+    return;
+  }
+  el.innerHTML = `<b>Log Perubahan Jadwal:</b>` + list.map(item =>
+    `<div class="audit-item"><b>${escAttr(item.t)}</b> · <i>${escAttr(item.u)}</i>: ${escAttr(item.m)}</div>`
+  ).join("");
+}
+
+function renderKuasToolbar() {
+  const wrap = $("kuasToolbar");
+  if (!wrap) return;
+  const bCode = $("gridCabang")?.value || "MMBC-BGR";
+  const opts = getShiftOptionsByBranch(bCode);
+
+  const btnCls = code => {
+    const up = code.toUpperCase();
+    if (up === "OFF" || up === "TLT") return "kuas-btn k-off";
+    if (up === "CUTI" || up === "CN") return "kuas-btn k-cuti";
+    if (up === "M") return "kuas-btn k-m";
+    if (up === "L") return "kuas-btn k-l";
+    return "kuas-btn";
+  };
+
+  wrap.innerHTML = `<span class="kuas-label">Kuas Cepat:</span>
+    <button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" onclick="setKuasJadwal('')">Mode Klik</button>` +
+    opts.map(o => `<button type="button" class="${btnCls(o)} ${kuasAktif === o ? "active" : ""}" onclick="setKuasJadwal('${escAttr(o)}')">${escAttr(o)}</button>`).join("");
+
+  $("wrapGridAdmin")?.classList.toggle("grid-paint-mode", Boolean(kuasAktif));
+}
+
+function setKuasJadwal(code) {
+  kuasAktif = code || "";
+  renderKuasToolbar();
 }
 
 async function onFilterGridAdminChange() {
   const bCode = $("gridCabang")?.value || "MMBC-BGR";
   const ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
   if ($("gridAdminLogoBadge")) $("gridAdminLogoBadge").innerHTML = renderBranchLogoBadge(bCode);
-  renderToolbarKuas(bCode);
+  renderKuasToolbar();
+
   const data = await ambilGrid(bCode, ym);
-  gridAdminCache = { ...data, branch: bCode, ym };
-  refreshGridAdminView(bCode);
+  gridAdminCache = { branch: bCode, ym, ...data };
+  const { h, body } = renderGridHtml(data, true, bCode, "");
+  if ($("thGridAdmin")) $("thGridAdmin").innerHTML = h;
+  if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${data.days + 5}"><span class="pill">Belum ada staf aktif di cabang ${escAttr(bCode)}.</span></td></tr>`;
 }
 
-function mulaiDragSel(staffId, tglKey, pillEl, ev) {
-  if (!kuasAktif) return;
-  if (ev) ev.preventDefault();
+async function simpanSelJadwal(staffId, workDate, shiftCode) {
+  const r = await api("schedules?on_conflict=staff_id,work_date", {
+    method: "POST",
+    headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify([{ staff_id: staffId, work_date: workDate, shift_code: shiftCode }])
+  });
+  return r.ok;
+}
+
+async function klikSel(staffId, workDate, currentCode) {
+  if (kuasAktif) return; // ditangani oleh drag/mousedown
+  const bCode = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+  const opts = getShiftOptionsByBranch(bCode);
+  const idx = opts.findIndex(x => x.toUpperCase() === String(currentCode || "").toUpperCase());
+  const next = opts[(idx + 1) % opts.length];
+  const ok = await simpanSelJadwal(staffId, workDate, next);
+  if (!ok) return setBox("gridMsg", "Gagal menyimpan perubahan jadwal.", "err");
+  const sid = normStaffId(staffId);
+  (gridAdminCache.map[sid] ||= {})[workDate] = next;
+  catatAuditJadwal(`${workDate} diubah ke ${next}`);
+  await onFilterGridAdminChange();
+}
+
+function mulaiDragSel(staffId, workDate, pillEl, ev) {
+  if (!kuasAktif || ev.button !== 0) return;
+  ev.preventDefault();
   isDraggingKuas = true;
   pendingPaintMap = {};
-  masukDragSel(staffId, tglKey, pillEl);
+  tandaiPaintSel(staffId, workDate, pillEl);
 }
 
-function masukDragSel(staffId, tglKey, pillEl) {
+function masukDragSel(staffId, workDate, pillEl) {
   if (!isDraggingKuas || !kuasAktif) return;
-  const sid = normStaffId(staffId);
-  const tgl = toYmd(tglKey) || tglKey;
-  const key = `${sid}__${tgl}`;
-  pendingPaintMap[key] = { staff_id: staffId, work_date: tgl, shift_code: kuasAktif };
+  tandaiPaintSel(staffId, workDate, pillEl);
+}
+
+function tandaiPaintSel(staffId, workDate, pillEl) {
+  const key = `${staffId}|${workDate}`;
+  pendingPaintMap[key] = { staff_id: staffId, work_date: workDate, shift_code: kuasAktif };
   if (pillEl) {
     pillEl.textContent = kuasAktif;
     pillEl.className = `pill ${getShiftPillClass(kuasAktif)} paint-pending`;
   }
 }
 
-async function selesaiDragSel() {
+document.addEventListener("mouseup", async () => {
+  if (!isDraggingKuas) return;
   isDraggingKuas = false;
-  const entries = Object.values(pendingPaintMap);
+  const items = Object.values(pendingPaintMap);
   pendingPaintMap = {};
-  if (!entries.length || isSavingGrid) return;
-  await simpanBatchJadwal(entries);
-}
+  if (!items.length || isSavingGrid) return;
 
-async function klikSel(staffId, tglKey, currentVal) {
-  if (kuasAktif) return;
-  const opts = getShiftOptionsByBranch(gridAdminCache.branch || "MMBC-BGR");
-  const tgl = toYmd(tglKey) || tglKey;
-  const baru = prompt(`Ubah shift tanggal ${tgl}\nPilihan: ${opts.join(", ")}`, currentVal === "-" ? "" : currentVal);
-  if (baru === null) return;
-  const val = baru.trim();
-  if (!val) return;
-  await simpanBatchJadwal([{ staff_id: staffId, work_date: tgl, shift_code: val }]);
-}
-
-async function simpanBatchJadwal(entries) {
-  if (!entries.length) return;
   isSavingGrid = true;
-  const normalizedEntries = entries.map(e => ({
-    staff_id: String(e.staff_id || "").trim(),
-    work_date: toYmd(e.work_date) || String(e.work_date || "").trim(),
-    shift_code: String(e.shift_code || "").trim()
-  })).filter(e => e.staff_id && e.work_date && e.shift_code);
-
-  if (!normalizedEntries.length) {
-    isSavingGrid = false;
-    return;
-  }
-
-  setBox("gridMsg", `Menyimpan ${normalizedEntries.length} perubahan jadwal ke Supabase...`, "");
+  setBox("gridMsg", `Menyimpan ${items.length} perubahan kuas...`);
   try {
-    let tersimpan = false;
-    let pesanError = "";
-
-    // 1. Simpan lewat RPC admin terlebih dahulu
-    try {
-      const res = await rpcAdmin("admin_upsert_schedules", { p_rows: normalizedEntries });
-      if (res && res.ok === false) {
-        pesanError = res.pesan || "RPC menolak penyimpanan jadwal.";
-      } else {
-        tersimpan = true;
-      }
-    } catch (err) {
-      pesanError = err?.message || "Gagal memanggil RPC.";
-    }
-
-    // 2. Fallback langsung upsert ke tabel schedules jika RPC gagal
-    if (!tersimpan) {
-      const directRes = await api("schedules?on_conflict=staff_id,work_date", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Prefer": "resolution=merge-duplicates,return=representation"
-        },
-        body: JSON.stringify(normalizedEntries)
-      });
-      if (directRes.ok) {
-        tersimpan = true;
-        pesanError = "";
-      } else {
-        pesanError = `HTTP ${directRes.status}: ${await directRes.text().catch(() => "Gagal simpan ke Supabase")}`;
-      }
-    }
-
-    if (!tersimpan) {
-      setBox("gridMsg", `Gagal menyimpan ke Supabase: ${pesanError}`, "err");
-      await onFilterGridAdminChange();
-      return;
-    }
-
-    // 3. Perbarui cache lokal + catat log audit
-    normalizedEntries.forEach(item => {
-      const sid = normStaffId(item.staff_id);
-      (gridAdminCache.map[sid] ||= {})[item.work_date] = item.shift_code;
+    const r = await api("schedules?on_conflict=staff_id,work_date", {
+      method: "POST",
+      headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(items)
     });
-    // Cari nama staf dari cache berdasarkan staff_id
-    const getNamaStaf = (sid) => {
-      const hit = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === normStaffId(sid));
-      return hit ? hit.full_name : sid;
-    };
-
-    if (normalizedEntries.length === 1) {
-      const e = normalizedEntries[0];
-      catatAuditEdit(
-        "Jadwal",
-        `${getNamaStaf(e.staff_id)} | Tanggal ${e.work_date}`,
-        e.shift_code
-      );
+    if (!r.ok) {
+      setBox("gridMsg", "Gagal menyimpan perubahan kuas ke database.", "err");
     } else {
-      const ringkasan = normalizedEntries.slice(0, 3).map(e =>
-        `${getNamaStaf(e.staff_id)} (${e.work_date}: ${e.shift_code})`
-      ).join(", ");
-      const sisa = normalizedEntries.length > 3 ? ` +${normalizedEntries.length - 3} lainnya` : "";
-      catatAuditEdit(
-        "Jadwal",
-        `${gridAdminCache.branch} (${normalizedEntries.length} sel)`,
-        `${ringkasan}${sisa}`
-      );
+      setBox("gridMsg", `${items.length} sel berhasil diubah ke "${items[0].shift_code}".`, "ok");
+      catatAuditJadwal(`Kuas ${items.length} sel -> ${items[0].shift_code}`);
+      await onFilterGridAdminChange();
     }
-
-    // 4. Tarik ulang langsung dari Supabase agar tampilan 100% sama dengan database
-    await onFilterGridAdminChange();
-    setBox("gridMsg", `${normalizedEntries.length} jadwal berhasil disimpan permanen ke Supabase.`, "ok");
-  } catch (err) {
-    setBox("gridMsg", `Terjadi kesalahan jaringan saat menyimpan jadwal: ${err?.message || ""}`, "err");
   } finally {
     isSavingGrid = false;
   }
-}
+});
 
 async function isiDefaultBulan() {
   const bCode = $("gridCabang")?.value || "MMBC-BGR";
   const ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
-  if (!confirm(`Isi jadwal default sebulan untuk ${bCode} (${namaBulanYm(ym)})?`)) return;
+  if (!confirm(`Isi jadwal default sebulan penuh (${namaBulanYm(ym)}) untuk cabang ${bCode}?`)) return;
 
-  backupJadwalBulan = JSON.parse(JSON.stringify(gridAdminCache.map || {}));
-  if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "inline-flex";
+  const { y, m, days, staff, map } = gridAdminCache;
+  if (!staff?.length) return setBox("gridMsg", "Tidak ada staf aktif untuk diisi.", "err");
 
-  const entries = [];
-  (gridAdminCache.staff || []).forEach((s, idx) => {
-    for (let d = 1; d <= gridAdminCache.days; d++) {
-      const tglKey = `${gridAdminCache.y}-${String(gridAdminCache.m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const w = new Date(`${tglKey}T00:00:00`).getDay();
-      let code = "S1";
-      if (bCode === "SKJ") code = "On";
-      else if (bCode === "MMBC-PDG") code = tentukanShiftDefaultPdg(s, idx);
-      else if (w === 0) code = "Off";
-      entries.push({ staff_id: s.id, work_date: tglKey, shift_code: code });
+  // Simpan backup untuk tombol Reset
+  backupJadwalBulan = { branch: bCode, ym, rows: [] };
+  const payload = [];
+
+  staff.forEach((s, idx) => {
+    const sid = normStaffId(s.id);
+    for (let d = 1; d <= days; d++) {
+      const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const existing = (map[sid] || {})[tgl];
+      if (existing && existing !== "-") {
+        backupJadwalBulan.rows.push({ staff_id: s.id, work_date: tgl, shift_code: existing });
+      }
+      let defShift = "S1";
+      if (bCode === "SKJ") defShift = "On";
+      else if (bCode === "MMBC-PDG") defShift = tentukanShiftDefaultPdg(s, idx);
+      payload.push({ staff_id: s.id, work_date: tgl, shift_code: defShift });
     }
   });
-  await simpanBatchJadwal(entries);
+
+  setBox("gridMsg", "Menyimpan jadwal default...");
+  const r = await api("schedules?on_conflict=staff_id,work_date", {
+    method: "POST",
+    headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(payload)
+  });
+
+  if (!r.ok) return setBox("gridMsg", "Gagal mengisi jadwal default.", "err");
+  if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "inline-flex";
+  setBox("gridMsg", `Jadwal default ${namaBulanYm(ym)} (${bCode}) berhasil disimpan.`, "ok");
+  catatAuditJadwal(`Isi default ${namaBulanYm(ym)} (${bCode})`);
+  await onFilterGridAdminChange();
 }
 
 async function kembalikanJadwalSebelumnya() {
-  if (!backupJadwalBulan) return;
-  const entries = [];
-  Object.entries(backupJadwalBulan).forEach(([sid, dates]) => {
-    Object.entries(dates || {}).forEach(([tgl, code]) => {
-      if (code && code !== "-") entries.push({ staff_id: sid, work_date: tgl, shift_code: code });
-    });
+  if (!backupJadwalBulan?.rows?.length) {
+    return setBox("gridMsg", "Tidak ada data backup sebelumnya untuk dikembalikan.", "err");
+  }
+  const r = await api("schedules?on_conflict=staff_id,work_date", {
+    method: "POST",
+    headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(backupJadwalBulan.rows)
   });
-  if (entries.length) await simpanBatchJadwal(entries);
-  backupJadwalBulan = null;
+  if (!r.ok) return setBox("gridMsg", "Gagal mengembalikan jadwal sebelumnya.", "err");
   if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "none";
+  setBox("gridMsg", "Jadwal berhasil dikembalikan ke kondisi sebelumnya.", "ok");
+  backupJadwalBulan = null;
+  await onFilterGridAdminChange();
 }
 
 /* =========================================================
-- 3. MENU REKAP & JAM KERJA
-- ========================================================= */
+   3. REKAP & JAM KERJA + EXPORT EXCEL
+   ========================================================= */
 async function muatRekapAdmin() {
   const bCode = $("fCabang")?.value || "MMBC-BGR";
   const ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
@@ -493,45 +492,79 @@ async function muatRekapAdmin() {
   if ($("wrapTarifJam")) $("wrapTarifJam").style.display = isSkj ? "inline-flex" : "none";
   const tarif = Number($("tarifPerJam")?.value || 0);
 
+  if (!mapCabang[bCode]?.id) await muatCabang();
   const [y, m] = ym.split("-").map(Number);
   const days = new Date(y, m, 0).getDate();
   const d1 = `${y}-${String(m).padStart(2, "0")}-01`;
   const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
+  const bId = mapCabang[bCode]?.id || "";
 
-  setBox("rekapAdminMsg", "Memuat data rekap...", "");
+  if ($("tbRekapPerStaf")) $("tbRekapPerStaf").innerHTML = `<tr><td colspan="6"><span class="pill">Memuat rekap...</span></td></tr>`;
+  if ($("tbSemuaAbsenBulan")) $("tbSemuaAbsenBulan").innerHTML = `<tr><td colspan="12"><span class="pill">Memuat detail absensi...</span></td></tr>`;
+
   try {
-    await muatCabang();
-    const bId = mapCabang[bCode]?.id || "";
     const [stRes, rkRes] = await Promise.all([
-      api(`staff?select=id,staff_code,full_name&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`),
-      api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.asc`, { cache: "no-store" })
+      api(`staff?select=id,staff_code,full_name,branch_id&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`),
+      api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc&limit=2000`, { cache: "no-store" })
     ]);
-    const staff = urutkanStafCabang(stRes.ok ? await stRes.json() : [], bCode);
-    const allRk = rkRes.ok ? await rkRes.json() : [];
+    const stList = urutkanStafCabang(stRes.ok ? await stRes.json() : [], bCode);
+    const rkAll = rkRes.ok ? await rkRes.json() : [];
 
-    const validCodes = new Set(staff.map(s => normCode(s.staff_code)));
-    const absenRows = (Array.isArray(allRk) ? allRk : []).filter(x => {
+    const validCodes = new Set(stList.map(s => normCode(s.staff_code)).filter(Boolean));
+    const absenRows = (Array.isArray(rkAll) ? rkAll : []).filter(x => {
       const kd = normCode(x.id_staf || x.staff_code);
       const tg = toYmd(x.tanggal || x.attendance_date);
       if (isRowDihapusLokal(kd, tg)) return false;
       return validCodes.size ? validCodes.has(kd) : cocokCabang(x, bCode);
+    }).map(x => {
+      const kd = normCode(x.id_staf || x.staff_code);
+      const tg = toYmd(x.tanggal || x.attendance_date);
+      const kor = getKoreksiRow(kd, tg);
+      const jm = fmtJamMenit(x.jam_masuk);
+      const jp = fmtJamMenit(x.jam_pulang);
+      const rehat = Number(kor?.rehat_menit ?? x.rehat_menit ?? 0);
+      const durasiMenit = hitungMenitKerja(jm === "-" ? "" : jm, jp === "-" ? "" : jp, rehat);
+      const rawStatus = x.status_shift || x.status || "-";
+      const statusMode = kor?.status_mode || "asli";
+      const statusTampil = statusMode === "tidak_terlambat" ? "Tidak Terlambat" : (statusMode === "hadir" ? "Hadir" : rawStatus);
+      return {
+        kode: kd,
+        nama: x.nama_staf || x.full_name || "-",
+        tanggal: tg,
+        masuk: jm,
+        pulang: jp,
+        durasiMenit,
+        status: statusTampil,
+        statusMode,
+        keterangan: kor?.keterangan || x.keterangan || "-",
+        diubahOleh: kor?.diubah_oleh || "-",
+        foto: ambilFotoRow(x)
+      };
     });
 
     const summaryMap = {};
-    staff.forEach(s => {
-      summaryMap[normCode(s.staff_code)] = { code: s.staff_code, name: s.full_name, hadir: 0, telat: 0, menit: 0 };
-    });
-    absenRows.forEach(r => {
-      const kd = normCode(r.id_staf || r.staff_code);
-      if (!summaryMap[kd]) return;
-      const jm = fmtJamMenit(r.jam_masuk), jp = fmtJamMenit(r.jam_pulang);
-      if (isHadirSahRow(r.jam_masuk, r.status_shift)) summaryMap[kd].hadir += 1;
-      if (String(r.status_shift || "").toLowerCase().includes("terlambat")) summaryMap[kd].telat += 1;
-      summaryMap[kd].menit += hitungMenitKerja(jm === "-" ? "" : jm, jp === "-" ? "" : jp, r.rehat_menit || 0);
+    stList.forEach(s => {
+      const kd = normCode(s.staff_code);
+      summaryMap[kd] = { kode: kd, nama: s.full_name || kd, hadir: 0, telat: 0, totalMenit: 0 };
     });
 
-    rekapBulanCache = { cabang: bCode, ym, labelBln: namaBulanYm(ym), isSkj, tarif, staffSummary: Object.values(summaryMap), absenRows };
-    if ($("rekapAdminMsg")) $("rekapAdminMsg").style.display = "none";
+    absenRows.forEach(r => {
+      summaryMap[r.kode] ||= { kode: r.kode, nama: r.nama, hadir: 0, telat: 0, totalMenit: 0 };
+      if (isHadirSahRow(r.masuk === "-" ? "" : r.masuk, r.status, r.statusMode)) summaryMap[r.kode].hadir += 1;
+      if (/terlambat|telat/i.test(String(r.status || ""))) summaryMap[r.kode].telat += 1;
+      summaryMap[r.kode].totalMenit += r.durasiMenit;
+    });
+
+    rekapBulanCache = {
+      cabang: bCode,
+      ym,
+      labelBln: namaBulanYm(ym),
+      isSkj,
+      tarif,
+      staffSummary: Object.values(summaryMap),
+      absenRows
+    };
+
     renderRekapBulanan();
   } catch {
     setBox("rekapAdminMsg", "Gagal memuat rekap bulanan.", "err");
@@ -541,112 +574,136 @@ async function muatRekapAdmin() {
 function renderRekapBulanan() {
   const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
   const { staffSummary, absenRows, isSkj, tarif, labelBln } = rekapBulanCache;
-  const fSum = staffSummary.filter(s => !q || String(s.name || "").toLowerCase().includes(q));
-  const fRows = absenRows.filter(r => !q || String(r.nama_staf || r.full_name || "").toLowerCase().includes(q));
+
+  const filtSum = q ? staffSummary.filter(s => s.nama.toLowerCase().includes(q)) : staffSummary;
+  const filtAbs = q ? absenRows.filter(a => a.nama.toLowerCase().includes(q)) : absenRows;
+
+  if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${labelBln} · ${filtSum.length} staf`;
+  if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${filtAbs.length} data absen`;
 
   if ($("thRekapPerStaf")) {
-    $("thRekapPerStaf").innerHTML = `<tr><th>No</th><th class="sticky-n">Nama Staf</th><th>Hadir</th><th>Telat</th><th>Total Jam</th>${isSkj ? "<th>Estimasi Upah</th>" : ""}</tr>`;
+    $("thRekapPerStaf").innerHTML = `<tr><th class="sticky-no">No</th><th class="sticky-n">Nama Staf</th><th>Hadir</th><th>Terlambat</th><th>Total Jam Kerja</th>${isSkj ? `<th>Estimasi Gaji</th>` : ""}</tr>`;
   }
   if ($("tbRekapPerStaf")) {
-    $("tbRekapPerStaf").innerHTML = fSum.map((s, i) => `<tr>
-      <td>${i + 1}</td>
-      <td class="sticky-n">${escAttr(s.name)}</td>
-      <td>${s.hadir}</td>
-      <td>${s.telat}</td>
-      <td>${fmtDurasi(s.menit)}</td>
-      ${isSkj ? `<td>${rp((s.menit / 60) * tarif)}</td>` : ""}
-    </tr>`).join("") || `<tr><td colspan="${isSkj ? 6 : 5}"><span class="pill">Tidak ada data.</span></td></tr>`;
+    $("tbRekapPerStaf").innerHTML = filtSum.length
+      ? filtSum.map((s, idx) => {
+          const jamFloat = s.totalMenit / 60;
+          return `<tr>
+            <td class="sticky-no">${idx + 1}</td>
+            <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.nama)}</span></td>
+            <td><span class="pill p-stat-abu">${s.hadir} hr</span></td>
+            <td><span class="pill ${s.telat > 0 ? "p-off" : "p-stat-abu"}">${s.telat}x</span></td>
+            <td><span class="pill p-ket-mono">${fmtDurasi(s.totalMenit)}</span></td>
+            ${isSkj ? `<td><span class="pill p-stat-abu">${escAttr(rp(Math.round(jamFloat * tarif)))}</span></td>` : ""}
+          </tr>`;
+        }).join("")
+      : `<tr><td colspan="${isSkj ? 6 : 5}"><span class="pill">Tidak ada data staf.</span></td></tr>`;
   }
-  if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${labelBln} · ${fSum.length} staf`;
-  if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${fRows.length} baris log`;
 
   if ($("tbSemuaAbsenBulan")) {
-    $("tbSemuaAbsenBulan").innerHTML = fRows.map((r, i) => {
-      const kd = normCode(r.id_staf || r.staff_code);
-      const tg = toYmd(r.tanggal || r.attendance_date);
-      const jm = fmtJamMenit(r.jam_masuk), jp = fmtJamMenit(r.jam_pulang);
-      const dur = fmtDurasi(hitungMenitKerja(jm === "-" ? "" : jm, jp === "-" ? "" : jp, r.rehat_menit || 0));
-      const foto = ambilFotoRow(r);
-      return `<tr>
-        <td>${i + 1}</td>
-        <td>${escAttr(tg)}</td>
-        <td class="sticky-n">${escAttr(r.nama_staf || r.full_name || "-")}</td>
-        <td>${escAttr(jm)}</td>
-        <td>${escAttr(jp)}</td>
-        <td>${escAttr(dur)}</td>
-        <td><span class="pill">${escAttr(r.status_shift || "-")}</span></td>
-        <td>${escAttr(r.keterangan || "-")}</td>
-        <td>${escAttr(getEditorAbsenLabel(kd, tg))}</td>
-        <td>${renderFotoAdminCell(foto, r.nama_staf || r.full_name, tg)}</td>
-        <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(kd)}','${escAttr(tg)}','${escAttr(r.nama_staf || r.full_name || "")}')">Edit</button></td>
-        <td><button type="button" class="btn btn-xs" onclick="hapusAbsenTesting('${escAttr(kd)}','${escAttr(tg)}')">Hapus</button></td>
-      </tr>`;
-    }).join("") || `<tr><td colspan="12"><span class="pill">Belum ada absensi pada bulan ini.</span></td></tr>`;
-    muatSemuaThumbnailRekap();
+    $("tbSemuaAbsenBulan").innerHTML = filtAbs.length
+      ? filtAbs.map((a, idx) => `<tr>
+          <td class="sticky-no">${idx + 1}</td>
+          <td><span class="pill p-ket">${escAttr(a.tanggal)}</span></td>
+          <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(a.nama)}</span></td>
+          <td>${escAttr(a.masuk)}</td>
+          <td>${escAttr(a.pulang)}</td>
+          <td><span class="pill p-ket-mono">${fmtDurasi(a.durasiMenit)}</span></td>
+          <td><span class="pill ${/terlambat|telat/i.test(a.status) ? "p-off" : "p-stat-abu"}">${escAttr(a.status)}</span></td>
+          <td>${escAttr(a.keterangan)}</td>
+          <td>${escAttr(a.diubahOleh)}</td>
+          <td>${renderFotoAdminCell(a.foto, a.nama, a.tanggal)}</td>
+          <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(a.kode)}','${escAttr(a.tanggal)}','${escAttr(a.nama)}')">Edit</button></td>
+          <td><button type="button" class="btn btn-xs" onclick="hapusAbsenTesting('${escAttr(a.kode)}','${escAttr(a.tanggal)}','${escAttr(a.nama)}')">Hapus</button></td>
+        </tr>`).join("")
+      : `<tr><td colspan="12"><span class="pill">Belum ada data absensi pada bulan ini.</span></td></tr>`;
+
+    // Lazy load thumbnail foto
+    document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]").forEach(async img => {
+      const raw = img.getAttribute("data-foto-raw");
+      const url = await ambilSignedUrlFoto(raw, 3600);
+      if (url && isSafeUrl(url)) img.src = url;
+    });
   }
 }
 
-function exportExcelRekapBulanan() {
-  const { cabang: bCode, ym, staffSummary } = rekapBulanCache;
-  let csv = "No,Kode,Nama Staf,Hadir,Telat,Total Menit\n";
-  staffSummary.forEach((s, i) => {
-    csv += `${i + 1},"${s.code}","${s.name}",${s.hadir},${s.telat},${s.menit}\n`;
-  });
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `Rekap_${bCode}_${ym}.csv`;
-  a.click();
-}
-
-function bukaEditAbsen(kd, tg, nama) {
-  editTarget = { code: kd, date: tg, nama };
-  if ($("judulEditAbsen")) $("judulEditAbsen").textContent = `Edit Absensi · ${nama || kd}`;
-  if ($("infoEditAbsen")) $("infoEditAbsen").textContent = `Tanggal: ${tg}`;
-  if ($("editKeterangan")) $("editKeterangan").value = "";
-  if ($("modalEditAbsen")) $("modalEditAbsen").classList.add("open");
+function bukaEditAbsen(kode, tanggal, nama) {
+  editTarget = { kode, tanggal, nama };
+  const kor = getKoreksiRow(kode, tanggal);
+  if ($("judulEditAbsen")) $("judulEditAbsen").textContent = `Edit Absensi · ${nama}`;
+  if ($("infoEditAbsen")) $("infoEditAbsen").textContent = `Kode: ${kode} · Tanggal: ${tanggal}`;
+  if ($("editStatusPilihan")) $("editStatusPilihan").value = kor?.status_mode || "tidak_terlambat";
+  if ($("editKeterangan")) $("editKeterangan").value = kor?.keterangan || "";
+  if ($("wrapEditRehat")) $("wrapEditRehat").style.display = isSkjCode(rekapBulanCache.cabang) ? "block" : "none";
+  if ($("editRehatMenit")) $("editRehatMenit").value = kor?.rehat_menit ?? 0;
+  $("modalEditAbsen")?.classList.add("open");
 }
 
 function tutupEditAbsen() {
   editTarget = null;
-  if ($("modalEditAbsen")) $("modalEditAbsen").classList.remove("open");
+  $("modalEditAbsen")?.classList.remove("open");
 }
 
-async function simpanEditAbsenAdmin() {
+function simpanEditAbsenAdmin() {
   if (!editTarget) return;
-  const statusMode = $("editStatusPilihan")?.value || "asli";
-  const ket = ($("editKeterangan")?.value || "").trim();
-  const kor = ambilSemuaKoreksi();
-  kor[`${normCode(editTarget.code)}_${normDate(editTarget.date)}`] = { status_mode: statusMode, keterangan: ket };
-  try { localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(kor)); } catch {}
-  catatAuditEdit("Absensi", `${normCode(editTarget.code)}_${normDate(editTarget.date)}`, `${statusMode} ${ket}`);
+  const all = ambilSemuaKoreksi();
+  const key = `${normCode(editTarget.kode)}_${normDate(editTarget.tanggal)}`;
+  all[key] = {
+    status_mode: $("editStatusPilihan")?.value || "tidak_terlambat",
+    keterangan: ($("editKeterangan")?.value || "").trim() || "-",
+    rehat_menit: Number($("editRehatMenit")?.value || 0),
+    diubah_oleh: getPelakuEdit(),
+    updated_at: Date.now()
+  };
+  try { localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all)); } catch {}
   tutupEditAbsen();
-  renderRekapBulanan();
+  muatRekapAdmin();
 }
 
 function hapusEditAbsenAdmin() {
   if (!editTarget) return;
-  const kor = ambilSemuaKoreksi();
-  delete kor[`${normCode(editTarget.code)}_${normDate(editTarget.date)}`];
-  try { localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(kor)); } catch {}
+  const all = ambilSemuaKoreksi();
+  const key = `${normCode(editTarget.kode)}_${normDate(editTarget.tanggal)}`;
+  delete all[key];
+  try { localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all)); } catch {}
   tutupEditAbsen();
-  renderRekapBulanan();
+  muatRekapAdmin();
 }
 
-function hapusAbsenTesting(kd, tg) {
-  if (!confirm(`Sembunyikan/hapus baris absen ${kd} tanggal ${tg}?`)) return;
-  tandaiRowDihapusLokal(kd, tg);
-  renderRekapBulanan();
+function hapusAbsenTesting(kode, tanggal, nama) {
+  if (!confirm(`Sembunyikan/hapus log absen ${nama} tanggal ${tanggal} dari tampilan rekap?`)) return;
+  tandaiRowDihapusLokal(kode, tanggal);
+  muatRekapAdmin();
+}
+
+function exportExcelRekapBulanan() {
+  const { cabang: bCode, labelBln, absenRows } = rekapBulanCache;
+  if (!absenRows.length) return alert("Tidak ada data untuk di-export.");
+  const html = `<table border="1">
+    <thead><tr><th>No</th><th>Tanggal</th><th>Kode</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th></tr></thead>
+    <tbody>${absenRows.map((a, i) => `<tr>
+      <td>${i + 1}</td><td>${escExcel(a.tanggal)}</td><td>${escExcel(a.kode)}</td><td>${escExcel(a.nama)}</td>
+      <td>${escExcel(a.masuk)}</td><td>${escExcel(a.pulang)}</td><td>${escExcel(fmtDurasi(a.durasiMenit))}</td>
+      <td>${escExcel(a.status)}</td><td>${escExcel(a.keterangan)}</td>
+    </tr>`).join("")}</tbody></table>`;
+  const blob = new Blob([html], { type: "application/vnd.ms-excel" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Rekap_${bCode}_${labelBln.replace(/\s+/g, "_")}.xls`;
+  a.click();
 }
 
 /* =========================================================
-- 4. MENU RESET PASSWORD CABANG
-- ========================================================= */
-function isiFormKredensialCabang() {
+   4. RESET PASSWORD (AKSES CABANG)
+   ========================================================= */
+async function isiFormKredensialCabang() {
   const bCode = $("aksesCabangSelect")?.value || "MMBC-BGR";
-  const defaultMap = { "MMBC-BGR": "bogor", "SKJ": "skj", "MMBC-PDG": "padang" };
-  if ($("aksesUserInput")) $("aksesUserInput").value = defaultMap[bCode] || "";
   if ($("aksesPassInput")) $("aksesPassInput").value = "";
+  try {
+    const r = await api(`app_users?select=username&branch_code=eq.${encodeURIComponent(bCode)}&limit=1`);
+    const rows = r.ok ? await r.json() : [];
+    if ($("aksesUserInput")) $("aksesUserInput").value = rows?.[0]?.username || "";
+  } catch {}
 }
 
 async function simpanKredensialCabang() {
@@ -655,39 +712,157 @@ async function simpanKredensialCabang() {
   const p = $("aksesPassInput")?.value || "";
   if (!u) return setBox("aksesMsg", "Username wajib diisi.", "err");
 
-  const res = await rpcAdmin("admin_update_branch_credentials", {
+  const res = await rpcAdmin("admin_set_branch_credentials", {
     p_branch_code: bCode,
-    p_username: u,
-    p_password: p || null
+    p_new_username: u,
+    p_new_password: p
   });
-  if (res?.ok === false) return setBox("aksesMsg", res.pesan || "Gagal memperbarui kredensial cabang.", "err");
-  setBox("aksesMsg", `Kredensial cabang ${bCode} berhasil disimpan.`, "ok");
+  if (res?.ok === false) return setBox("aksesMsg", res.pesan || "Gagal menyimpan kredensial.", "err");
+  setBox("aksesMsg", `Kredensial cabang ${bCode} berhasil diperbarui.`, "ok");
   if ($("aksesPassInput")) $("aksesPassInput").value = "";
 }
 
 /* =========================================================
-- 5. MENU QR CODE & BARCODE
-- ========================================================= */
+   5. QR CODE & BARCODE
+   ========================================================= */
 async function buatQrCabang() {
   const bCode = $("qrCabang")?.value || "MMBC-BGR";
   if ($("qrAdminLogoBadge")) $("qrAdminLogoBadge").innerHTML = renderBranchLogoBadge(bCode);
-  const grid = $("qrGrid");
-  if (!grid) return;
-  grid.innerHTML = `<span class="pill">Memuat QR staf...</span>`;
-
-  await muatCabang();
+  if (!mapCabang[bCode]?.id) await muatCabang();
   const bId = mapCabang[bCode]?.id || "";
-  const r = await api(`staff?select=staff_code,full_name&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`);
-  const rows = urutkanStafCabang(r.ok ? await r.json() : [], bCode);
-  if ($("qrInfo")) $("qrInfo").textContent = `Total ${rows.length} staf aktif (${bCode}).`;
-  grid.innerHTML = "";
-  rows.forEach(s => {
-    const item = document.createElement("div");
-    item.className = "qr-item";
-    item.innerHTML = `<div style="font-weight:700;font-size:12px">${escAttr(s.full_name)}</div><div class="qr-box"></div><div style="font-size:11px;color:#475569">${escAttr(s.staff_code)}</div>`;
-    grid.appendChild(item);
-    if (typeof QRCode !== "undefined") {
-      new QRCode(item.querySelector(".qr-box"), { text: s.staff_code, width: 120, height: 120 });
+  const grid = $("qrGrid");
+  if (grid) grid.innerHTML = `<span class="pill">Memuat QR staf...</span>`;
+
+  try {
+    const r = await api(`staff?select=staff_code,full_name&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`);
+    const st = urutkanStafCabang(r.ok ? await r.json() : [], bCode);
+    if ($("qrInfo")) $("qrInfo").textContent = `Menampilkan ${st.length} QR Code aktif untuk cabang ${bCode}.`;
+    if (!grid) return;
+
+    grid.innerHTML = st.map((s, idx) => `
+      <div class="qr-item">
+        <div style="font-size:12px;font-weight:800;color:#0f172a">${escAttr(s.full_name || "-")}</div>
+        <div id="qrCanvas-${idx}"></div>
+        <div style="font-size:11px;font-family:Consolas,monospace;color:#475569">${escAttr(s.staff_code)}</div>
+      </div>`).join("");
+
+    st.forEach((s, idx) => {
+      const box = $(`qrCanvas-${idx}`);
+      if (box && window.QRCode) {
+        new QRCode(box, { text: s.staff_code, width: 128, height: 128 });
+      }
+    });
+  } catch {
+    if (grid) grid.innerHTML = `<span class="pill">Gagal memuat daftar staf untuk QR.</span>`;
+  }
+}
+
+/* =========================================================
+   6. ALARM STORAGE SUPABASE (DATABASE 500 MB & SELFIE 1 GB)
+   ========================================================= */
+async function muatStatusStorage() {
+  const banner = $("storageAlarmBanner");
+  const wrap = $("storageCardsWrap");
+  if (!wrap) return;
+
+  if (banner) {
+    banner.style.display = "block";
+    banner.className = "box";
+    banner.textContent = "Mengecek penggunaan storage selfie & database Supabase...";
+  }
+  wrap.innerHTML = "";
+
+  const LIMIT_STORAGE_MB = 1024; // Kuota Free Tier Storage: 1 GB
+  const LIMIT_DB_MB = 500;       // Kuota Free Tier Database: 500 MB
+
+  try {
+    // 1. Cek via RPC (paling akurat jika fungsi SQL sudah dipasang)
+    const rpcRes = await rpcAdmin("cek_kapasitas_supabase", {});
+    let storageUsedMb = 0;
+    let totalFileSelfie = 0;
+    let dbUsedMb = 0;
+    let isEstimasi = false;
+
+    if (rpcRes && rpcRes.ok !== false && typeof rpcRes.storage_mb === "number") {
+      storageUsedMb = Number(rpcRes.storage_mb || 0);
+      totalFileSelfie = Number(rpcRes.total_file || 0);
+      dbUsedMb = Number(rpcRes.db_mb || 0);
+    } else {
+      // 2. Fallback estimasi otomatis jika RPC belum dibuat di SQL Editor
+      isEstimasi = true;
+      const rkRes = await api("attendance_logs?select=id", { cache: "no-store" });
+      const logs = rkRes.ok ? await rkRes.json() : [];
+      totalFileSelfie = Array.isArray(logs) ? logs.length : 0;
+      storageUsedMb = Number(((totalFileSelfie * 85) / 1024).toFixed(2)); // asumsi ~85 KB per foto terkompresi
+      dbUsedMb = Number((12 + (totalFileSelfie * 0.004)).toFixed(2));     // asumsi baseline + row logs
     }
-  });
+
+    const storagePct = Math.min(100, Number(((storageUsedMb / LIMIT_STORAGE_MB) * 100).toFixed(1)));
+    const dbPct = Math.min(100, Number(((dbUsedMb / LIMIT_DB_MB) * 100).toFixed(1)));
+    const sisaStorageMb = Math.max(0, Number((LIMIT_STORAGE_MB - storageUsedMb).toFixed(2)));
+    const sisaDbMb = Math.max(0, Number((LIMIT_DB_MB - dbUsedMb).toFixed(2)));
+
+    const maxPct = Math.max(storagePct, dbPct);
+    const alarmColor = maxPct >= 85 ? "#dc2626" : (maxPct >= 65 ? "#d97706" : "#16a34a");
+
+    if (banner) {
+      banner.style.display = "block";
+      if (maxPct >= 85) {
+        banner.className = "box err";
+        banner.textContent = `🚨 PERINGATAN KRITIS! Penggunaan storage sudah mencapai ${maxPct}%. Segera hapus foto selfie lama di Supabase Storage.`;
+      } else if (maxPct >= 65) {
+        banner.className = "box";
+        banner.style.borderColor = "#f59e0b";
+        banner.style.background = "#fffbeb";
+        banner.style.color = "#92400e";
+        banner.textContent = `⚠️ Waspada: Kapasitas sudah terpakai ${maxPct}%. Pertimbangkan pembersihan berkala bulan depan.`;
+      } else {
+        banner.className = "box ok";
+        banner.textContent = `✅ Kapasitas aman (${maxPct}% terpakai). ${isEstimasi ? "Catatan: angka adalah estimasi dari jumlah log absensi." : "Data real-time langsung dari Supabase."}`;
+      }
+    }
+
+    const renderBarCard = (judul, usedMb, limitMb, sisaMb, pct, extraText) => {
+      const barCol = pct >= 85 ? "#dc2626" : (pct >= 65 ? "#f59e0b" : "#1d4ed8");
+      return `
+        <div style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="font-size:13.5px;color:#0f172a">${escAttr(judul)}</strong>
+            <span class="pill" style="background:${pct >= 85 ? "#fee2e2" : "#eff6ff"};color:${barCol};border-color:${barCol}">${pct}%</span>
+          </div>
+          <div style="width:100%;height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:10px">
+            <div style="width:${pct}%;height:100%;background:${barCol};border-radius:999px;transition:width .35s ease"></div>
+          </div>
+          <div style="font-size:12px;color:#334155;line-height:1.6">
+            <div>Terpakai: <b>${usedMb} MB</b> / ${limitMb} MB</div>
+            <div>Sisa ruang: <b style="color:${alarmColor}">${sisaMb} MB</b></div>
+            <div style="color:#64748b;font-size:11px;margin-top:4px">${escAttr(extraText)}</div>
+          </div>
+        </div>`;
+    };
+
+    wrap.innerHTML =
+      renderBarCard(
+        "📸 Storage Foto Selfie",
+        storageUsedMb,
+        LIMIT_STORAGE_MB,
+        sisaStorageMb,
+        storagePct,
+        `Total data selfie: ${totalFileSelfie} file`
+      ) +
+      renderBarCard(
+        "🗄️ Database Supabase",
+        dbUsedMb,
+        LIMIT_DB_MB,
+        sisaDbMb,
+        dbPct,
+        `Termasuk tabel staff, jadwal & log absensi`
+      );
+  } catch (err) {
+    if (banner) {
+      banner.style.display = "block";
+      banner.className = "box err";
+      banner.textContent = "Gagal membaca status storage Supabase.";
+    }
+  }
 }
