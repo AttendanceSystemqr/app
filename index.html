@@ -696,6 +696,13 @@
           </div>
           <div><div class="admin-menu-title">QR Code &amp; Barcode</div><div class="admin-menu-sub">Daftar QR staf aktif</div></div>
         </button>
+        <button id="admCard-Storage" type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Storage')">
+          <div class="admin-menu-icon">💾</div>
+          <div>
+            <div class="admin-menu-title">Alarm Storage</div>
+            <div class="admin-menu-sub">Pantau sisa foto selfie &amp; database</div>
+          </div>
+        </button>
       </div>
     </div>
 
@@ -813,6 +820,20 @@
         </div>
       </div>
 
+      <div id="a-Storage" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Status &amp; Alarm Storage Supabase</h3>
+              <div class="card-desc">Pantau sisa kuota penyimpanan foto selfie (1 GB) dan database (500 MB).</div>
+            </div>
+            <button type="button" class="btn btn-xs" style="margin-left:auto" onclick="muatStatusStorage()">Refresh</button>
+          </div>
+          <div id="storageAlarmBanner" class="box" style="display:none"></div>
+          <div id="storageCardsWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px"></div>
+        </div>
+      </div>
+
       <div class="card" style="padding:11px 14px">
         <div class="admin-bottom-nav">
           <button type="button" class="btn" onclick="keBeranda()">← Beranda</button>
@@ -896,7 +917,8 @@
       Jadwal: { title: "Jadwal Bulanan", desc: "Atur dan isi jadwal shift bulanan staf per cabang menggunakan klik sel atau kuas blok tanggal." },
       Rekap: { title: "Rekap & Jam Kerja", desc: "Lihat rekap bulanan per staf, rincian absen masuk & pulang, koreksi admin, hapus data testing, dan export Excel." },
       Akses: { title: "Reset Password", desc: "Atur atau reset username dan password login cabang pada tabel app_users." },
-      Qr: { title: "QR Code & Barcode", desc: "Tampilkan atau cetak QR Code & Barcode staf aktif per cabang." }
+      Qr: { title: "QR Code & Barcode", desc: "Tampilkan atau cetak QR Code & Barcode staf aktif per cabang." },
+      Storage: { title: "Alarm Storage", desc: "Pantau persentase sisa penyimpanan foto selfie (bucket selfie-absensi) dan database Supabase." }
     };
 
     const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
