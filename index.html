@@ -1589,7 +1589,7 @@ function tentukanShiftDefaultPdg(staffObj, staffIndex0) {
       cabang=code; labelCabang=CAPSUP_CABANG[code]||label; qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
       setTema(code); showScr("scrStaf"); sinkronkanInfoPeraturanCuti(code);
       if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = renderLogoMark(code, "lg");
-      syncMenuCabangIcons(); $("judulCabang").textContent = `Absensi QR ${labelCabang}`;
+      syncMenuCabangIcons(); $("judulCabang").textContent = `Absensi ${labelCabang}`;
       $("namaStafSaja").textContent="-"; siapkanOpsiLokasiCabang(code);
       $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
       if ($("cariJadwalStafInput")) $("cariJadwalStafInput").value = "";
