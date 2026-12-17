@@ -1601,11 +1601,40 @@
     function sinkronkanInfoPeraturanCuti(code) {
       const up = String(code || "").toUpperCase();
       if ($("judulPeraturanCuti")) $("judulPeraturanCuti").textContent = `Peraturan Cuti · ${CAPSUP_CABANG[up] || up || "Cabang"}`;
-      if ($("catatanPeraturanCuti")) $("catatanPeraturanCuti").textContent = (up === "MMBC-BGR" || up === "MMBC-PDG")
-        ? `Ketentuan Peraturan Cuti berlaku untuk ${CAPSUP_CABANG[up]} (konsisten dengan aturan cuti MMBC Bogor & MMBC Padang).`
-        : `Ketentuan Peraturan Cuti untuk ${CAPSUP_CABANG[up] || up}.`;
-    }
+      const ul = document.querySelector("#p-Cuti .cuti-list");
+      const note = $("catatanPeraturanCuti");
 
+      if (up === "SKJ") {
+        if (ul) {
+          ul.innerHTML = `
+            <li class="cuti-item"><strong>-</strong> Rabu, sabtu dan minggu tidak boleh Libur ( cuti )</li>
+            <li class="cuti-item"><strong>-</strong> Cuti 2 kali dalam satu bulan</li>
+            <li class="cuti-item"><strong>-</strong> Jika ada rencana cuti, beritahu kak Yernita satu hari sebelum hari H, agar bisa di sesuaikan jumlah team yg bekerja</li>
+            <li class="cuti-item"><strong>-</strong> Kalender Malaysia: <a href="https://www.timeanddate.com/calendar/?country=69" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;text-decoration:underline">https://www.timeanddate.com/calendar/?country=69</a></li>
+          `;
+        }
+        if (note) note.textContent = "Berlaku untuk seluruh staf cabang SKJ-Malaysia.";
+        return;
+      }
+
+      if (ul) {
+        ul.innerHTML = `
+          <li class="cuti-item"><strong>a.</strong> Konfirmasi Cuti H-1 sebelum hari pelaksanaan.</li>
+          <li class="cuti-item"><strong>b.</strong> Cuti urgent/mendesak dapat dikondisikan dengan manajemen.</li>
+          <li class="cuti-item"><strong>c.</strong> Cuti Libur tanpa komfirmasi, Tidak memotong Cuti (Potong gaji), Batas konfirmasi sebelum jam masuk kerja 06:30 WIB.</li>
+          <li class="cuti-item"><strong>d.</strong> Jumlah potong Gaji adalah Floret Perhari, Tidak ada kali 2 atau 3 lagi (Jumlah gaji pokok di bagi Gaji Harian).</li>
+          <li class="cuti-item"><strong>e.</strong> Jika Cuti minus di akhir bulan, akan dikenakan pemotongan gaji.</li>
+          <li class="cuti-item"><strong>f.</strong> Cuti tidak dapat diberikan ke staf lain tidak dapat diperjual belikan.</li>
+          <li class="cuti-item"><strong>g.</strong> Satu hari maksimal jumlah cuti/libur hanya bisa 5 staff dalam satu kantor (berlaku Senin s/d Jumat).</li>
+          <li class="cuti-item"><strong>h.</strong> Tidak boleh cuti bersamaan dalam divisi/tim yang sama.</li>
+          <li class="cuti-item"><strong>i.</strong> Telat lebih dari 5 kali tidak mendapatkan bonus tahunan.</li>
+          <li class="cuti-item"><strong>j.</strong> Menabung libur maksimal 1 hari dalam satu bulan (kondisi normal).</li>
+          <li class="cuti-item"><strong>k.</strong> Waktu cuti berlaku dan harus dihabiskan sampai 30 September di tahun berjalan.</li>
+          <li class="cuti-item"><strong>l.</strong> Jika tidak konsisten, manajemen berhak meninjau ulang kebijakan cuti berikutnya.</li>
+        `;
+      }
+      if (note) note.textContent = `Ketentuan Peraturan Cuti berlaku untuk ${CAPSUP_CABANG[up] || up} (konsisten dengan aturan cuti MMBC Bogor & MMBC Padang).`;
+    }
     function sinkronkanTombolBawahCabang(inDetailStage = false) {
       if ($("btnCabangBerandaBawah")) $("btnCabangBerandaBawah").style.display = inDetailStage ? "none" : "inline-flex";
       if ($("btnStafBackBawah")) $("btnStafBackBawah").style.display = inDetailStage ? "inline-flex" : "none";
@@ -1810,9 +1839,9 @@
       const [y, m] = (ym || BULAN_MULAI_DROPDOWN).split("-").map(Number), days = new Date(y, m, 0).getDate();
       const d1 = `${y}-${String(m).padStart(2,"0")}-01`, d2 = `${y}-${String(m).padStart(2,"0")}-${String(days).padStart(2,"0")}`;
       const bId = mapCabang[bCode]?.id || "", periodeOkt = getPeriodeOktober(ym);
-      const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
+      const cutiStart = periodeOkt.startYear === 2026 ? "2026-12-18" : periodeOkt.startDate;
       try {
-        const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start,sort_order,is_group_end,default_shift&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=sort_order.asc,staff_code.asc`, { cache: "no-store" });
+        const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,late_balance,leave_period_start,sort_order,is_group_end,default_shift&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=sort_order.asc,staff_code.asc`, { cache: "no-store" });
         const rkPromise = api(`v_rekap_absensi?select=id_staf,tanggal,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`, { cache: "no-store" });
         const lgPromise = api(`attendance_logs?select=staff_id,attendance_date,is_late,status_mode,result_label&attendance_date=gte.${d1}&attendance_date=lte.${d2}`, { cache: "no-store" });
 
@@ -1851,7 +1880,7 @@
           const kor = getKoreksiRow(kd, tg), dbLog = dbLogMap[`${kd}_${tg}`], rawStatus = dbLog?.result_label || x.status_shift;
           const statusMode = kor?.status_mode || dbLog?.status_mode || (dbLog && dbLog.is_late === false && /terlambat|telat/i.test(String(x.status_shift||"")) ? "tidak_terlambat" : "asli");
           const isLate = statusMode === "tidak_terlambat" ? false : (String(rawStatus||"").toLowerCase().includes("terlambat") || String(rawStatus||"").toUpperCase().includes("TLT"));
-          if (isLate) telat[kd] = (telat[kd] || 0) + 1;
+          if (isLate && tg >= cutiStart) telat[kd] = (telat[kd] || 0) + 1;
           if (x.jam_masuk) hadir[kd] = (hadir[kd] || 0) + 1;
         });
         return { y, m, days, staff: st || [], map, cutiTerpakaiPeriode, tabungLiburPeriode, periodeStartYear: periodeOkt.startYear, telat, hadir };
@@ -1891,9 +1920,20 @@
         }
         const trCls = (!isStaffSearchMode && isAkhirGrupJadwal(s, idx, filteredStaff.length, bCode)) ? ` class="grp-sep"` : "";
         if (isStaffSearchMode) return `<tr${trCls}><td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.full_name||"-")}</span></td>${cells}</tr>`;
-        const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
-        const sisaCuti = Math.max(0, kuotaAwal - Math.max(Number((data.cutiTerpakaiPeriode||{})[sid]||0), cutiGridBulan) + Number((data.tabungLiburPeriode||{})[sid]||0));
-        const totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
+
+        const isSkj = isSkjCode(bCode);
+        let sisaCuti = 0;
+        let totalTelat = 0;
+        if (!isSkj) {
+          const kuotaAwal = (data.periodeStartYear >= 2027) ? KUOTA_CUTI_AWAL : Number(s.leave_balance ?? KUOTA_CUTI_AWAL);
+          const cutiSetelahBaseline = Number((data.cutiTerpakaiPeriode || {})[sid] || 0);
+          sisaCuti = Math.max(0, kuotaAwal - cutiSetelahBaseline + Number((data.tabungLiburPeriode || {})[sid] || 0));
+          totalTelat = Number(s.late_balance ?? 0) + Number(data.telat?.[kd] || 0);
+        } else {
+          sisaCuti = 0;
+          totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
+        }
+
         return `<tr${trCls}>
           <td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.full_name||"-")}</span></td>
           <td><span class="pill p-stat-abu">${sisaCuti} hr</span></td><td><span class="pill p-stat-abu">${totalTelat}x</span></td>
@@ -1902,7 +1942,6 @@
       }).join("");
       return { h: h1 + h2, body, count: filteredStaff.length };
     }
-
     function filterBarisJadwalStaf() {
       if (!stafGridDataCache) return;
       const q = ($("cariJadwalStafInput")?.value || "").trim();
