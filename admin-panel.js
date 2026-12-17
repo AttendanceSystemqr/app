@@ -26,7 +26,7 @@ function renderAuditLogJadwal() {
     box.innerHTML = `<b>Log Perubahan Jadwal:</b> Belum ada perubahan tercatat pada sesi ini.`;
     return;
   }
-  box.innerHTML = `<b>Log Perubahan Jadwal (Siapa yang Edit):</b>` + items.map(it =>
+  box.innerHTML = `<b>Log Edit):</b>` + items.map(it =>
     `<div class="audit-item"><b>${escAttr(it.pelaku)}</b> mengubah <b>${escAttr(it.target)}</b> (${escAttr(it.detail)}) · <span style="color:#64748b">${escAttr(it.waktu)} WIB</span></div>`
   ).join("");
 }
