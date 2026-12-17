@@ -23,6 +23,7 @@
       --btn-grad:linear-gradient(180deg,#ffffff 0%,#f8fafc 55%,#e2e8f0 100%);
       --btn-grad-hover:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);
       --th-grad:linear-gradient(180deg,#ffffff 0%,#f1f5f9 60%,#e2e8f0 100%);
+      --pill-abu-grad:linear-gradient(180deg,#ffffff 0%,#f8fafc 60%,#e2e8f0 100%);
     }
     body.theme-skj{
       --bg:linear-gradient(180deg,#fef9c3 0%,#f8fafc 46%,#e2e8f0 100%);
@@ -387,7 +388,6 @@
     .th-today{background:linear-gradient(180deg,#dbeafe 0%,#93c5fd 100%)!important;color:#0f296b!important}
     th.wk-sep,td.wk-sep{border-left:1px solid #cbd5e1!important}
 
-    /* Garis pemisah antar grup nama (lebih tipis dari sebelumnya, tanpa tumpukan box-shadow) */
     tbody tr.grp-sep th,
     tbody tr.grp-sep td{
       border-bottom:2px solid #64748b!important;
@@ -407,6 +407,13 @@
 
     td.grid-cell-td{min-width:48px;padding:6px 5px}
     .pill{padding:2px 7px;border-radius:999px;font-weight:600;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;display:inline-block;line-height:1.35}
+    .pill.p-stat-abu{
+      background:var(--pill-abu-grad);
+      color:#0f172a;
+      border-color:#cbd5e1;
+      font-weight:700;
+      box-shadow:0 1px 2px rgba(15,23,42,.04);
+    }
     .pill.p-ket{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe;font-weight:600}
     .pill.p-ket-mono{background:#f8fafc;color:#0f172a;border-color:#cbd5e1;font-family:Consolas,Monaco,monospace;font-size:10.5px}
     .p-on{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
@@ -895,7 +902,6 @@
     const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
     const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
 
-    /* Urutan & garis pemisah blok nama sesuai daftar yang dikirim */
     const BGR_CUSTOM_ORDER = [
       "andri irawan",
       "sildea rahmi",
@@ -967,7 +973,7 @@
       const s = String(val).trim(), m = s.match(/^(\d{4}-\d{2}-\d{2})/);
       if (m) return m[1];
       const dt = new Date(s);
-      return !isNaN(dt.getTime()) ? `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}` : s.slice(0, 10);
+      return !isNaN(dt.getTime()) ? dt.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : s.slice(0, 10);
     };
     const isSafeUrl = url => {
       try { const p = new URL(String(url || ""), window.location.origin); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; }
@@ -1802,16 +1808,34 @@
       const bId = mapCabang[bCode]?.id || "", periodeOkt = getPeriodeOktober(ym);
       const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
       try {
-        const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`);
-        const rkPromise = api(`v_rekap_absensi?select=id_staf,tanggal,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`);
-        const lgPromise = api(`attendance_logs?select=staff_id,attendance_date,is_late,status_mode,result_label&attendance_date=gte.${d1}&attendance_date=lte.${d2}`);
+        const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`, { cache: "no-store" });
+        const rkPromise = api(`v_rekap_absensi?select=id_staf,tanggal,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`, { cache: "no-store" });
+        const lgPromise = api(`attendance_logs?select=staff_id,attendance_date,is_late,status_mode,result_label&attendance_date=gte.${d1}&attendance_date=lte.${d2}`, { cache: "no-store" });
         let sc = [], scPeriode = [];
         if (isAdmin && typeof rpcAdmin === "function") {
-          const [rpcBulan, rpcPeriode] = await Promise.all([rpcAdmin("admin_get_schedules", { p_start_date: d1, p_end_date: d2 }), rpcAdmin("admin_get_schedules", { p_start_date: cutiStart, p_end_date: d2 })]);
-          sc = Array.isArray(rpcBulan) ? rpcBulan : []; scPeriode = Array.isArray(rpcPeriode) ? rpcPeriode : [];
+          const [rpcBulan, rpcPeriode] = await Promise.all([
+            rpcAdmin("admin_get_schedules", { p_start_date: d1, p_end_date: d2 }),
+            rpcAdmin("admin_get_schedules", { p_start_date: cutiStart, p_end_date: d2 })
+          ]);
+          const bulanArr = Array.isArray(rpcBulan) ? rpcBulan : (Array.isArray(rpcBulan?.data) ? rpcBulan.data : []);
+          const periodeArr = Array.isArray(rpcPeriode) ? rpcPeriode : (Array.isArray(rpcPeriode?.data) ? rpcPeriode.data : []);
+          sc = bulanArr;
+          scPeriode = periodeArr;
+          if (!sc.length) {
+            const fbBulan = await api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`, { cache: "no-store" });
+            if (fbBulan.ok) { const j = await fbBulan.json(); if (Array.isArray(j) && j.length) sc = j; }
+          }
+          if (!scPeriode.length) {
+            const fbPer = await api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`, { cache: "no-store" });
+            if (fbPer.ok) { const j = await fbPer.json(); if (Array.isArray(j) && j.length) scPeriode = j; }
+          }
         } else {
-          const [scRes, scPeriodeRes] = await Promise.all([api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`), api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`)]);
-          sc = scRes.ok ? await scRes.json() : []; scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
+          const [scRes, scPeriodeRes] = await Promise.all([
+            api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`, { cache: "no-store" }),
+            api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`, { cache: "no-store" })
+          ]);
+          sc = scRes.ok ? await scRes.json() : [];
+          scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
         }
         const [stRes, rkRes, lgRes] = await Promise.all([stPromise, rkPromise, lgPromise]);
         const stRaw = stRes.ok ? await stRes.json() : [], rk = rkRes.ok ? await rkRes.json() : [], lg = lgRes.ok ? await lgRes.json() : [];
@@ -1883,8 +1907,8 @@
         const totalTelat = Number(data.telat?.[kd] || 0) + telatJadwal;
         return `<tr${trCls}>
           <td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.full_name||"-")}</span></td>
-          <td><span class="pill p-cuti">${sisaCuti} hr</span></td><td><span class="pill ${totalTelat>0?"p-on":""}">${totalTelat}x</span></td>
-          ${hideMakan ? "" : `<td><span class="pill p-ket">${escAttr(rp(hariUangMakan * UANG_MAKAN_HARIAN))}</span></td>`}${cells}
+          <td><span class="pill p-stat-abu">${sisaCuti} hr</span></td><td><span class="pill p-stat-abu">${totalTelat}x</span></td>
+          ${hideMakan ? "" : `<td><span class="pill p-stat-abu">${escAttr(rp(hariUangMakan * UANG_MAKAN_HARIAN))}</span></td>`}${cells}
         </tr>`;
       }).join("");
       return { h: h1 + h2, body, count: filteredStaff.length };
