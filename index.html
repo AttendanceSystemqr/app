@@ -212,6 +212,7 @@
     .kuas-btn.k-off.active{background:linear-gradient(180deg,#fee2e2 0%,#fecaca 100%);color:#991b1b;border-color:#f87171}
     .kuas-btn.k-cuti.active{background:linear-gradient(180deg,#ffedd5 0%,#fed7aa 100%);color:#9a3412;border-color:#fb923c}
     .kuas-btn.k-m.active{background:linear-gradient(180deg,#e0e7ff 0%,#c7d2fe 100%);color:#1e1b4b;border-color:#818cf8}
+    .kuas-btn.k-l.active{background:linear-gradient(180deg,#dcfce7 0%,#bbf7d0 100%);color:#166534;border-color:#4ade80}
     .grid-paint-mode td.grid-cell-td{cursor:crosshair;user-select:none}
     .pill.paint-pending{outline:2px solid #2563eb;transform:scale(1.06)}
 
@@ -385,7 +386,13 @@
     .th-wknd{background:linear-gradient(180deg,#f1f5f9 0%,#cbd5e1 100%)!important;color:#0f172a!important}
     .th-today{background:linear-gradient(180deg,#dbeafe 0%,#93c5fd 100%)!important;color:#0f296b!important}
     th.wk-sep,td.wk-sep{border-left:1px solid #cbd5e1!important}
-    tbody tr.grp-sep th,tbody tr.grp-sep td{border-bottom:1px solid #cbd5e1!important}
+
+    /* Garis pemisah antar grup nama */
+    tbody tr.grp-sep th,
+    tbody tr.grp-sep td{
+      border-bottom:3px solid #475569!important;
+      box-shadow:inset 0 -2px 0 #94a3b8;
+    }
 
     .sticky-no{position:sticky;left:0;min-width:38px;max-width:38px;background-color:#ffffff;z-index:18;box-shadow:1px 0 0 #cbd5e1}
     tbody tr:nth-child(even) .sticky-no{background-color:#f8fafc}
@@ -405,6 +412,7 @@
     .p-on{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
     .p-s,.p-priv{background:#f8fafc;color:#475569;border-color:#cbd5e1}
     .pill.p-m{background:#e0e7ff;color:#1e1b4b;border-color:#a5b4fc}
+    .pill.p-l{background:#dcfce7;color:#166534;border-color:#86efac}
     .pill.p-s2{background:#ecfeff;color:#155e75;border-color:#a5f3fc}
     .pill.p-off{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
     .pill.p-cuti{background:#ffedd5;color:#9a3412;border-color:#fdba74}
@@ -886,7 +894,48 @@
 
     const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
     const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
-    const BGR_GROUP_END_NAMES = ["ratna jumillah", "m fadhil", "maya w", "abdul rohman", "m yasin a", "a rifai al hapid", "syafrudin idris"];
+
+    /* Urutan & garis pemisah blok nama sesuai daftar yang dikirim */
+    const BGR_CUSTOM_ORDER = [
+      "andri irawan",
+      "sildea rahmi",
+      "dhania endah k",
+      "ratna fitriah",
+      "ratna jumillah",
+      "rika yulianingsih",
+      "esa supia anora",
+      "dewi widiastuti",
+      "dian pratiwi",
+      "m fadhil",
+      "sukron mamun",
+      "veri ardiansyah",
+      "dicky kurniawan",
+      "abdul rohman",
+      "deri ariyawan",
+      "rizky maulana",
+      "m ridwan",
+      "m yasin a",
+      "royani",
+      "indra gunawan",
+      "aldi r",
+      "a rifai al hapid",
+      "edi ruswandi",
+      "slamet husaeni",
+      "tomi",
+      "syafrudin idris",
+      "fajar dzultianto",
+      "m syahrudin",
+      "maya w"
+    ];
+
+    const BGR_GROUP_END_NAMES = [
+      "ratna jumillah",
+      "m fadhil",
+      "abdul rohman",
+      "m yasin a",
+      "a rifai al hapid",
+      "syafrudin idris"
+    ];
 
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
@@ -923,6 +972,23 @@
     const isSafeUrl = url => {
       try { const p = new URL(String(url || ""), window.location.origin); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; }
     };
+
+    function urutkanStafCabang(staffList, bCode) {
+      const arr = Array.isArray(staffList) ? [...staffList] : [];
+      if (String(bCode || "").toUpperCase() !== "MMBC-BGR") return arr;
+      const getOrderRank = s => {
+        const nm = normNamaStaf(s?.full_name || "");
+        const idxExact = BGR_CUSTOM_ORDER.indexOf(nm);
+        if (idxExact !== -1) return idxExact;
+        const idxPrefix = BGR_CUSTOM_ORDER.findIndex(target => nm.startsWith(target + " ") || target.startsWith(nm + " "));
+        return idxPrefix !== -1 ? idxPrefix : BGR_CUSTOM_ORDER.length + 50;
+      };
+      return arr.sort((a, b) => {
+        const ra = getOrderRank(a), rb = getOrderRank(b);
+        if (ra !== rb) return ra - rb;
+        return String(a.staff_code || "").localeCompare(String(b.staff_code || ""));
+      });
+    }
 
     function getPelakuEdit() {
       return adminSession?.username || getAuthCabangObj(cabang)?.user || "Admin";
@@ -1011,8 +1077,8 @@
     const getShiftOptionsByBranch = bCode => {
       const b = String(bCode || "MMBC-BGR").toUpperCase();
       if (b === "SKJ") return ["Off", "Cuti", "On", "T", "TLT", "CD", "CL", "CN"];
-      if (b === "MMBC-PDG") return ["Off", "Cuti", "S1", "S2", "T", "TLT", "CD", "CL", "CN"];
-      return ["Off", "Cuti", "S1", "S2", "S3", "T", "TLT", "CD", "CL", "CN"];
+      if (b === "MMBC-PDG") return ["Off", "Cuti", "S1", "S2", "M", "L", "T", "TLT", "CD", "CL", "CN"];
+      return ["Off", "Cuti", "S1", "S2", "S3", "M", "L", "T", "TLT", "CD", "CL", "CN"];
     };
 
     const getShiftPillClass = codeVal => {
@@ -1020,6 +1086,7 @@
       if (up === "OFF" || up === "TLT") return "p-off";
       if (up === "CUTI" || up === "CN") return "p-cuti";
       if (up === "M") return "p-m";
+      if (up === "L") return "p-l";
       if (up === "S2") return "p-s2";
       if (["CD", "CL", "T"].includes(up)) return "p-ket";
       if (up === "ON") return "p-on";
@@ -1747,7 +1814,8 @@
           sc = scRes.ok ? await scRes.json() : []; scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
         }
         const [stRes, rkRes, lgRes] = await Promise.all([stPromise, rkPromise, lgPromise]);
-        const st = stRes.ok ? await stRes.json() : [], rk = rkRes.ok ? await rkRes.json() : [], lg = lgRes.ok ? await lgRes.json() : [];
+        const stRaw = stRes.ok ? await stRes.json() : [], rk = rkRes.ok ? await rkRes.json() : [], lg = lgRes.ok ? await lgRes.json() : [];
+        const st = urutkanStafCabang(stRaw, bCode);
         const map = {}, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {}, staffIdToCode = {}, dbLogMap = {};
         (st || []).forEach(s => { staffIdToCode[normStaffId(s.id)] = normCode(s.staff_code); });
         (lg || []).forEach(l => { const kd = staffIdToCode[normStaffId(l.staff_id)]; if (kd) dbLogMap[`${kd}_${toYmd(l.attendance_date)}`] = l; });
