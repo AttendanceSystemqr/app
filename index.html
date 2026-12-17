@@ -1850,7 +1850,6 @@
         return { y, m, days, staff: st || [], map, cutiTerpakaiPeriode, tabungLiburPeriode, periodeStartYear: periodeOkt.startYear, telat, hadir };
       } catch { return { y, m, days, staff: [], map: {}, cutiTerpakaiPeriode: {}, tabungLiburPeriode: {}, periodeStartYear: 2026, telat: {}, hadir: {} }; }
     }
-
     function renderGridHtml(data, editable = false, bCode = "", searchQuery = "") {
       const q = String(searchQuery || "").trim().toLowerCase(), isStaffSearchMode = !editable && q.length > 0;
       const hideMakan = isSkjCode(bCode), today = tglWib();
