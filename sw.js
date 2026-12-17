@@ -1,12 +1,11 @@
-const CACHE_NAME = 'qr-absensi-v1';
+const CACHE_NAME = 'qr-absensi-v2';
 const STATIC_ASSETS = [
   '/app/',
   '/app/index.html',
-  '/app/style.css',
-  '/app/config-ui.js',
-  '/app/staff-absen.js',
   '/app/admin-panel.js',
-  '/app/manifest.json'
+  '/app/manifest.json',
+  '/app/icon-192.png',
+  '/app/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -38,15 +37,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   // Jangan cache request ke Supabase / API eksternal
-  if (url.hostname.includes('supabase.co')) {
+  if (url.hostname.includes('supabase.co') || url.origin !== self.location.origin) {
     return;
   }
 
-  // Network-first untuk file aplikasi agar update index.html / JS cepat masuk
+  // Network-first untuk file aplikasi agar update index.html / admin-panel.js cepat masuk
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
+        if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
