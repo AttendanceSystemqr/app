@@ -921,50 +921,6 @@
       Storage: { title: "Alarm Storage", desc: "Pantau persentase sisa penyimpanan foto selfie (bucket selfie-absensi) dan database Supabase." }
     };
 
-    const PDG_SHIFT_S1_NAMES = ["retna susanti", "desi murniati", "sesti hafiza"];
-    const PDG_SHIFT_S2_NAMES = ["bobby a", "m akin", "gustrinaldi"];
-
-    const BGR_CUSTOM_ORDER = [
-      "andri irawan",
-      "sildea rahmi",
-      "dhania endah k",
-      "ratna fitriah",
-      "ratna jumillah",
-      "rika yulianingsih",
-      "esa supia anora",
-      "dewi widiastuti",
-      "dian pratiwi",
-      "m fadhil",
-      "sukron mamun",
-      "veri ardiansyah",
-      "dicky kurniawan",
-      "abdul rohman",
-      "deri ariyawan",
-      "rizky maulana",
-      "m ridwan",
-      "m yasin a",
-      "royani",
-      "indra gunawan",
-      "aldi r",
-      "a rifai al hapid",
-      "edi ruswandi",
-      "slamet husaeni",
-      "tomi",
-      "syafrudin idris",
-      "fajar dzultianto",
-      "m syahrudin",
-      "maya w"
-    ];
-
-    const BGR_GROUP_END_NAMES = [
-      "ratna jumillah",
-      "m fadhil",
-      "abdul rohman",
-      "m yasin a",
-      "a rifai al hapid",
-      "syafrudin idris"
-    ];
-
     let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{}}, editTarget=null;
@@ -1001,22 +957,14 @@
       try { const p = new URL(String(url || ""), window.location.origin); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; }
     };
 
-    function urutkanStafCabang(staffList, bCode) {
-      const arr = Array.isArray(staffList) ? [...staffList] : [];
-      if (String(bCode || "").toUpperCase() !== "MMBC-BGR") return arr;
-      const getOrderRank = s => {
-        const nm = normNamaStaf(s?.full_name || "");
-        const idxExact = BGR_CUSTOM_ORDER.indexOf(nm);
-        if (idxExact !== -1) return idxExact;
-        const idxPrefix = BGR_CUSTOM_ORDER.findIndex(target => nm.startsWith(target + " ") || target.startsWith(nm + " "));
-        return idxPrefix !== -1 ? idxPrefix : BGR_CUSTOM_ORDER.length + 50;
-      };
-      return arr.sort((a, b) => {
-        const ra = getOrderRank(a), rb = getOrderRank(b);
-        if (ra !== rb) return ra - rb;
-        return String(a.staff_code || "").localeCompare(String(b.staff_code || ""));
-      });
-    }
+    function urutkanStafCabang(staffList) {
+  return [...(Array.isArray(staffList) ? staffList : [])].sort((a, b) => {
+    const ra = Number(a?.sort_order ?? 999);
+    const rb = Number(b?.sort_order ?? 999);
+    if (ra !== rb) return ra - rb;
+    return String(a?.staff_code || "").localeCompare(String(b?.staff_code || ""));
+  });
+}
 
     function getPelakuEdit() {
       return adminSession?.username || getAuthCabangObj(cabang)?.user || "Admin";
@@ -1122,22 +1070,17 @@
     };
 
     function isAkhirGrupJadwal(staffObj, idx, totalStaff, bCode) {
-      if (idx + 1 >= totalStaff) return false;
-      const up = String(bCode || "").toUpperCase();
-      if (up === "MMBC-PDG") return (idx + 1) % 3 === 0;
-      if (up === "MMBC-BGR") {
-        const namaNorm = normNamaStaf(staffObj?.full_name || staffObj?.staff_code || "");
-        return BGR_GROUP_END_NAMES.some(target => namaNorm === target || namaNorm.startsWith(target + " "));
-      }
-      return (idx + 1) % 4 === 0;
-    }
+  if (idx + 1 >= totalStaff) return false;
+  const up = String(bCode || "").toUpperCase();
+  if (up === "MMBC-PDG") return (idx + 1) % 3 === 0;
+  if (up === "MMBC-BGR") return Boolean(staffObj?.is_group_end);
+  return (idx + 1) % 4 === 0;
+}
 
-    function tentukanShiftDefaultPdg(staffObj, staffIndex0) {
-      const namaNorm = String(staffObj?.full_name || "").trim().toLowerCase().replace(/\s+/g, " ");
-      if (PDG_SHIFT_S2_NAMES.some(n => namaNorm === n || namaNorm.startsWith(n + " "))) return "S2";
-      if (PDG_SHIFT_S1_NAMES.some(n => namaNorm === n || namaNorm.startsWith(n + " "))) return "S1";
-      return (staffIndex0 % 2 === 1) ? "S2" : "S1";
-    }
+function tentukanShiftDefaultPdg(staffObj, staffIndex0) {
+  if (staffObj?.default_shift) return staffObj.default_shift;
+  return (staffIndex0 % 2 === 1) ? "S2" : "S1";
+}
 
     function getPeriodeOktober(ymStr) {
       const [y, m] = String(ymStr || BULAN_MULAI_DROPDOWN).split("-").map(Number);
@@ -1830,7 +1773,7 @@
       const bId = mapCabang[bCode]?.id || "", periodeOkt = getPeriodeOktober(ym);
       const cutiStart = periodeOkt.startYear === 2026 ? "2027-01-01" : periodeOkt.startDate;
       try {
-        const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`, { cache: "no-store" });
+        const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,leave_period_start,sort_order,is_group_end,default_shift&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=sort_order.asc,staff_code.asc`, { cache: "no-store" });
         const rkPromise = api(`v_rekap_absensi?select=id_staf,tanggal,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`, { cache: "no-store" });
         const lgPromise = api(`attendance_logs?select=staff_id,attendance_date,is_late,status_mode,result_label&attendance_date=gte.${d1}&attendance_date=lte.${d2}`, { cache: "no-store" });
 
