@@ -144,4 +144,4 @@ async function loginAdmin() {
 async function bukaMenuAdmin(t) {
   if (!isAdmin) return keAdmin();
   if (!bolehAksesMenuAdmin(t)) {
-    return alert("Akun admin ini hanya memiliki hak akses ke menu Jaringan & IP.");
+    return alert("Akun admin ini hanya memiliki hak akses ke menu Jaringan & IP.");}
