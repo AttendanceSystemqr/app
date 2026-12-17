@@ -333,8 +333,9 @@ function renderKuasToolbar(bCode) {
   if (kuasAktif && !daftarStatus.some(s => s.toLowerCase() === kuasAktif.toLowerCase())) kuasAktif = "";
   const btns = daftarStatus.map(st => {
     const up = st.toUpperCase();
-    const extraCls = up === "OFF" ? "k-off" : ((up === "CUTI" || up === "CN") ? "k-cuti" : (up === "M" ? "k-m" : ""));
-    return `<button type="button" class="kuas-btn ${extraCls} ${kuasAktif.toLowerCase() === st.toLowerCase() ? "active" : ""}" onclick="pilihKuasJadwal('${escAttr(st)}')">${escAttr(st)}</button>`;
+    const extraCls = up === "OFF" ? "k-off" : ((up === "CUTI" || up === "CN") ? "k-cuti" : (up === "M" ? "k-m" : (up === "L" ? "k-l" : "")));
+    const titleAttr = up === "M" ? ` title="Shift Malam (M)"` : (up === "L" ? ` title="Lapangan (L)"` : "");
+    return `<button type="button" class="kuas-btn ${extraCls} ${kuasAktif.toLowerCase() === st.toLowerCase() ? "active" : ""}"${titleAttr} onclick="pilihKuasJadwal('${escAttr(st)}')">${escAttr(st)}</button>`;
   }).join("");
   bar.innerHTML = `<span class="kuas-label">Kuas Cepat:</span><button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" onclick="pilihKuasJadwal('')">Klik Normal</button>${btns}`;
   const wrap = $("wrapGridAdmin");
@@ -635,7 +636,7 @@ async function muatRekapAdmin() {
     const stRes = await api("staff?select=id,staff_code,full_name,branch_id,is_active&order=staff_code.asc");
     const activeStaff = (stRes.ok ? await stRes.json() : []).filter(s => s.is_active !== false);
     const fStaff = activeStaff.filter(s => (bId && String(s.branch_id) === String(bId)) || cocokCabang(s, c));
-    const staffList = fStaff.length ? fStaff : activeStaff.filter(s => cocokCabang(s, c));
+    const staffList = urutkanStafCabang(fStaff.length ? fStaff : activeStaff.filter(s => cocokCabang(s, c)), c);
     const logUrl = `attendance_logs?select=*${bId ? `&branch_id=eq.${bId}` : ""}&attendance_date=gte.${d1}&attendance_date=lte.${d2}`;
     const scRows = isAdmin
       ? (Array.isArray(await rpcAdmin("admin_get_schedules", { p_start_date: d1, p_end_date: d2 })) ? await rpcAdmin("admin_get_schedules", { p_start_date: d1, p_end_date: d2 }) : [])
