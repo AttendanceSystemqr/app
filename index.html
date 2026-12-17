@@ -872,6 +872,7 @@
     const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
     const BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
     const FULL_ACCESS_ADMINS = ["rifai-mmbc", "andri-mmbc"];
+    const RESTRICTED_WIFI_ADMINS = ["admin"];
     const hGet = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const hPost = { ...hGet, "Content-Type": "application/json" };
 
@@ -926,12 +927,20 @@
     function getPelakuEdit() {
       return adminSession?.username || getAuthCabangObj(cabang)?.user || "Admin";
     }
+    function isUserBypassAktif(bCode = cabang) {
+      const auth = getAuthCabangObj(bCode);
+      const u = String(auth?.user || "").trim().toLowerCase();
+      const role = String(auth?.role || "").trim().toLowerCase();
+      return role === "bypass" || u === "bypass";
+    }
     function punyaAksesPenuhAdmin() {
       const u = String(adminSession?.username || "").trim().toLowerCase();
       const role = String(adminSession?.role || "").trim().toLowerCase();
-      if (role === "admin_jaringan" || role === "network_only" || role === "terbatas") return false;
+      if (role === "admin_jaringan" || role === "network_only" || role === "terbatas" || RESTRICTED_WIFI_ADMINS.includes(u)) {
+        return false;
+      }
       if (FULL_ACCESS_ADMINS.includes(u)) return true;
-      return role === "admin" || role === "superadmin" || !role;
+      return role === "superadmin";
     }
     function bolehAksesMenuAdmin(menuKey) {
       if (!isAdmin) return false;
@@ -1421,12 +1430,21 @@
     }
     async function refreshIpTerdeteksi() { if($("lblIpTerdeteksi")) $("lblIpTerdeteksi").textContent = "Mengecek..."; await ambilIp(); }
 
-    async function muatInfoWifiCabang(code) {
+async function muatInfoWifiCabang(code) {
       const banner = $("wifiLockBanner");
       const lblNet = $("lblJaringanCabang");
       const lblHint = $("lblPanduanWifiCabang");
       const lblIpSub = $("lblIpCabangDetail");
       if (!banner) return;
+
+      if (isUserBypassAktif(code)) {
+        banner.style.display = "block";
+        banner.classList.remove("cellular-alert");
+        if (lblNet) lblNet.textContent = "Mode Bypass Seluler Aktif";
+        if (lblHint) lblHint.textContent = "Akses bypass aktif: Anda dapat melakukan absensi QR masuk & pulang menggunakan data seluler meskipun Kunci IP aktif.";
+        if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP seluler terdeteksi: ${ipPublik} (diizinkan via Bypass)` : "Akses via akun Bypass";
+        return;
+      }
 
       if (!mapCabang[code]) {
         try { await muatCabang(); } catch {}
@@ -1617,43 +1635,48 @@
       $("btnAmbilSelfie").style.display="none"; $("btnUlangFoto").style.display="inline-flex";
     }
     const ulangFotoLive = async () => { fotoSudahDiambil=false; blobFoto=null; await mulaiKameraSelfie(); };
-
-    async function verifikasiQrCabang(code) {
+async function verifikasiQrCabang(code) {
       const cleanCode = normCode(code);
       if (!cleanCode || !qrMilikCabang(cleanCode, cabang)) { alert(`QR bukan milik ${labelCabang}.`); await bukaKamera(); return; }
-      if (!ipPublik) await ambilIp();
-      const d = await panggilRpcPublik("cek_status_absensi", {p_branch_code:cabang,p_staff_code:cleanCode,p_client_ip:ipPublik});
-      if (!d?.status) { alert(d?.pesan||"QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
-      qrKode=cleanCode; namaStafAktif=String(d.nama||"Staf").slice(0, 80);
-      siapkanOpsiLokasiCabang(cabang); $("namaStafSaja").textContent=namaStafAktif; setTahapScanner("selfie");
-      if (d.tipe==="pulang") { $("selfieBox").style.display="none"; await prosesAbsenPulangLangsung(); }
-      else { $("selfieBox").style.display="block"; await mulaiKameraSelfie(); }
+      const bypassAktif = isUserBypassAktif(cabang);
+      if (!bypassAktif && !ipPublik) await ambilIp();
+      const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
+      const d = await panggilRpcPublik("cek_status_absensi", { p_branch_code: cabang, p_staff_code: cleanCode, p_client_ip: ipKirim });
+      if (!d?.status) { alert(d?.pesan || "QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
+      qrKode = cleanCode; namaStafAktif = String(d.nama || "Staf").slice(0, 80);
+      siapkanOpsiLokasiCabang(cabang); $("namaStafSaja").textContent = namaStafAktif; setTahapScanner("selfie");
+      if (d.tipe === "pulang") { $("selfieBox").style.display = "none"; await prosesAbsenPulangLangsung(); }
+      else { $("selfieBox").style.display = "block"; await mulaiKameraSelfie(); }
     }
     async function prosesAbsenPulangLangsung() {
       if (!qrKode || !qrMilikCabang(qrKode, cabang)) return;
-      if (!ipPublik) await ambilIp();
-      const pj = await panggilRpcPublik("proses_absen_pulang", {p_branch_code:cabang,p_staff_code:qrKode,p_client_ip:ipPublik});
+      const bypassAktif = isUserBypassAktif(cabang);
+      if (!bypassAktif && !ipPublik) await ambilIp();
+      const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
+      const pj = await panggilRpcPublik("proses_absen_pulang", { p_branch_code: cabang, p_staff_code: qrKode, p_client_ip: ipKirim });
       if (pj?.status) { await muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
-      else alert(pj?.pesan||"Gagal memproses absen pulang.");
+      else alert(pj?.pesan || "Gagal memproses absen pulang.");
     }
     async function kirimMasuk() {
       if (!qrKode || !qrMilikCabang(qrKode, cabang)) return alert("Scan QR staf cabang yang sesuai dulu.");
       if (!fotoSudahDiambil || !blobFoto) return alert("Ambil foto selfie live terlebih dahulu.");
       if (blobFoto.size > MAX_SELFIE_BYTES) return alert("Ukuran foto selfie terlalu besar. Silakan foto ulang.");
-      if (!ipPublik) await ambilIp();
-      const btn = $("btnAbsenSelesai"); btn.disabled=true; btn.textContent="Mengirim...";
+      const bypassAktif = isUserBypassAktif(cabang);
+      if (!bypassAktif && !ipPublik) await ambilIp();
+      const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
+      const btn = $("btnAbsenSelesai"); btn.disabled = true; btn.textContent = "Mengirim...";
       try {
         const path = `${tglWib()}/${qrKode}_${buatTokenAcakAman()}.jpg`;
-        const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method:"POST", headers:{...hGet,"Content-Type":"image/jpeg","x-upsert":"false"}, body:blobFoto });
+        const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method: "POST", headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: blobFoto });
         if (!up.ok) return alert("Gagal upload foto selfie.");
         const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
-        const j = await panggilRpcPublik("proses_absen_masuk", {p_branch_code:cabang,p_staff_code:qrKode,p_location_note:getLokasiAktif(),p_selfie_url:url,p_client_ip:ipPublik});
+        const j = await panggilRpcPublik("proses_absen_masuk", { p_branch_code: cabang, p_staff_code: qrKode, p_location_note: getLokasiAktif(), p_selfie_url: url, p_client_ip: ipKirim });
         if (j?.status) {
-          await hentikanKameraSelfie(); blobFoto=null; fotoSudahDiambil=false; $("canvasPreview").style.display="none";
+          await hentikanKameraSelfie(); blobFoto = null; fotoSudahDiambil = false; $("canvasPreview").style.display = "none";
           await muatRekapStaf(); tampilkanNotifSukses("masuk", j?.pesan);
-        } else alert(j?.pesan||"Absen masuk gagal diproses.");
-      } catch (err) { alert(`Kesalahan jaringan: ${err?.message||"coba lagi"}.`); }
-      finally { btn.disabled=false; btn.textContent="Kirim Absen"; }
+        } else alert(j?.pesan || "Absen masuk gagal diproses.");
+      } catch (err) { alert(`Kesalahan jaringan: ${err?.message || "coba lagi"}.`); }
+      finally { btn.disabled = false; btn.textContent = "Kirim Absen"; }
     }
 
     async function muatRekapStaf() {
