@@ -5,6 +5,76 @@ document.addEventListener("mouseup", () => {
   }
 });
 
+function muatAuditLog() {
+  try { return JSON.parse(localStorage.getItem(AUDIT_LOG_KEY) || "[]") || []; } catch { return []; }
+}
+
+function catatAuditEdit(kategori, target, detail) {
+  const pelaku = getPelakuEdit();
+  const entry = { waktu: waktuWibSingkat(), pelaku, kategori, target, detail };
+  const list = [entry, ...muatAuditLog()].slice(0, 60);
+  try { localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(list)); } catch {}
+  renderAuditLogJadwal();
+  return entry;
+}
+
+function renderAuditLogJadwal() {
+  const box = $("logPerubahanJadwal");
+  if (!box) return;
+  const items = muatAuditLog().filter(x => x.kategori === "Jadwal").slice(0, 8);
+  if (!items.length) {
+    box.innerHTML = `<b>Log Perubahan Jadwal:</b> Belum ada perubahan tercatat pada sesi ini.`;
+    return;
+  }
+  box.innerHTML = `<b>Log Perubahan Jadwal (Siapa yang Edit):</b>` + items.map(it =>
+    `<div class="audit-item"><b>${escAttr(it.pelaku)}</b> mengubah <b>${escAttr(it.target)}</b> (${escAttr(it.detail)}) · <span style="color:#64748b">${escAttr(it.waktu)} WIB</span></div>`
+  ).join("");
+}
+
+function getEditorAbsenLabel(kd, tg) {
+  const hit = muatAuditLog().find(x => x.kategori === "Absensi" && x.target === `${normCode(kd)}_${normDate(tg)}`);
+  return hit ? `${hit.pelaku}` : "-";
+}
+
+function terapkanHakAksesUiAdmin() {
+  const full = punyaAksesPenuhAdmin();
+  const u = adminSession?.username || "Admin";
+  if ($("infoHakAksesAdmin")) {
+    $("infoHakAksesAdmin").textContent = full
+      ? `Login: ${u} · Hak Akses Penuh`
+      : `Login: ${u} · Hak Akses Terbatas (Hanya Jaringan & IP)`;
+  }
+  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr"].forEach(k => {
+    const card = $("admCard-" + k);
+    if (!card) return;
+    const allowed = bolehAksesMenuAdmin(k);
+    card.disabled = !allowed;
+    card.classList.toggle("locked-menu", !allowed);
+    card.title = allowed ? "" : "Menu terkunci untuk user admin ini (hanya Jaringan & IP)";
+  });
+}
+
+function refreshGridAdminView(bCode = "") {
+  const b = bCode || gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+  const { h, body } = renderGridHtml(gridAdminCache, true, b);
+  $("thGridAdmin").innerHTML = h;
+  $("tbGridAdmin").innerHTML = body;
+  renderAuditLogJadwal();
+}
+
+async function muatSemuaThumbnailRekap() {
+  const imgs = Array.from(document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]"));
+  await Promise.all(imgs.map(async img => {
+    const signedUrl = await ambilSignedUrlFoto(img.getAttribute("data-foto-raw") || "", 3600);
+    if (isSafeUrl(signedUrl)) {
+      img.onerror = () => { img.style.display = "none"; if (img.parentElement) img.parentElement.innerHTML = `<span style="color:#e2e8f0;font-size:10px;font-weight:700">Foto</span>`; };
+      img.src = signedUrl;
+    } else if (img.parentElement) {
+      img.parentElement.innerHTML = `<span style="color:#e2e8f0;font-size:10px;font-weight:700">Foto</span>`;
+    }
+  }));
+}
+
 function kembaliKeMenuAdmin() {
   ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr"].forEach(k => {
     const p = $("a-" + k);
