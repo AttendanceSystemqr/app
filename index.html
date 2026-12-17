@@ -1812,17 +1812,21 @@
         const rkPromise = api(`v_rekap_absensi?select=id_staf,tanggal,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`, { cache: "no-store" });
         const lgPromise = api(`attendance_logs?select=staff_id,attendance_date,is_late,status_mode,result_label&attendance_date=gte.${d1}&attendance_date=lte.${d2}`, { cache: "no-store" });
 
-        // Langsung tarik dari tabel schedules Supabase (tanpa lewat RPC admin_get_schedules)
+        const [stRes, rkRes, lgRes] = await Promise.all([stPromise, rkPromise, lgPromise]);
+        const stRaw = stRes.ok ? await stRes.json() : [], rk = rkRes.ok ? await rkRes.json() : [], lg = lgRes.ok ? await lgRes.json() : [];
+        const st = urutkanStafCabang(stRaw, bCode);
+
+        // Filter hanya staff_id cabang aktif + limit 5000 agar tidak terpotong batas 1000 baris Supabase
+        const staffIds = (st || []).map(s => s.id).filter(Boolean).join(",");
+        const idFilter = staffIds ? `&staff_id=in.(${staffIds})` : "";
+
         const [scRes, scPeriodeRes] = await Promise.all([
-          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}`, { cache: "no-store" }),
-          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}`, { cache: "no-store" })
+          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}${idFilter}&limit=5000`, { cache: "no-store" }),
+          api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}${idFilter}&limit=5000`, { cache: "no-store" })
         ]);
         const sc = scRes.ok ? await scRes.json() : [];
         const scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
 
-        const [stRes, rkRes, lgRes] = await Promise.all([stPromise, rkPromise, lgPromise]);
-        const stRaw = stRes.ok ? await stRes.json() : [], rk = rkRes.ok ? await rkRes.json() : [], lg = lgRes.ok ? await lgRes.json() : [];
-        const st = urutkanStafCabang(stRaw, bCode);
         const map = {}, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {}, staffIdToCode = {}, dbLogMap = {};
         (st || []).forEach(s => { staffIdToCode[normStaffId(s.id)] = normCode(s.staff_code); });
         (lg || []).forEach(l => { const kd = staffIdToCode[normStaffId(l.staff_id)]; if (kd) dbLogMap[`${kd}_${toYmd(l.attendance_date)}`] = l; });
