@@ -1,4 +1,4 @@
-/* admin-panel.js - Modul Panel Admin QR Code Attendance System (Versi Lengkap) */
+/* admin-panel.js - Modul Panel Admin QR Code Attendance System (Versi Lengkap - Sinkron Supabase) */
 document.addEventListener("mouseup", () => {
   if (typeof isDraggingKuas !== "undefined" && isDraggingKuas && typeof selesaiDragSel === "function") {
     selesaiDragSel();
@@ -178,8 +178,8 @@ async function bukaMenuAdmin(t) {
 }
 
 /* =========================================================
- * 1. MENU JARINGAN & IP
- * ========================================================= */
+- 1. MENU JARINGAN & IP
+- ========================================================= */
 async function togglePublik(bCode, nextAllowPublic) {
   const res = await rpcAdmin("admin_toggle_branch_public_ip", {
     p_branch_code: bCode,
@@ -283,8 +283,8 @@ async function hapusWifiItem(wifiId) {
 }
 
 /* =========================================================
- * 2. MENU JADWAL BULANAN & KUAS CEPAT
- * ========================================================= */
+- 2. MENU JADWAL BULANAN & KUAS CEPAT (SINKRON SUPABASE)
+- ========================================================= */
 function renderToolbarKuas(bCode) {
   const bar = $("kuasToolbar");
   if (!bar) return;
@@ -325,8 +325,9 @@ function mulaiDragSel(staffId, tglKey, pillEl, ev) {
 function masukDragSel(staffId, tglKey, pillEl) {
   if (!isDraggingKuas || !kuasAktif) return;
   const sid = normStaffId(staffId);
-  const key = `${sid}__${tglKey}`;
-  pendingPaintMap[key] = { staff_id: staffId, work_date: tglKey, shift_code: kuasAktif };
+  const tgl = toYmd(tglKey) || tglKey;
+  const key = `${sid}__${tgl}`;
+  pendingPaintMap[key] = { staff_id: staffId, work_date: tgl, shift_code: kuasAktif };
   if (pillEl) {
     pillEl.textContent = kuasAktif;
     pillEl.className = `pill ${getShiftPillClass(kuasAktif)} paint-pending`;
@@ -342,35 +343,87 @@ async function selesaiDragSel() {
 }
 
 async function klikSel(staffId, tglKey, currentVal) {
-  if (kuasAktif) return; // Sudah ditangani drag/kuas cepat
+  if (kuasAktif) return;
   const opts = getShiftOptionsByBranch(gridAdminCache.branch || "MMBC-BGR");
-  const baru = prompt(`Ubah shift tanggal ${tglKey}\nPilihan: ${opts.join(", ")}`, currentVal === "-" ? "" : currentVal);
+  const tgl = toYmd(tglKey) || tglKey;
+  const baru = prompt(`Ubah shift tanggal ${tgl}\nPilihan: ${opts.join(", ")}`, currentVal === "-" ? "" : currentVal);
   if (baru === null) return;
   const val = baru.trim();
   if (!val) return;
-  await simpanBatchJadwal([{ staff_id: staffId, work_date: tglKey, shift_code: val }]);
+  await simpanBatchJadwal([{ staff_id: staffId, work_date: tgl, shift_code: val }]);
 }
 
 async function simpanBatchJadwal(entries) {
   if (!entries.length) return;
   isSavingGrid = true;
-  setBox("gridMsg", `Menyimpan ${entries.length} perubahan jadwal...`, "");
+  const normalizedEntries = entries.map(e => ({
+    staff_id: String(e.staff_id || "").trim(),
+    work_date: toYmd(e.work_date) || String(e.work_date || "").trim(),
+    shift_code: String(e.shift_code || "").trim()
+  })).filter(e => e.staff_id && e.work_date && e.shift_code);
+
+  if (!normalizedEntries.length) {
+    isSavingGrid = false;
+    return;
+  }
+
+  setBox("gridMsg", `Menyimpan ${normalizedEntries.length} perubahan jadwal ke Supabase...`, "");
   try {
-    const res = await rpcAdmin("admin_upsert_schedules", { p_rows: entries });
-    if (res?.ok === false) {
-      setBox("gridMsg", res.pesan || "Gagal menyimpan jadwal ke database.", "err");
+    let tersimpan = false;
+    let pesanError = "";
+
+    // 1. Simpan lewat RPC admin terlebih dahulu
+    try {
+      const res = await rpcAdmin("admin_upsert_schedules", { p_rows: normalizedEntries });
+      if (res && res.ok === false) {
+        pesanError = res.pesan || "RPC menolak penyimpanan jadwal.";
+      } else {
+        tersimpan = true;
+      }
+    } catch (err) {
+      pesanError = err?.message || "Gagal memanggil RPC.";
+    }
+
+    // 2. Fallback langsung upsert ke tabel schedules jika RPC gagal
+    if (!tersimpan) {
+      const directRes = await api("schedules?on_conflict=staff_id,work_date", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=representation"
+        },
+        body: JSON.stringify(normalizedEntries)
+      });
+      if (directRes.ok) {
+        tersimpan = true;
+        pesanError = "";
+      } else {
+        pesanError = `HTTP ${directRes.status}: ${await directRes.text().catch(() => "Gagal simpan ke Supabase")}`;
+      }
+    }
+
+    if (!tersimpan) {
+      setBox("gridMsg", `Gagal menyimpan ke Supabase: ${pesanError}`, "err");
       await onFilterGridAdminChange();
       return;
     }
-    entries.forEach(item => {
+
+    // 3. Perbarui cache lokal + catat log audit
+    normalizedEntries.forEach(item => {
       const sid = normStaffId(item.staff_id);
       (gridAdminCache.map[sid] ||= {})[item.work_date] = item.shift_code;
     });
-    catatAuditEdit("Jadwal", `${gridAdminCache.branch} (${entries.length} sel)`, entries.map(e => `${e.work_date}:${e.shift_code}`).slice(0, 3).join(", "));
-    setBox("gridMsg", `${entries.length} jadwal berhasil disimpan permanen ke Supabase.`, "ok");
-    refreshGridAdminView(gridAdminCache.branch);
-  } catch {
-    setBox("gridMsg", "Terjadi kesalahan jaringan saat menyimpan jadwal.", "err");
+    catatAuditEdit(
+      "Jadwal",
+      `${gridAdminCache.branch} (${normalizedEntries.length} sel)`,
+      normalizedEntries.map(e => `${e.work_date}:${e.shift_code}`).slice(0, 3).join(", ")
+    );
+
+    // 4. Tarik ulang langsung dari Supabase agar tampilan 100% sama dengan database
+    await onFilterGridAdminChange();
+    setBox("gridMsg", `${normalizedEntries.length} jadwal berhasil disimpan permanen ke Supabase.`, "ok");
+  } catch (err) {
+    setBox("gridMsg", `Terjadi kesalahan jaringan saat menyimpan jadwal: ${err?.message || ""}`, "err");
   } finally {
     isSavingGrid = false;
   }
@@ -413,8 +466,8 @@ async function kembalikanJadwalSebelumnya() {
 }
 
 /* =========================================================
- * 3. MENU REKAP & JAM KERJA
- * ========================================================= */
+- 3. MENU REKAP & JAM KERJA
+- ========================================================= */
 async function muatRekapAdmin() {
   const bCode = $("fCabang")?.value || "MMBC-BGR";
   const ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
@@ -569,8 +622,8 @@ function hapusAbsenTesting(kd, tg) {
 }
 
 /* =========================================================
- * 4. MENU RESET PASSWORD CABANG
- * ========================================================= */
+- 4. MENU RESET PASSWORD CABANG
+- ========================================================= */
 function isiFormKredensialCabang() {
   const bCode = $("aksesCabangSelect")?.value || "MMBC-BGR";
   const defaultMap = { "MMBC-BGR": "bogor", "SKJ": "skj", "MMBC-PDG": "padang" };
@@ -595,8 +648,8 @@ async function simpanKredensialCabang() {
 }
 
 /* =========================================================
- * 5. MENU QR CODE & BARCODE
- * ========================================================= */
+- 5. MENU QR CODE & BARCODE
+- ========================================================= */
 async function buatQrCabang() {
   const bCode = $("qrCabang")?.value || "MMBC-BGR";
   if ($("qrAdminLogoBadge")) $("qrAdminLogoBadge").innerHTML = renderBranchLogoBadge(bCode);
