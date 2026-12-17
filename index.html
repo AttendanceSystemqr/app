@@ -1430,7 +1430,7 @@
     }
     async function refreshIpTerdeteksi() { if($("lblIpTerdeteksi")) $("lblIpTerdeteksi").textContent = "Mengecek..."; await ambilIp(); }
 
-async function muatInfoWifiCabang(code) {
+    async function muatInfoWifiCabang(code) {
       const banner = $("wifiLockBanner");
       const lblNet = $("lblJaringanCabang");
       const lblHint = $("lblPanduanWifiCabang");
@@ -1635,7 +1635,7 @@ async function muatInfoWifiCabang(code) {
       $("btnAmbilSelfie").style.display="none"; $("btnUlangFoto").style.display="inline-flex";
     }
     const ulangFotoLive = async () => { fotoSudahDiambil=false; blobFoto=null; await mulaiKameraSelfie(); };
-async function verifikasiQrCabang(code) {
+    async function verifikasiQrCabang(code) {
       const cleanCode = normCode(code);
       if (!cleanCode || !qrMilikCabang(cleanCode, cabang)) { alert(`QR bukan milik ${labelCabang}.`); await bukaKamera(); return; }
       const bypassAktif = isUserBypassAktif(cabang);
