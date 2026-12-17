@@ -1554,12 +1554,12 @@
       if (matchedWifi) {
         banner.classList.remove("cellular-alert");
         if (lblNet) lblNet.textContent = matchedWifi.wifi_name || "Wi-Fi Kantor";
-        if (lblHint) lblHint.textContent = "Terhubung ke Wi-Fi kantor yang terdaftar. Silakan lanjutkan absensi QR.";
+        if (lblHint) lblHint.textContent = "Kamu Sudah terhubung ke Wifi Kantor.";
         if (lblIpSub) lblIpSub.textContent = `IP terdeteksi: ${ipPublik}`;
       } else {
         banner.classList.add("cellular-alert");
         if (lblNet) lblNet.textContent = "Belum terhubung ke Wi-Fi kantor";
-        if (lblHint) lblHint.textContent = "⚠️ Belum terhubung ke Wi-Fi kantor! Jika memakai paket data seluler, silakan ganti jaringan ke Wi-Fi kantor dulu lalu klik Refresh Wi-Fi.";
+        if (lblHint) lblHint.textContent = "⚠️ Ganti ke wifi kantor di Hp kamu, lalu klik Refresh Wi-Fi.";
         if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP terdeteksi: ${ipPublik} (berbeda dengan daftar Wi-Fi kantor)` : "IP tidak terdeteksi — ganti ke Wi-Fi kantor lalu klik Refresh Wi-Fi.";
       }
     }
