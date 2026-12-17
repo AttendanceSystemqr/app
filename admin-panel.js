@@ -27,10 +27,9 @@ function renderAuditLogJadwal() {
     return;
   }
   box.innerHTML = `<b>Log Perubahan Jadwal (Siapa yang Edit):</b>` + items.map(it =>
-    `<div class="audit-item"><b>${escAttr(it.pelaku)}</b> mengubah <b>${escAttr(it.target)}</b> (${escAttr(it.detail)}) · <span style="color:#64748b">${escAttr(it.waktu)} WIB</span></div>`
+    `<div class="audit-item"><b>${escAttr(it.pelaku)}</b> mengubah | <b>${escAttr(it.target)}</b> | <b>${escAttr(it.detail)}</b> · <span style="color:#64748b">${escAttr(it.waktu)} WIB</span></div>`
   ).join("");
 }
-
 function getEditorAbsenLabel(kd, tg) {
   const hit = muatAuditLog().find(x => x.kategori === "Absensi" && x.target === `${normCode(kd)}_${normDate(tg)}`);
   return hit ? `${hit.pelaku}` : "-";
@@ -413,11 +412,30 @@ async function simpanBatchJadwal(entries) {
       const sid = normStaffId(item.staff_id);
       (gridAdminCache.map[sid] ||= {})[item.work_date] = item.shift_code;
     });
-    catatAuditEdit(
-      "Jadwal",
-      `${gridAdminCache.branch} (${normalizedEntries.length} sel)`,
-      normalizedEntries.map(e => `${e.work_date}:${e.shift_code}`).slice(0, 3).join(", ")
-    );
+    // Cari nama staf dari cache berdasarkan staff_id
+    const getNamaStaf = (sid) => {
+      const hit = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === normStaffId(sid));
+      return hit ? hit.full_name : sid;
+    };
+
+    if (normalizedEntries.length === 1) {
+      const e = normalizedEntries[0];
+      catatAuditEdit(
+        "Jadwal",
+        `${getNamaStaf(e.staff_id)} | Tanggal ${e.work_date}`,
+        e.shift_code
+      );
+    } else {
+      const ringkasan = normalizedEntries.slice(0, 3).map(e =>
+        `${getNamaStaf(e.staff_id)} (${e.work_date}: ${e.shift_code})`
+      ).join(", ");
+      const sisa = normalizedEntries.length > 3 ? ` +${normalizedEntries.length - 3} lainnya` : "";
+      catatAuditEdit(
+        "Jadwal",
+        `${gridAdminCache.branch} (${normalizedEntries.length} sel)`,
+        `${ringkasan}${sisa}`
+      );
+    }
 
     // 4. Tarik ulang langsung dari Supabase agar tampilan 100% sama dengan database
     await onFilterGridAdminChange();
