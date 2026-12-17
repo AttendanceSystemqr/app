@@ -26,7 +26,7 @@ function renderAuditLogJadwal() {
     box.innerHTML = `<b>Log Perubahan Jadwal:</b> Belum ada perubahan tercatat pada sesi ini.`;
     return;
   }
-  box.innerHTML = `<b>Log Edit):</b>` + items.map(it =>
+  box.innerHTML = `<b>Log Perubahan Jadwal (Siapa yang Edit):</b>` + items.map(it =>
     `<div class="audit-item"><b>${escAttr(it.pelaku)}</b> mengubah <b>${escAttr(it.target)}</b> (${escAttr(it.detail)}) · <span style="color:#64748b">${escAttr(it.waktu)} WIB</span></div>`
   ).join("");
 }
@@ -319,8 +319,14 @@ async function kirimBatchJadwal(rows, chunkSize = 50) {
   for (let i = 0; i < rows.length; i += chunkSize) {
     const chunk = rows.slice(i, i + chunkSize);
     const res = await rpcAdmin("admin_upsert_schedules", { p_rows: chunk });
-    if (!res?.ok) return { ok: false, pesan: res?.pesan || `Gagal menyimpan batch ke-${Math.floor(i / chunkSize) + 1}.` };
-    totalTersimpan += Number(res.count ?? chunk.length);
+    const gagalRpc = !res || res.ok === false || res.status === false;
+    if (gagalRpc) {
+      return {
+        ok: false,
+        pesan: res?.pesan || res?.message || res?.error || `Gagal menyimpan batch ke-${Math.floor(i / chunkSize) + 1} ke Supabase.`
+      };
+    }
+    totalTersimpan += Number(res.count ?? res.upserted ?? chunk.length);
   }
   return { ok: true, pesan: `${totalTersimpan} jadwal tersimpan.` };
 }
@@ -353,8 +359,11 @@ function tandaiSelKuas(staffId, workDate, pillEl) {
   const sidNorm = normStaffId(staffId);
   const key = `${sidNorm}|${ymd}`;
   const cur = ((gridAdminCache.map || {})[sidNorm] || {})[ymd] || "-";
-  if (String(cur).toLowerCase() === kuasAktif.toLowerCase() && !pendingPaintMap[key]) return;
-  pendingPaintMap[key] = { staff_id: staffId, work_date: ymd, shift_code: kuasAktif, prev_shift: cur };
+  if (!pendingPaintMap[key]) {
+    pendingPaintMap[key] = { staff_id: staffId, work_date: ymd, shift_code: kuasAktif, prev_shift: cur };
+  } else {
+    pendingPaintMap[key].shift_code = kuasAktif;
+  }
   if (pillEl) {
     pillEl.className = `pill ${getShiftPillClass(kuasAktif)} paint-pending`;
     pillEl.textContent = kuasAktif;
@@ -381,23 +390,22 @@ async function selesaiDragSel() {
   if (!rows.length || isSavingGrid) return;
   isSavingGrid = true;
   const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+  const ym = gridAdminCache.ym || $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
   try {
-    setBox("gridMsg", `Menyimpan ${rows.length} jadwal (${kuasAktif})...`);
-    const data = await kirimBatchJadwal(rows, 60);
+    setBox("gridMsg", `Menyimpan ${rows.length} jadwal (${kuasAktif}) ke database...`);
+    const data = await kirimBatchJadwal(rows, 50);
     if (data?.ok) {
-      const nextMap = { ...(gridAdminCache.map || {}) };
-      rows.forEach(r => {
-        const sid = normStaffId(r.staff_id);
-        nextMap[sid] = { ...(nextMap[sid] || {}), [r.work_date]: r.shift_code };
-      });
-      gridAdminCache = { ...gridAdminCache, map: nextMap };
       const first = rawItems[0];
       const nmFirst = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === normStaffId(first.staff_id))?.full_name || "-";
       catatAuditEdit("Jadwal", `${nmFirst} (${rows.length} sel)`, `${first.prev_shift} -> ${first.shift_code}`);
+      const fresh = await ambilGrid(b, ym);
+      gridAdminCache = { branch: b, ym, ...fresh };
       refreshGridAdminView(b);
-      setBox("gridMsg", `${rows.length} sel berhasil diubah menjadi "${kuasAktif}" oleh ${getPelakuEdit()}.`, "ok");
+      setBox("gridMsg", `${rows.length} sel tersimpan ke database menjadi "${kuasAktif}" oleh ${getPelakuEdit()}.`, "ok");
     } else {
-      setBox("gridMsg", data?.pesan || "Gagal menyimpan perubahan jadwal.", "err");
+      setBox("gridMsg", `Gagal simpan ke database: ${data?.pesan || "Cek RPC admin_upsert_schedules"}.`, "err");
+      const fresh = await ambilGrid(b, ym);
+      gridAdminCache = { branch: b, ym, ...fresh };
       refreshGridAdminView(b);
     }
   } finally {
@@ -410,6 +418,7 @@ async function klikSel(staffId, workDate, cur) {
   isSavingGrid = true;
   try {
     const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+    const ym = gridAdminCache.ym || $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
     const seq = getShiftOptionsByBranch(b);
     const curClean = String(cur || "").trim();
     const idx = seq.findIndex(v => v.toLowerCase() === curClean.toLowerCase());
@@ -418,14 +427,14 @@ async function klikSel(staffId, workDate, cur) {
     const sidNorm = normStaffId(staffId);
     const namaStaf = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === sidNorm)?.full_name || "-";
     const data = await rpcAdmin("admin_upsert_schedules", { p_rows: [{ staff_id: staffId, work_date: ymd, shift_code: nxt }] });
-    if (data?.ok) {
-      const prevMap = gridAdminCache.map || {};
-      gridAdminCache = { ...gridAdminCache, map: { ...prevMap, [sidNorm]: { ...(prevMap[sidNorm] || {}), [ymd]: nxt } } };
+    if (data?.ok && data?.status !== false) {
       catatAuditEdit("Jadwal", `${namaStaf} · ${ymd}`, `${cur} -> ${nxt}`);
+      const fresh = await ambilGrid(b, ym);
+      gridAdminCache = { branch: b, ym, ...fresh };
       refreshGridAdminView(b);
-      setBox("gridMsg", `${namaStaf} · ${ymd}: ${cur} -> ${nxt} (oleh ${getPelakuEdit()})`, "ok");
+      setBox("gridMsg", `${namaStaf} · ${ymd}: ${cur} -> ${nxt} (tersimpan oleh ${getPelakuEdit()})`, "ok");
     } else {
-      setBox("gridMsg", data?.pesan || "Gagal mengubah jadwal.", "err");
+      setBox("gridMsg", `Gagal simpan: ${data?.pesan || data?.message || "Gagal mengubah jadwal di database."}`, "err");
     }
   } finally {
     isSavingGrid = false;
