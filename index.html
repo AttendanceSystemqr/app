@@ -387,11 +387,10 @@
     .th-today{background:linear-gradient(180deg,#dbeafe 0%,#93c5fd 100%)!important;color:#0f296b!important}
     th.wk-sep,td.wk-sep{border-left:1px solid #cbd5e1!important}
 
-    /* Garis pemisah antar grup nama */
+    /* Garis pemisah antar grup nama (disamakan dengan garis pembatas setelah hari Minggu) */
     tbody tr.grp-sep th,
     tbody tr.grp-sep td{
-      border-bottom:3px solid #475569!important;
-      box-shadow:inset 0 -2px 0 #94a3b8;
+      border-bottom:1px solid #cbd5e1!important;
     }
 
     .sticky-no{position:sticky;left:0;min-width:38px;max-width:38px;background-color:#ffffff;z-index:18;box-shadow:1px 0 0 #cbd5e1}
@@ -479,10 +478,10 @@
       </div>
       <div id="cutiLeftRow" class="cuti-left-row">
         <a id="btnBantuanWaBeranda" class="btn btn-xs" href="#" target="_blank" rel="noopener noreferrer">Pengajuan Cuti</a>
-        <button id="navAdmin" class="btn btn-xs" onclick="keAdmin()">Panel Admin</button>
       </div>
     </div>
     <div class="topbar-actions">
+      <button id="navAdmin" class="btn btn-xs" onclick="keAdmin()">Panel Admin</button>
       <button id="btnBack" class="btn btn-xs" style="display:none" onclick="keBeranda()">← Beranda</button>
     </div>
   </div>
