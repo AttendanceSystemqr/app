@@ -36,7 +36,14 @@ function getEditorAbsenLabel(kd, tg) {
   return hit ? `${hit.pelaku}` : "-";
 }
 
+function sinkronkanLabelTombolDashboard() {
+  document.querySelectorAll("[data-btn-dashboard], #btnPanelAdmin, #btnKeAdmin").forEach(el => {
+    if (el && el.tagName === "BUTTON") el.textContent = "Dashboard";
+  });
+}
+
 function terapkanHakAksesUiAdmin() {
+  sinkronkanLabelTombolDashboard();
   const full = punyaAksesPenuhAdmin();
   const u = adminSession?.username || "Admin";
   if ($("infoHakAksesAdmin")) {
@@ -87,6 +94,7 @@ function kembaliKeMenuAdmin() {
 }
 
 async function keAdmin() {
+  sinkronkanLabelTombolDashboard();
   if (!isAdmin) {
     $("inUser").value = "";
     $("inPass").value = "";
@@ -331,6 +339,16 @@ async function kirimBatchJadwal(rows, chunkSize = 50) {
   return { ok: true, pesan: `${totalTersimpan} jadwal tersimpan.` };
 }
 
+function gabungkanMapJadwalDenganOverride(freshGrid, savedRows = []) {
+  const mergedMap = { ...(freshGrid?.map || {}) };
+  savedRows.forEach(r => {
+    const sid = normStaffId(r.staff_id);
+    const ymd = toYmd(r.work_date);
+    mergedMap[sid] = { ...(mergedMap[sid] || {}), [ymd]: r.shift_code };
+  });
+  return { ...(freshGrid || {}), map: mergedMap };
+}
+
 function renderKuasToolbar(bCode) {
   const bar = $("kuasToolbar");
   if (!bar) return;
@@ -386,7 +404,7 @@ async function selesaiDragSel() {
   isDraggingKuas = false;
   const rawItems = Object.values(pendingPaintMap);
   pendingPaintMap = {};
-  const rows = rawItems.map(({ staff_id, work_date, shift_code }) => ({ staff_id, work_date, shift_code }));
+  const rows = rawItems.map(({ staff_id, work_date, shift_code }) => ({ staff_id, work_date: toYmd(work_date), shift_code }));
   if (!rows.length || isSavingGrid) return;
   isSavingGrid = true;
   const b = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
@@ -399,7 +417,7 @@ async function selesaiDragSel() {
       const nmFirst = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === normStaffId(first.staff_id))?.full_name || "-";
       catatAuditEdit("Jadwal", `${nmFirst} (${rows.length} sel)`, `${first.prev_shift} -> ${first.shift_code}`);
       const fresh = await ambilGrid(b, ym);
-      gridAdminCache = { branch: b, ym, ...fresh };
+      gridAdminCache = { branch: b, ym, ...gabungkanMapJadwalDenganOverride(fresh, rows) };
       refreshGridAdminView(b);
       setBox("gridMsg", `${rows.length} sel tersimpan ke database menjadi "${kuasAktif}" oleh ${getPelakuEdit()}.`, "ok");
     } else {
@@ -426,11 +444,12 @@ async function klikSel(staffId, workDate, cur) {
     const ymd = toYmd(workDate);
     const sidNorm = normStaffId(staffId);
     const namaStaf = (gridAdminCache.staff || []).find(s => normStaffId(s.id) === sidNorm)?.full_name || "-";
-    const data = await rpcAdmin("admin_upsert_schedules", { p_rows: [{ staff_id: staffId, work_date: ymd, shift_code: nxt }] });
+    const savedRow = [{ staff_id: staffId, work_date: ymd, shift_code: nxt }];
+    const data = await rpcAdmin("admin_upsert_schedules", { p_rows: savedRow });
     if (data?.ok && data?.status !== false) {
       catatAuditEdit("Jadwal", `${namaStaf} · ${ymd}`, `${cur} -> ${nxt}`);
       const fresh = await ambilGrid(b, ym);
-      gridAdminCache = { branch: b, ym, ...fresh };
+      gridAdminCache = { branch: b, ym, ...gabungkanMapJadwalDenganOverride(fresh, savedRow) };
       refreshGridAdminView(b);
       setBox("gridMsg", `${namaStaf} · ${ymd}: ${cur} -> ${nxt} (tersimpan oleh ${getPelakuEdit()})`, "ok");
     } else {
