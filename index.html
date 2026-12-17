@@ -387,10 +387,11 @@
     .th-today{background:linear-gradient(180deg,#dbeafe 0%,#93c5fd 100%)!important;color:#0f296b!important}
     th.wk-sep,td.wk-sep{border-left:1px solid #cbd5e1!important}
 
-    /* Garis pemisah antar grup nama (disamakan dengan garis pembatas setelah hari Minggu) */
+    /* Garis pemisah antar grup nama (lebih tipis dari sebelumnya, tanpa tumpukan box-shadow) */
     tbody tr.grp-sep th,
     tbody tr.grp-sep td{
-      border-bottom:1px solid #cbd5e1!important;
+      border-bottom:2px solid #64748b!important;
+      box-shadow:none!important;
     }
 
     .sticky-no{position:sticky;left:0;min-width:38px;max-width:38px;background-color:#ffffff;z-index:18;box-shadow:1px 0 0 #cbd5e1}
