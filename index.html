@@ -1898,7 +1898,7 @@
         (scPeriode || []).forEach(x => {
           const sid = normStaffId(x.staff_id), up = String(x.shift_code||"").trim().toUpperCase();
           if (!sid) return;
-          if (up === "CUTI" || up === "CN") cutiTerpakaiPeriode[sid] = (cutiTerpakaiPeriode[sid] || 0) + 1;
+          if (up === "CUTI") cutiTerpakaiPeriode[sid] = (cutiTerpakaiPeriode[sid] || 0) + 1;
           else if (up === "T") tabungLiburPeriode[sid] = (tabungLiburPeriode[sid] || 0) + 1;
         });
         const telat = {}, hadir = {};
@@ -1950,9 +1950,9 @@
       const code = rowMap[tgl] || "-";
       const up = String(code).toUpperCase();
 
-      if (!isSkj && ["S1", "S2", "M", "L", "ON", "P", "S"].includes(up)) {
-        jmlMasuk += 1;
-      }
+      if (!isSkj && ["S1", "S2", "S3", "M", "T", "TLT", "L"].includes(up)) {
+  jmlMasuk += 1;
+}
 
       const cls = getShiftPillClass(code);
       if (editable) {
