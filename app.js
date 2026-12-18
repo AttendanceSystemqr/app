@@ -839,7 +839,7 @@ async function kirimMasuk() {
   const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
   const btn = $("btnAbsenSelesai"); btn.disabled = true; btn.textContent = "Mengirim...";
   try {
-    const path = `${tglWib()}/${qrKode}_${buatTokenAcakAman()}.jpg`;
+    const path = `${cabang || "UMUM"}/${tglWib()}/${qrKode}_${buatTokenAcakAman()}.jpg`;
     const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method: "POST", headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: blobFoto });
     if (!up.ok) return alert("Gagal upload foto selfie.");
     const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
