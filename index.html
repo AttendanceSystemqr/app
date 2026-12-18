@@ -1807,9 +1807,9 @@
         });
         if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = `Menampilkan ${rowsTampil.length} log (1 bulan penuh)`;
       } else {
-        const rowsHariIni = stafRekapCache.filter(x => (toYmd(x.tanggal || x.attendance_date) || tgl) === tgl);
-        rowsTampil = rowsHariIni.length ? rowsHariIni : stafRekapCache.slice(0, 20);
-        if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = rowsHariIni.length ? `Hari ini (${rowsHariIni.length} log)` : `Menampilkan 20 log terakhir`;
+        const rowsHariIni = stafRekapCache.filter(x => (toYmd(x.tanggal || x.attendance_date) || "") === tgl);
+        rowsTampil = rowsHariIni;
+        if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = `Hari ini (${tgl}) · ${rowsHariIni.length} log`;
       }
       $("tbRekapStaf").innerHTML = rowsTampil.map((x, idx) => `<tr>
         <td class="sticky-no">${idx + 1}</td>
@@ -1914,7 +1914,7 @@
         return { y, m, days, staff: st || [], map, cutiTerpakaiPeriode, tabungLiburPeriode, periodeStartYear: periodeOkt.startYear, telat, hadir };
       } catch { return { y, m, days, staff: [], map: {}, cutiTerpakaiPeriode: {}, tabungLiburPeriode: {}, periodeStartYear: 2026, telat: {}, hadir: {} }; }
     }
-    function renderGridHtml(data, editable, bCode, filterNama) {
+   function renderGridHtml(data, editable, bCode, filterNama) {
   const { y, m, days, staff, map } = data;
   const q = String(filterNama || "").trim().toLowerCase();
   const list = q ? staff.filter(s => String(s.full_name || "").toLowerCase().includes(q)) : staff;
@@ -1928,9 +1928,12 @@
 
   for (let d = 1; d <= days; d++) {
     const dt = new Date(y, m - 1, d);
-    const dn = dayNames[dt.getDay()];
-    const isWknd = dt.getDay() === 0 || dt.getDay() === 6;
-    h += `<th class="${isWknd ? "wknd" : ""}">${d}<br><span style="font-size:9px;font-weight:500">${dn}</span></th>`;
+    const dow = dt.getDay();
+    const dn = dayNames[dow];
+    const isWknd = dow === 0 || dow === 6;
+    const isSeninSep = d > 1 && dow === 1;
+    const thCls = [isWknd ? "wknd" : "", isSeninSep ? "wk-sep" : ""].filter(Boolean).join(" ");
+    h += `<th class="${thCls}">${d}<br><span style="font-size:9px;font-weight:500">${dn}</span></th>`;
   }
   h += `</tr>`;
 
@@ -1938,7 +1941,6 @@
     const sid = normStaffId(s.id);
     const rowMap = map[sid] || {};
 
-    // Langsung pakai saldo real-time dari tabel staff Supabase
     const sisaCuti = Number(s.leave_balance ?? 0);
     const totalTelat = Number(s.late_balance ?? 0);
 
@@ -1946,29 +1948,34 @@
     let cells = "";
 
     for (let d = 1; d <= days; d++) {
+      const dt = new Date(y, m - 1, d);
+      const isSeninSep = d > 1 && dt.getDay() === 1;
+      const tdCls = isSeninSep ? `class="wk-sep"` : "";
+
       const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const code = rowMap[tgl] || "-";
       const up = String(code).toUpperCase();
 
       if (!isSkj && ["S1", "S2", "S3", "M", "T", "TLT", "L"].includes(up)) {
-  jmlMasuk += 1;
-}
+        jmlMasuk += 1;
+      }
 
       const cls = getShiftPillClass(code);
       if (editable) {
-        cells += `<td onmousedown="mulaiDragSel('${escAttr(s.id)}','${tgl}',this.firstElementChild,event)"
+        cells += `<td ${tdCls} onmousedown="mulaiDragSel('${escAttr(s.id)}','${tgl}',this.firstElementChild,event)"
                       onmouseenter="masukDragSel('${escAttr(s.id)}','${tgl}',this.firstElementChild)"
                       onclick="klikSel('${escAttr(s.id)}','${tgl}','${escAttr(code)}')">
           <span class="pill ${cls}">${escAttr(code)}</span>
         </td>`;
       } else {
-        cells += `<td><span class="pill ${cls}">${escAttr(code)}</span></td>`;
+        cells += `<td ${tdCls}><span class="pill ${cls}">${escAttr(code)}</span></td>`;
       }
     }
 
     const uangMakan = isSkj ? 0 : jmlMasuk * 35000;
+    const isEndGrp = !q && isAkhirGrupJadwal(s, idx, list.length, bCode);
 
-    return `<tr>
+    return `<tr class="${isEndGrp ? "grp-sep" : ""}">
       <td class="sticky-no">${idx + 1}</td>
       <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
       ${isSkj ? "" : `
@@ -1980,7 +1987,7 @@
     </tr>`;
   }).join("");
 
-  return { h, body };
+  return { h, body, count: list.length };
 }
     function filterBarisJadwalStaf() {
       if (!stafGridDataCache) return;
