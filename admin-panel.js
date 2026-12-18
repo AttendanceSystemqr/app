@@ -1,5 +1,5 @@
 /* =========================================================
-   admin-panel.js
+   admin-panel.js (Versi Aman - Tanpa Tombol Hapus)
    Terintegrasi dengan index.html (QR Code Attendance System)
    ========================================================= */
 
@@ -132,15 +132,7 @@ async function togglePublik(bCode, nextAllowPublic) {
     p_allow_public_ip: Boolean(nextAllowPublic)
   });
   if (res?.ok === false) {
-    try {
-      const r = await api(`branches?code=eq.${encodeURIComponent(bCode)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ allow_public_ip: Boolean(nextAllowPublic) })
-      });
-      if (!r.ok) return setBox("modeMsg", res.pesan || "Gagal mengubah mode jaringan.", "err");
-    } catch {
-      return setBox("modeMsg", res.pesan || "Gagal mengubah mode jaringan.", "err");
-    }
+    return setBox("modeMsg", res.pesan || "Gagal mengubah mode jaringan.", "err");
   }
   setBox("modeMsg", `Mode ${bCode} berhasil diubah ke ${nextAllowPublic ? "Mode Publik" : "Kunci IP Kantor"}.`, "ok");
   await muatCabang();
@@ -192,9 +184,7 @@ async function muatDaftarWifiCabang() {
   }
 }
 
-function onPilihWifiUpdate() {
-  // Placeholder hook jika ingin menampilkan detail tambahan saat dropdown berubah
-}
+function onPilihWifiUpdate() {}
 
 async function perbaruiIpWifiTerpilih() {
   const wifiId = $("pilihWifiUpdate")?.value;
@@ -216,15 +206,7 @@ async function updateIpWifiById(wifiId, newIp) {
     p_public_ip: newIp
   });
   if (res?.ok === false) {
-    try {
-      const r = await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ public_ip: newIp, is_active: true })
-      });
-      if (!r.ok) return setBox("wifiMsg", res.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
-    } catch {
-      return setBox("wifiMsg", res.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
-    }
+    return setBox("wifiMsg", res.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
   }
   setBox("wifiMsg", `IP Wi-Fi berhasil diperbarui menjadi ${newIp}.`, "ok");
   await muatDaftarWifiCabang();
@@ -288,11 +270,6 @@ async function hapusWifiItem(wifiId, nama) {
 
 /* =========================================================
 2. JADWAL BULANAN (ADMIN + KUAS DRAG + AUTO SALDO CUTI/TELAT)
-   Aturan saldo:
-   - CUTI : leave_balance -1
-   - T    : leave_balance +1 (Tabung Libur)
-   - OFF, CD, CL, CN : tidak mengubah leave_balance
-   - TLT  : late_balance +1
    ========================================================= */
 const isCutiCode = c => String(c || "").trim().toUpperCase() === "CUTI";
 const isTabungCode = c => String(c || "").trim().toUpperCase() === "T";
@@ -403,7 +380,7 @@ async function simpanSelJadwal(staffId, workDate, shiftCode) {
 }
 
 async function klikSel(staffId, workDate, currentCode) {
-  if (kuasAktif) return; // ditangani oleh drag/mousedown
+  if (kuasAktif) return;
   const bCode = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
   const opts = getShiftOptionsByBranch(bCode);
   const idx = opts.findIndex(x => x.toUpperCase() === String(currentCode || "").toUpperCase());
@@ -531,7 +508,7 @@ async function kembalikanJadwalSebelumnya() {
 }
 
 /* =========================================================
-3. REKAP & JAM KERJA + EXPORT EXCEL
+3. REKAP & JAM KERJA + EXPORT EXCEL (EDIT AMAN VIA RPC, TANPA HAPUS)
    ========================================================= */
 async function muatRekapAdmin() {
   const bCode = $("fCabang")?.value || "MMBC-BGR";
@@ -548,7 +525,7 @@ async function muatRekapAdmin() {
   const bId = mapCabang[bCode]?.id || "";
 
   if ($("tbRekapPerStaf")) $("tbRekapPerStaf").innerHTML = `<tr><td colspan="6"><span class="pill p-s">Memuat rekap...</span></td></tr>`;
-  if ($("tbSemuaAbsenBulan")) $("tbSemuaAbsenBulan").innerHTML = `<tr><td colspan="12"><span class="pill p-s">Memuat detail absensi...</span></td></tr>`;
+  if ($("tbSemuaAbsenBulan")) $("tbSemuaAbsenBulan").innerHTML = `<tr><td colspan="11"><span class="pill p-s">Memuat detail absensi...</span></td></tr>`;
 
   try {
     const [stRes, rkRes] = await Promise.all([
@@ -561,19 +538,16 @@ async function muatRekapAdmin() {
     const validCodes = new Set(stList.map(s => normCode(s.staff_code)).filter(Boolean));
     const absenRows = (Array.isArray(rkAll) ? rkAll : []).filter(x => {
       const kd = normCode(x.id_staf || x.staff_code);
-      const tg = toYmd(x.tanggal || x.attendance_date);
-      if (isRowDihapusLokal(kd, tg)) return false;
       return validCodes.size ? validCodes.has(kd) : cocokCabang(x, bCode);
     }).map(x => {
       const kd = normCode(x.id_staf || x.staff_code);
       const tg = toYmd(x.tanggal || x.attendance_date);
-      const kor = getKoreksiRow(kd, tg);
       const jm = fmtJamMenit(x.jam_masuk);
       const jp = fmtJamMenit(x.jam_pulang);
-      const rehat = Number(kor?.rehat_menit ?? x.rehat_menit ?? 0);
+      const rehat = Number(x.rehat_menit ?? x.break_minutes ?? 0);
       const durasiMenit = hitungMenitKerja(jm === "-" ? "" : jm, jp === "-" ? "" : jp, rehat);
       const rawStatus = x.status_shift || x.status || "-";
-      const statusMode = kor?.status_mode || "asli";
+      const statusMode = x.status_mode || "asli";
       const statusTampil = statusMode === "tidak_terlambat" ? "Tidak Terlambat" : (statusMode === "hadir" ? "Hadir" : rawStatus);
       return {
         kode: kd,
@@ -581,11 +555,12 @@ async function muatRekapAdmin() {
         tanggal: tg,
         masuk: jm,
         pulang: jp,
+        rehatMenit: rehat,
         durasiMenit,
         status: statusTampil,
         statusMode,
-        keterangan: kor?.keterangan || x.keterangan || "-",
-        diubahOleh: kor?.diubah_oleh || "-",
+        keterangan: x.keterangan || x.admin_note || "-",
+        diubahOleh: statusMode !== "asli" ? "Admin" : "-",
         foto: ambilFotoRow(x)
       };
     });
@@ -662,9 +637,8 @@ function renderRekapBulanan() {
           <td>${escAttr(a.diubahOleh)}</td>
           <td>${renderFotoAdminCell(a.foto, a.nama, a.tanggal)}</td>
           <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(a.kode)}','${escAttr(a.tanggal)}','${escAttr(a.nama)}')">Edit</button></td>
-          <td><button type="button" class="btn btn-xs" onclick="hapusAbsenTesting('${escAttr(a.kode)}','${escAttr(a.tanggal)}','${escAttr(a.nama)}')">Hapus</button></td>
         </tr>`).join("")
-      : `<tr><td colspan="12"><span class="pill p-s">Belum ada data absensi pada bulan ini.</span></td></tr>`;
+      : `<tr><td colspan="11"><span class="pill p-s">Belum ada data absensi pada bulan ini.</span></td></tr>`;
 
     document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]").forEach(async img => {
       const raw = img.getAttribute("data-foto-raw");
@@ -676,13 +650,15 @@ function renderRekapBulanan() {
 
 function bukaEditAbsen(kode, tanggal, nama) {
   editTarget = { kode, tanggal, nama };
-  const kor = getKoreksiRow(kode, tanggal);
+  const row = (rekapBulanCache.absenRows || []).find(
+    a => normCode(a.kode) === normCode(kode) && a.tanggal === tanggal
+  );
   if ($("judulEditAbsen")) $("judulEditAbsen").textContent = `Edit Absensi · ${nama}`;
   if ($("infoEditAbsen")) $("infoEditAbsen").textContent = `Kode: ${kode} · Tanggal: ${tanggal}`;
-  if ($("editStatusPilihan")) $("editStatusPilihan").value = kor?.status_mode || "tidak_terlambat";
-  if ($("editKeterangan")) $("editKeterangan").value = kor?.keterangan || "";
+  if ($("editStatusPilihan")) $("editStatusPilihan").value = row?.statusMode || "tidak_terlambat";
+  if ($("editKeterangan")) $("editKeterangan").value = row?.keterangan && row.keterangan !== "-" ? row.keterangan : "";
   if ($("wrapEditRehat")) $("wrapEditRehat").style.display = isSkjCode(rekapBulanCache.cabang) ? "block" : "none";
-  if ($("editRehatMenit")) $("editRehatMenit").value = kor?.rehat_menit ?? 0;
+  if ($("editRehatMenit")) $("editRehatMenit").value = row?.rehatMenit ?? 0;
   $("modalEditAbsen")?.classList.add("open");
 }
 
@@ -691,36 +667,48 @@ function tutupEditAbsen() {
   $("modalEditAbsen")?.classList.remove("open");
 }
 
-function simpanEditAbsenAdmin() {
+async function simpanEditAbsenAdmin() {
   if (!editTarget) return;
-  const all = ambilSemuaKoreksi();
-  const key = `${normCode(editTarget.kode)}_${normDate(editTarget.tanggal)}`;
-  all[key] = {
-    status_mode: $("editStatusPilihan")?.value || "tidak_terlambat",
-    keterangan: ($("editKeterangan")?.value || "").trim() || "-",
-    rehat_menit: Number($("editRehatMenit")?.value || 0),
-    diubah_oleh: getPelakuEdit(),
-    updated_at: Date.now()
-  };
-  try { localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all)); } catch {}
+
+  const statusMode = $("editStatusPilihan")?.value || "tidak_terlambat";
+  const keterangan = ($("editKeterangan")?.value || "").trim() || "";
+  const rehatMenit = Number($("editRehatMenit")?.value || 0);
+
+  const res = await rpcAdmin("admin_edit_absen", {
+    p_staff_code: editTarget.kode,
+    p_attendance_date: editTarget.tanggal,
+    p_status_mode: statusMode,
+    p_admin_note: keterangan,
+    p_break_minutes: rehatMenit
+  });
+
+  if (res?.ok === false) {
+    return setBox("rekapAdminMsg", res.pesan || "Gagal menyimpan perubahan ke database.", "err");
+  }
+
+  setBox("rekapAdminMsg", `Perubahan absensi ${editTarget.nama} (${editTarget.tanggal}) berhasil disimpan ke database.`, "ok");
   tutupEditAbsen();
-  muatRekapAdmin();
+  await muatRekapAdmin();
 }
 
-function hapusEditAbsenAdmin() {
+async function hapusEditAbsenAdmin() {
   if (!editTarget) return;
-  const all = ambilSemuaKoreksi();
-  const key = `${normCode(editTarget.kode)}_${normDate(editTarget.tanggal)}`;
-  delete all[key];
-  try { localStorage.setItem(STORAGE_KOREKSI_KEY, JSON.stringify(all)); } catch {}
-  tutupEditAbsen();
-  muatRekapAdmin();
-}
 
-function hapusAbsenTesting(kode, tanggal, nama) {
-  if (!confirm(`Sembunyikan/hapus log absen ${nama} tanggal ${tanggal} dari tampilan rekap?`)) return;
-  tandaiRowDihapusLokal(kode, tanggal);
-  muatRekapAdmin();
+  const res = await rpcAdmin("admin_edit_absen", {
+    p_staff_code: editTarget.kode,
+    p_attendance_date: editTarget.tanggal,
+    p_status_mode: "asli",
+    p_admin_note: "",
+    p_break_minutes: 0
+  });
+
+  if (res?.ok === false) {
+    return setBox("rekapAdminMsg", res.pesan || "Gagal mereset edit di database.", "err");
+  }
+
+  setBox("rekapAdminMsg", `Koreksi absensi ${editTarget.nama} (${editTarget.tanggal}) dikembalikan ke data asli.`, "ok");
+  tutupEditAbsen();
+  await muatRekapAdmin();
 }
 
 function exportExcelRekapBulanan() {
