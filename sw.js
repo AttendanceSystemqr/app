@@ -1,7 +1,8 @@
-const CACHE_NAME = 'qr-absensi-v2';
+const CACHE_NAME = 'qr-absensi-v3';
 const STATIC_ASSETS = [
   '/app/',
   '/app/index.html',
+  '/app/app.js',
   '/app/admin-panel.js',
   '/app/manifest.json',
   '/app/icon-192.png',
@@ -41,7 +42,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first untuk file aplikasi agar update index.html / admin-panel.js cepat masuk
+  // Network-first untuk file aplikasi agar update index.html / app.js / admin-panel.js cepat masuk
   event.respondWith(
     fetch(req)
       .then((res) => {
