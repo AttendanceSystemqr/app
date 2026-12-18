@@ -1140,8 +1140,50 @@ function bindAllEvents() {
   on("modalLogin", "click", e => { if (e.target.id === "modalLogin") tutupLogin(); });
   on("modalFoto", "click", e => { if (e.target.id === "modalFoto") tutupFoto(); });
 
-  // Event delegation untuk elemen dinamis (grid jadwal, foto, toggle mode, wifi, kuas, edit absen)
+  // Event delegation untuk semua data-action & elemen dinamis
   document.addEventListener("click", e => {
+    const actEl = e.target.closest("[data-action]");
+    if (actEl) {
+      const action = actEl.dataset.action;
+      switch (action) {
+        case "klik-cabang": return klikCabang(actEl.dataset.code, actEl.dataset.label);
+        case "kunci-cabang": return kunciCabangAktif();
+        case "refresh-wifi-cabang": return refreshJaringanCabang();
+        case "reset-sesi-cabang": return resetSesiCabang();
+        case "ulang-kamera": return mulaiKameraSelfie();
+        case "refresh-log-harian": return muatRekapStaf();
+        case "refresh-jadwal-bulanan": return muatGridStaf();
+        case "putar-ulang-suara": return putarUlangPengumumanBandara();
+        case "ke-log-harian": return keLogHarianDariNotif();
+        case "tutup-notif-sukses": return tutupNotifSukses();
+        case "ke-beranda": return keBeranda();
+        case "keluar-admin": return logoutAdmin();
+        case "ke-menu-admin": return kembaliKeMenuAdmin();
+        case "refresh-jaringan-admin": return muatJaringanAdmin();
+        case "cek-ulang-ip": return refreshIpTerdeteksi();
+        case "perbarui-ip-wifi": return perbaruiIpWifi();
+        case "buka-form-wifi": return bukaFormTambahWifi();
+        case "pakai-ip-saat-ini": return pakaiIpSekarangUntukTambah();
+        case "tutup-form-wifi": return tutupFormTambahWifi();
+        case "simpan-wifi": return simpanWifiBaru();
+        case "isi-default-bulan": return isiDefaultBulanIni();
+        case "undo-default-bulan": return undoDefaultBulan();
+        case "export-excel": return exportExcelRekap();
+        case "toggle-pass": return togglePassVisibility(actEl.dataset.target, actEl);
+        case "simpan-reset-password": return simpanResetPassword();
+        case "cetak-halaman": return window.print();
+        case "refresh-storage": return muatAlarmStorage();
+        case "simpan-koreksi": return simpanKoreksiAbsen();
+        case "reset-koreksi": return resetKoreksiAbsen();
+        case "tutup-modal-edit": return tutupEditAbsen();
+        case "submit-login-cabang": return submitLoginCabang();
+        case "tutup-modal-cabang": return tutupLoginCabang();
+        case "submit-login-admin": return loginAdmin();
+        case "tutup-modal-login": return tutupLogin();
+        case "tutup-modal-foto": return tutupFoto();
+      }
+    }
+
     const fotoBtn = e.target.closest("[data-foto-open]");
     if (fotoBtn) return bukaFoto(fotoBtn.dataset.fotoOpen, fotoBtn.dataset.fotoCap);
 
