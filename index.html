@@ -290,7 +290,6 @@
       body{margin:10px auto;padding:0 10px 36px}
       .card{padding:12px 13px;border-radius:12px}
 
-      /* Beranda topbar: sejajarkan Pengajuan Cuti & Dasboard 50:50 */
       .topbar{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:12px}
       .brand-left-col{width:100%;flex:1 1 100%;display:contents}
       .brand-hero{width:100%;flex:1 1 100%;gap:10px;align-items:center}
@@ -346,7 +345,6 @@
         border-radius:9px;
       }
 
-      /* Admin Header & Mode Refresh sejajar */
       .admin-active-head{align-items:flex-start;gap:8px}
       .admin-active-title{font-size:14px}
       .admin-active-desc{font-size:11.5px}
@@ -354,12 +352,10 @@
       .card-head-nowrap{flex-wrap:nowrap;align-items:flex-start;gap:8px}
       .card-head-nowrap > button{flex-shrink:0}
 
-      /* QR Code toolbar sejajar penuh */
       .qr-toolbar-row{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;margin-left:0}
       .qr-toolbar-row select{width:100%!important;min-width:0}
       .qr-toolbar-row .btn{justify-content:center;padding:7px 14px}
 
-      /* Rekap search & Export sejajar */
       .rekap-search-row{flex-wrap:nowrap;gap:8px}
       .rekap-search-row input{max-width:none;padding:7px 10px;font-size:12px}
       .rekap-search-row .btn{padding:7px 10px;font-size:12px}
@@ -440,19 +436,22 @@
     thead tr:nth-child(2) th.sticky-n{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);color:#1e293b;z-index:30}
     .sticky-n-text{display:inline-block;max-width:138px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 
+    /* ======================================================
+       WARNA KAPSUL DISAMAKAN (NETRAL SEPERTI S1 / S2)
+       ====================================================== */
     td.grid-cell-td{min-width:48px;padding:6px 5px}
-    .pill{padding:2px 7px;border-radius:999px;font-weight:600;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;display:inline-block;line-height:1.35}
-    .pill.p-stat-abu{
-      background:var(--pill-abu-grad);
-      color:#0f172a;
+    .pill{padding:2px 7px;border-radius:999px;font-weight:600;font-size:11px;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;display:inline-block;line-height:1.35}
+    .pill.p-stat-abu,
+    .pill.p-ket,
+    .p-s,.p-priv{
+      background:#f8fafc;
+      color:#475569;
       border-color:#cbd5e1;
-      font-weight:700;
-      box-shadow:0 1px 2px rgba(15,23,42,.04);
+      font-weight:600;
+      box-shadow:none;
     }
-    .pill.p-ket{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe;font-weight:600}
-    .pill.p-ket-mono{background:#f8fafc;color:#0f172a;border-color:#cbd5e1;font-family:Consolas,Monaco,monospace;font-size:10.5px}
-    .p-on{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
-    .p-s,.p-priv{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+    .pill.p-ket-mono{background:#f8fafc;color:#475569;border-color:#cbd5e1;font-family:Consolas,Monaco,monospace;font-size:10.5px}
+    .p-on{background:#f8fafc;color:#475569;border-color:#cbd5e1}
     .pill.p-m{background:#e0e7ff;color:#1e1b4b;border-color:#a5b4fc}
     .pill.p-l{background:#dcfce7;color:#166534;border-color:#86efac}
     .pill.p-s2{background:#ecfeff;color:#155e75;border-color:#a5f3fc}
@@ -623,7 +622,14 @@
 
         <div id="p-Rekap" class="panel">
           <div class="card">
-            <div class="card-head"><h3 class="card-title">Log Absensi Harian</h3><button class="btn btn-xs" onclick="muatRekapStaf()">Refresh</button></div>
+            <div class="card-head">
+              <h3 class="card-title">Log Absensi Harian</h3>
+              <button class="btn btn-xs" onclick="muatRekapStaf()">Refresh</button>
+            </div>
+            <div class="jadwal-filter-row">
+              <input id="cariLogStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf (1 bulan penuh)..." oninput="filterLogHarianStaf()" />
+              <span id="infoFilterLogStaf" class="card-desc" style="margin:0"></span>
+            </div>
             <div class="tbl-wrap tbl-scroll-y"><table><thead><tr id="thLogStaf"></tr></thead><tbody id="tbRekapStaf"></tbody></table></div>
           </div>
         </div>
@@ -966,6 +972,7 @@
     let backupJadwalBulan=null, isSavingGrid=false, kuasAktif="", isDraggingKuas=false, pendingPaintMap={};
     let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
     let lastAnnouncementJenis="masuk", stafGridDataCache=null;
+    let stafRekapCache=[];
     const signedFotoCache = new Map();
 
     const $ = id => document.getElementById(id);
@@ -1661,6 +1668,7 @@
       $("namaStafSaja").textContent="-"; siapkanOpsiLokasiCabang(code);
       $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
       if ($("cariJadwalStafInput")) $("cariJadwalStafInput").value = "";
+      if ($("cariLogStafInput")) $("cariLogStafInput").value = "";
       isiSelectBulan("blnStafSelect", BULAN_MULAI_DROPDOWN);
       await kembaliKeMenuCabang();
       await muatInfoWifiCabang(code);
@@ -1785,6 +1793,35 @@
       finally { btn.disabled = false; btn.textContent = "Kirim Absen"; }
     }
 
+    function filterLogHarianStaf() {
+      const tgl = tglWib();
+      const ymNow = tgl.slice(0, 7);
+      const q = ($("cariLogStafInput")?.value || "").trim().toLowerCase();
+      let rowsTampil = [];
+      if (q) {
+        // Saat cari nama: tampilkan seluruh riwayat 1 bulan penuh staf tersebut
+        rowsTampil = stafRekapCache.filter(x => {
+          const nm = String(x.nama_staf || x.full_name || "").toLowerCase();
+          const tg = toYmd(x.tanggal || x.attendance_date) || "";
+          return nm.includes(q) && tg.startsWith(ymNow);
+        });
+        if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = `Menampilkan ${rowsTampil.length} log (1 bulan penuh)`;
+      } else {
+        const rowsHariIni = stafRekapCache.filter(x => (toYmd(x.tanggal || x.attendance_date) || tgl) === tgl);
+        rowsTampil = rowsHariIni.length ? rowsHariIni : stafRekapCache.slice(0, 20);
+        if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = rowsHariIni.length ? `Hari ini (${rowsHariIni.length} log)` : `Menampilkan 20 log terakhir`;
+      }
+      $("tbRekapStaf").innerHTML = rowsTampil.map((x, idx) => `<tr>
+        <td class="sticky-no">${idx + 1}</td>
+        <td><span class="pill p-ket">${escAttr(toYmd(x.tanggal || x.attendance_date) || tgl)}</span></td>
+        <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(x.nama_staf || x.full_name || "-")}</span></td>
+        <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td><td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
+        <td><span class="pill">${escAttr(x.status_shift || x.status || "-")}</span></td>
+        <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
+        <td><span class="pill p-priv">Privat</span></td>
+      </tr>`).join("") || `<tr><td colspan="8"><span class="pill">${q ? `Tidak ada log 1 bulan ini untuk "${escAttr(q)}"` : `Belum ada data log harian untuk ${escAttr(labelCabang || cabang)}`}</span></td></tr>`;
+    }
+
     async function muatRekapStaf() {
       $("thLogStaf").innerHTML = `<th class="sticky-no">No</th><th>Tanggal</th><th class="sticky-n">Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
       $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Memuat log harian...</span></td></tr>`;
@@ -1792,8 +1829,8 @@
         const tgl = tglWib();
         if (!mapCabang[cabang]?.id) await muatCabang();
         const bId = mapCabang[cabang]?.id || "";
-        let rkRes = await api(`v_rekap_absensi?order=tanggal.desc&limit=150`, { cache: "no-store" });
-        if (!rkRes.ok) rkRes = await api(`v_rekap_absensi?limit=150`, { cache: "no-store" });
+        let rkRes = await api(`v_rekap_absensi?order=tanggal.desc&limit=1000`, { cache: "no-store" });
+        if (!rkRes.ok) rkRes = await api(`v_rekap_absensi?limit=1000`, { cache: "no-store" });
         const stRes = await api(`staff?select=id,staff_code,full_name,branch_id${bId ? `&branch_id=eq.${bId}` : ""}`);
         if (!rkRes.ok) {
           const errJson = await rkRes.json().catch(() => ({}));
@@ -1804,7 +1841,7 @@
         const validCodes = new Set((Array.isArray(branchStaff) ? branchStaff : []).map(s => normCode(s.staff_code)).filter(Boolean));
         const validNames = new Set((Array.isArray(branchStaff) ? branchStaff : []).map(s => normNamaStaf(s.full_name)).filter(Boolean));
         const hasStaffFilter = validCodes.size > 0 || validNames.size > 0;
-        const rowsCabang = (Array.isArray(allRows) ? allRows : []).filter(x => {
+        stafRekapCache = (Array.isArray(allRows) ? allRows : []).filter(x => {
           const kd = normCode(x.id_staf || x.staff_code || x.code), nm = normNamaStaf(x.nama_staf || x.full_name);
           if (hasStaffFilter) {
             const matchCode = kd ? validCodes.has(kd) : false, matchName = nm ? validNames.has(nm) : false;
@@ -1814,20 +1851,7 @@
           const tg = toYmd(x.tanggal || x.attendance_date) || tgl;
           return !(kd && tg && isRowDihapusLokal(kd, tg));
         });
-        const rowsHariIni = rowsCabang.filter(x => (toYmd(x.tanggal || x.attendance_date) || tgl) === tgl);
-        const rowsTampil = rowsHariIni.length ? rowsHariIni : rowsCabang.slice(0, 20);
-        $("tbRekapStaf").innerHTML = rowsTampil.map((x, idx) => `<tr>
-          <td class="sticky-no">${idx + 1}</td>
-          <td><span class="pill p-ket">${escAttr(toYmd(x.tanggal || x.attendance_date) || tgl)}</span></td>
-          <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(x.nama_staf || x.full_name || "-")}</span></td>
-          <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td><td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
-          <td><span class="pill">${escAttr(x.status_shift || x.status || "-")}</span></td>
-          <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
-          <td><span class="pill p-priv">Privat</span></td>
-        </tr>`).join("") || `<tr><td colspan="8"><span class="pill">Belum ada data log harian untuk ${escAttr(labelCabang || cabang)}</span></td></tr>`;
-        if (!rowsHariIni.length && rowsCabang.length > 0) {
-          $("tbRekapStaf").insertAdjacentHTML("beforeend", `<tr><td colspan="8"><span class="pill p-ket">Menampilkan log terakhir ${escAttr(labelCabang || cabang)} (belum ada absen tanggal ${escAttr(tgl)})</span></td></tr>`);
-        }
+        filterLogHarianStaf();
       } catch (err) {
         console.error("Error muatRekapStaf:", err);
         $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal memuat log harian.</span></td></tr>`;
@@ -1836,6 +1860,10 @@
 
     async function ambilGrid(bCode, ym) {
       if (!mapCabang[bCode]?.id) await muatCabang();
+      if (String(bCode || "").toUpperCase() === "MMBC-PDG") {
+        // Jalankan pengecekan otomatis H+1 tidak ada absen masuk & pulang -> Cuti (MMBC Padang)
+        panggilRpcPublik("auto_cuti_padang_h_plus_1", {}).catch(() => {});
+      }
       const [y, m] = (ym || BULAN_MULAI_DROPDOWN).split("-").map(Number), days = new Date(y, m, 0).getDate();
       const d1 = `${y}-${String(m).padStart(2,"0")}-01`, d2 = `${y}-${String(m).padStart(2,"0")}-${String(days).padStart(2,"0")}`;
       const bId = mapCabang[bCode]?.id || "", periodeOkt = getPeriodeOktober(ym);
@@ -1904,14 +1932,13 @@
 
       const body = filteredStaff.map((s, idx) => {
         const sid = normStaffId(s.id), kd = normCode(s.staff_code);
-        let hariUangMakan = 0, telatJadwal = 0, cutiGridBulan = 0, cells = "";
+        let hariUangMakan = 0, telatJadwal = 0, cells = "";
         for (let d = 1; d <= data.days; d++) {
           const tglKey = `${data.y}-${String(data.m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
           let k = ((data.map || {})[sid] || {})[tglKey] || "-";
           if (bCode === "MMBC-PDG" && String(k).toUpperCase() === "S3") k = "S1";
           const up = String(k).trim().toUpperCase();
           if (up === "TLT") telatJadwal += 1;
-          if (up === "CUTI" || up === "CN") cutiGridBulan += 1;
           if (!nonMakanCodes.has(up)) hariUangMakan += 1;
           const tdCls = [editable ? "grid-cell-td" : "", weekSepDay.has(d) ? "wk-sep" : ""].filter(Boolean).join(" ");
           const editAttr = editable ? `onmousedown="mulaiDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild,event)" onmouseenter="masukDragSel('${escAttr(s.id)}','${escAttr(tglKey)}',this.firstElementChild)"` : "";
@@ -1919,7 +1946,7 @@
           cells += `<td class="grid-cell-td ${tdCls}" ${editAttr}><span class="pill ${getShiftPillClass(up)}" ${pillClickAttr}>${escAttr(k)}</span></td>`;
         }
         const trCls = (!isStaffSearchMode && isAkhirGrupJadwal(s, idx, filteredStaff.length, bCode)) ? ` class="grp-sep"` : "";
-        if (isStaffSearchMode) return `<tr${trCls}><td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.full_name||"-")}</span></td>${cells}</tr>`;
+        if (isStaffSearchMode) return `<tr${trCls}><td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name||"-")}</span></td>${cells}</tr>`;
 
         const isSkj = isSkjCode(bCode);
         let sisaCuti = 0;
@@ -1935,9 +1962,9 @@
         }
 
         return `<tr${trCls}>
-          <td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.full_name||"-")}</span></td>
-          <td><span class="pill p-stat-abu">${sisaCuti} hr</span></td><td><span class="pill p-stat-abu">${totalTelat}x</span></td>
-          ${hideMakan ? "" : `<td><span class="pill p-stat-abu">${escAttr(rp(hariUangMakan * UANG_MAKAN_HARIAN))}</span></td>`}${cells}
+          <td class="sticky-no">${idx+1}</td><td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name||"-")}</span></td>
+          <td><span class="pill p-s">${sisaCuti} hr</span></td><td><span class="pill p-s">${totalTelat}x</span></td>
+          ${hideMakan ? "" : `<td><span class="pill p-s">${escAttr(rp(hariUangMakan * UANG_MAKAN_HARIAN))}</span></td>`}${cells}
         </tr>`;
       }).join("");
       return { h: h1 + h2, body, count: filteredStaff.length };
