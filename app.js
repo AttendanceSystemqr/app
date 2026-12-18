@@ -585,4 +585,594 @@ async function muatInfoWifiCabang(code) {
     banner.classList.remove("cellular-alert");
     if (lblNet) lblNet.textContent = "Mode Bypass Seluler Aktif";
     if (lblHint) lblHint.textContent = "Akses bypass aktif: Anda dapat melakukan absensi QR masuk & pulang menggunakan data seluler meskipun Kunci IP aktif.";
-    if (lblIpSub) lblIpSub
+    if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP seluler terdeteksi: ${ipPublik} (diizinkan via Bypass)` : "Akses via akun Bypass";
+    return;
+  }
+
+  if (!mapCabang[code]) {
+    try { await muatCabang(); } catch {}
+  }
+  const curBranch = mapCabang[code];
+  const isKunciIp = curBranch ? (curBranch.allow_public_ip === false) : true;
+
+  if (!isKunciIp) {
+    banner.style.display = "none";
+    banner.classList.remove("cellular-alert");
+    return;
+  }
+
+  banner.style.display = "block";
+  if (lblNet) lblNet.textContent = "Mengecek Wi-Fi...";
+  if (!ipPublik) await ambilIp();
+
+  let aktifSemua = [];
+  try {
+    const r = await api("office_networks?select=id,branch_id,wifi_name,public_ip,is_active&is_active=eq.true");
+    if (r.ok) {
+      const rows = await r.json();
+      if (Array.isArray(rows) && rows.length) {
+        daftarWifi = rows;
+        aktifSemua = rows.filter(w => w.is_active !== false);
+      }
+    }
+  } catch {}
+  if (!aktifSemua.length) {
+    aktifSemua = daftarWifi.filter(w => w.is_active !== false);
+  }
+
+  const bId = curBranch?.id;
+  const aktifCabang = aktifSemua.filter(w => !bId || String(w.branch_id) === String(bId));
+  const poolWifi = aktifCabang.length ? aktifCabang : aktifSemua;
+  const matchedWifi = ipPublik
+    ? poolWifi.find(w => String(w.public_ip || "").trim() === ipPublik)
+    : null;
+
+  if (matchedWifi) {
+    banner.classList.remove("cellular-alert");
+    if (lblNet) lblNet.textContent = matchedWifi.wifi_name || "Wi-Fi Kantor";
+    if (lblHint) lblHint.textContent = "Kamu Sudah terhubung ke Wifi Kantor ✅.";
+    if (lblIpSub) lblIpSub.textContent = `IP terdeteksi: ${ipPublik}`;
+  } else {
+    banner.classList.add("cellular-alert");
+    if (lblNet) lblNet.textContent = "Belum terhubung ke Wi-Fi kantor";
+    if (lblHint) lblHint.textContent = "⚠️ Ganti ke wifi kantor di Hp kamu, lalu klik Refresh Wi-Fi.";
+    if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP terdeteksi: ${ipPublik} (berbeda dengan daftar Wi-Fi kantor)` : "IP tidak terdeteksi — ganti ke Wi-Fi kantor lalu klik Refresh Wi-Fi.";
+  }
+}
+
+async function refreshJaringanCabang() {
+  if ($("lblJaringanCabang")) $("lblJaringanCabang").textContent = "Mengecek Wi-Fi...";
+  ipPublik = "";
+  await ambilIp();
+  if (cabang) await muatInfoWifiCabang(cabang);
+}
+
+async function muatCabang() {
+  try {
+    const r = await api("branches?select=id,code,name,allow_public_ip&order=code.asc");
+    const rows = r.ok ? await r.json() : [];
+    if (!Array.isArray(rows)) return;
+    mapCabang = {}; rows.forEach(b => mapCabang[b.code] = b);
+    if ($("tbCabang")) {
+      $("tbCabang").innerHTML = rows.map((b, idx) => `<tr>
+        <td class="sticky-no">${idx + 1}</td><td>${renderBranchLogoBadge(b.code)}</td>
+        <td><span class="pill ${b.allow_public_ip?"p-on":"p-ket"}">${b.allow_public_ip?"Mode Publik":"Kunci IP Kantor"}</span></td>
+        <td><button type="button" class="btn btn-xs" data-toggle-publik="${escAttr(b.code)}" data-next="${!b.allow_public_ip}">${b.allow_public_ip?"Matikan":"Aktifkan"}</button></td>
+      </tr>`).join("");
+    }
+  } catch {}
+}
+const kodeCabangDariId = branchId => Object.values(mapCabang).find(b => String(b.id) === String(branchId))?.code || "";
+
+function sinkronkanInfoPeraturanCuti(code) {
+  const up = String(code || "").toUpperCase();
+  if ($("judulPeraturanCuti")) $("judulPeraturanCuti").textContent = `Peraturan Cuti · ${CAPSUP_CABANG[up] || up || "Cabang"}`;
+  const ul = document.querySelector("#p-Cuti .cuti-list");
+  const note = $("catatanPeraturanCuti");
+
+  if (up === "SKJ") {
+    if (ul) {
+      ul.innerHTML = `
+        <li class="cuti-item"><strong>-</strong> Rabu, sabtu dan minggu tidak boleh Libur ( cuti )</li>
+        <li class="cuti-item"><strong>-</strong> Cuti 2 kali dalam satu bulan</li>
+        <li class="cuti-item"><strong>-</strong> Jika ada rencana cuti, beritahu kak Yernita satu hari sebelum hari H, agar bisa di sesuaikan jumlah team yg bekerja</li>
+        <li class="cuti-item"><strong>-</strong> Kalender Malaysia: <a href="https://www.timeanddate.com/calendar/?country=69" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;font-weight:700;text-decoration:underline">https://www.timeanddate.com/calendar/?country=69</a></li>
+      `;
+    }
+    if (note) note.textContent = "Berlaku untuk seluruh staf cabang SKJ-Malaysia.";
+    return;
+  }
+
+  if (ul) {
+    ul.innerHTML = `
+      <li class="cuti-item"><strong>a.</strong> Konfirmasi Cuti H-1 sebelum hari pelaksanaan.</li>
+      <li class="cuti-item"><strong>b.</strong> Cuti urgent/mendesak dapat dikondisikan dengan manajemen.</li>
+      <li class="cuti-item"><strong>c.</strong> Cuti Libur tanpa komfirmasi, Tidak memotong Cuti (Potong gaji), Batas konfirmasi sebelum jam masuk kerja 06:30 WIB.</li>
+      <li class="cuti-item"><strong>d.</strong> Jumlah potong Gaji adalah Floret Perhari, Tidak ada kali 2 atau 3 lagi (Jumlah gaji pokok di bagi Gaji Harian).</li>
+      <li class="cuti-item"><strong>e.</strong> Jika Cuti minus di akhir bulan, akan dikenakan pemotongan gaji.</li>
+      <li class="cuti-item"><strong>f.</strong> Cuti tidak dapat diberikan ke staf lain tidak dapat diperjual belikan.</li>
+      <li class="cuti-item"><strong>g.</strong> Satu hari maksimal jumlah cuti/libur hanya bisa 5 staff dalam satu kantor (berlaku Senin s/d Jumat).</li>
+      <li class="cuti-item"><strong>h.</strong> Tidak boleh cuti bersamaan dalam divisi/tim yang sama.</li>
+      <li class="cuti-item"><strong>i.</strong> Telat lebih dari 5 kali tidak mendapatkan bonus tahunan.</li>
+      <li class="cuti-item"><strong>j.</strong> Menabung libur maksimal 1 hari dalam satu bulan (kondisi normal).</li>
+      <li class="cuti-item"><strong>k.</strong> Waktu cuti berlaku dan harus dihabiskan sampai 30 September di tahun berjalan.</li>
+      <li class="cuti-item"><strong>l.</strong> Jika tidak konsisten, manajemen berhak meninjau ulang kebijakan cuti berikutnya.</li>
+    `;
+  }
+  if (note) note.textContent = `Ketentuan Peraturan Cuti berlaku untuk ${CAPSUP_CABANG[up] || up} (konsisten dengan aturan cuti MMBC Bogor & MMBC Padang).`;
+}
+function sinkronkanTombolBawahCabang(inDetailStage = false) {
+  if ($("btnCabangBerandaBawah")) $("btnCabangBerandaBawah").style.display = inDetailStage ? "none" : "inline-flex";
+  if ($("btnStafBackBawah")) $("btnStafBackBawah").style.display = inDetailStage ? "inline-flex" : "none";
+}
+
+async function kembaliKeMenuCabang() {
+  await tutupKamera(); await hentikanKameraSelfie();
+  ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k)?.classList.remove("active"); $("p-"+k)?.classList.remove("active"); });
+  if ($("stafDetailStage")) $("stafDetailStage").style.display = "none";
+  if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "flex";
+  if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "inline-flex";
+  if ($("btnStafBack")) $("btnStafBack").style.display = "none";
+  sinkronkanTombolBawahCabang(false);
+  syncMenuCabangIcons();
+}
+
+async function bukaHalamanCabang(code, label) {
+  if (!punyaAksesCabang(code)) return klikCabang(code, label);
+  await tutupKamera(); await hentikanKameraSelfie();
+  cabang=code; labelCabang=CAPSUP_CABANG[code]||label; qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
+  setTema(code); showScr("scrStaf"); sinkronkanInfoPeraturanCuti(code);
+  if ($("stafHeaderLogoWrap")) $("stafHeaderLogoWrap").innerHTML = renderLogoMark(code, "lg");
+  syncMenuCabangIcons(); $("judulCabang").textContent = `Absensi ${labelCabang}`;
+  $("namaStafSaja").textContent="-"; siapkanOpsiLokasiCabang(code);
+  $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
+  if ($("cariJadwalStafInput")) $("cariJadwalStafInput").value = "";
+  if ($("cariLogStafInput")) $("cariLogStafInput").value = "";
+  isiSelectBulan("blnStafSelect", BULAN_MULAI_DROPDOWN);
+  await kembaliKeMenuCabang();
+  await muatInfoWifiCabang(code);
+}
+
+async function tabStaf(t) {
+  if (!cabang) return;
+  syncMenuCabangIcons();
+  if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "none";
+  if ($("stafDetailStage")) $("stafDetailStage").style.display = "block";
+  if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "none";
+  if ($("btnStafBack")) $("btnStafBack").style.display = "inline-flex";
+  sinkronkanTombolBawahCabang(true);
+  ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k).classList.toggle("active", k===t); $("p-"+k).classList.toggle("active", k===t); });
+  if (t === "Scan") {
+    qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
+    $("namaStafSaja").textContent="-"; $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none";
+    setTahapScanner("scan"); await hentikanKameraSelfie(); await bukaKamera();
+  } else { await tutupKamera(); await hentikanKameraSelfie(); }
+  if (t === "Rekap") await muatRekapStaf();
+  if (t === "Jadwal") await muatGridStaf();
+  if (t === "Cuti") sinkronkanInfoPeraturanCuti(cabang);
+}
+
+async function bukaKamera() {
+  if (scanning || !window.Html5Qrcode) return;
+  await hentikanKameraSelfie(); scanner ||= new Html5Qrcode("qrReader"); scanning = true;
+  $("btnBukaKamera").disabled = true; $("btnTutupKamera").disabled = false;
+  try {
+    await scanner.start({ facingMode:"environment" }, { fps:10, qrbox:210 }, async txt => {
+      const k = normCode(txt); if (!k || k.length < 3) return;
+      await tutupKamera(); await verifikasiQrCabang(k);
+    }, () => {});
+  } catch (err) {
+    scanning = false; $("btnBukaKamera").disabled = false; $("btnTutupKamera").disabled = true;
+    alert(`Kamera scan gagal dibuka: ${err?.message||"izin kamera ditolak"}.`);
+  }
+}
+async function tutupKamera() {
+  if (scanner && scanning) { try { await scanner.stop(); } catch {} }
+  scanning = false; $("btnBukaKamera").disabled = false; $("btnTutupKamera").disabled = true;
+}
+async function mulaiKameraSelfie() {
+  await hentikanKameraSelfie(); fotoSudahDiambil=false; blobFoto=null;
+  $("canvasPreview").style.display="none"; $("btnUlangFoto").style.display="none"; $("btnAmbilSelfie").style.display="inline-flex";
+  const vid = $("selfieVideo"); vid.style.display="block";
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("Browser tidak mendukung kamera live.");
+    selfieStream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:"user",width:{ideal:720},height:{ideal:960}}, audio:false });
+    vid.srcObject = selfieStream; await vid.play();
+  } catch (err) { alert(`Gagal membuka kamera selfie: ${err?.message||"izinkan akses kamera"}.`); }
+}
+async function hentikanKameraSelfie() {
+  if (selfieStream) { selfieStream.getTracks().forEach(tr => tr.stop()); selfieStream = null; }
+  const vid = $("selfieVideo"); if (vid) { vid.pause(); vid.srcObject = null; }
+}
+function gambarWatermarkKeCanvas(sumberEl, isMirrored = true) {
+  const vw = sumberEl.videoWidth || sumberEl.naturalWidth || 640, vh = sumberEl.videoHeight || sumberEl.naturalHeight || 480;
+  const c = $("canvasPreview"), w = Math.min(720, vw), h = Math.round(vh * (w / vw));
+  c.width = w; c.height = h; const ctx = c.getContext("2d");
+  ctx.save(); if (isMirrored) { ctx.translate(w, 0); ctx.scale(-1, 1); } ctx.drawImage(sumberEl, 0, 0, w, h); ctx.restore();
+  ctx.fillStyle = "rgba(15,23,42,.85)"; ctx.fillRect(0, h - 54, w, 54);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 13px Arial";
+  ctx.fillText(`${CAPSUP_CABANG[cabang]||labelCabang} | ${namaStafAktif||"-"} | ${getLokasiAktif()}`, 12, h - 31);
+  ctx.fillStyle = "#38bdf8"; ctx.fillText(waktuWibSingkat()+" WIB", 12, h - 12);
+  return c;
+}
+function updateLiveOverlay() {
+  if (fotoSudahDiambil && $("canvasPreview").style.display !== "none") {
+    gambarWatermarkKeCanvas($("canvasPreview"), false).toBlob(b => { if (b) blobFoto = b; }, "image/jpeg", 0.8);
+  }
+}
+async function ambilFotoLive() {
+  const vid = $("selfieVideo");
+  if (!selfieStream || !vid.videoWidth) return alert("Kamera belum siap.");
+  const c = gambarWatermarkKeCanvas(vid, true); c.style.display="block"; vid.style.display="none";
+  fotoSudahDiambil=true; blobFoto=await new Promise(r => c.toBlob(r,"image/jpeg",0.8));
+  $("btnAmbilSelfie").style.display="none"; $("btnUlangFoto").style.display="inline-flex";
+}
+const ulangFotoLive = async () => { fotoSudahDiambil=false; blobFoto=null; await mulaiKameraSelfie(); };
+async function verifikasiQrCabang(code) {
+  const cleanCode = normCode(code);
+  if (!cleanCode || !qrMilikCabang(cleanCode, cabang)) { alert(`QR bukan milik ${labelCabang}.`); await bukaKamera(); return; }
+  const bypassAktif = isUserBypassAktif(cabang);
+  if (!bypassAktif && !ipPublik) await ambilIp();
+  const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
+  const d = await panggilRpcPublik("cek_status_absensi", { p_branch_code: cabang, p_staff_code: cleanCode, p_client_ip: ipKirim });
+  if (!d?.status) { alert(d?.pesan || "QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
+  qrKode = cleanCode; namaStafAktif = String(d.nama || "Staf").slice(0, 80);
+  siapkanOpsiLokasiCabang(cabang); $("namaStafSaja").textContent = namaStafAktif; setTahapScanner("selfie");
+  if (d.tipe === "pulang") { $("selfieBox").style.display = "none"; await prosesAbsenPulangLangsung(); }
+  else { $("selfieBox").style.display = "block"; await mulaiKameraSelfie(); }
+}
+async function prosesAbsenPulangLangsung() {
+  if (!qrKode || !qrMilikCabang(qrKode, cabang)) return;
+  const bypassAktif = isUserBypassAktif(cabang);
+  if (!bypassAktif && !ipPublik) await ambilIp();
+  const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
+  const pj = await panggilRpcPublik("proses_absen_pulang", { p_branch_code: cabang, p_staff_code: qrKode, p_client_ip: ipKirim });
+  if (pj?.status) { await muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
+  else alert(pj?.pesan || "Gagal memproses absen pulang.");
+}
+async function kirimMasuk() {
+  if (!qrKode || !qrMilikCabang(qrKode, cabang)) return alert("Scan QR staf cabang yang sesuai dulu.");
+  if (!fotoSudahDiambil || !blobFoto) return alert("Ambil foto selfie live terlebih dahulu.");
+  if (blobFoto.size > MAX_SELFIE_BYTES) return alert("Ukuran foto selfie terlalu besar. Silakan foto ulang.");
+  const bypassAktif = isUserBypassAktif(cabang);
+  if (!bypassAktif && !ipPublik) await ambilIp();
+  const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
+  const btn = $("btnAbsenSelesai"); btn.disabled = true; btn.textContent = "Mengirim...";
+  try {
+    const path = `${tglWib()}/${qrKode}_${buatTokenAcakAman()}.jpg`;
+    const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method: "POST", headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: blobFoto });
+    if (!up.ok) return alert("Gagal upload foto selfie.");
+    const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+    const j = await panggilRpcPublik("proses_absen_masuk", { p_branch_code: cabang, p_staff_code: qrKode, p_location_note: getLokasiAktif(), p_selfie_url: url, p_client_ip: ipKirim });
+    if (j?.status) {
+      await hentikanKameraSelfie(); blobFoto = null; fotoSudahDiambil = false; $("canvasPreview").style.display = "none";
+      await muatRekapStaf(); tampilkanNotifSukses("masuk", j?.pesan);
+    } else alert(j?.pesan || "Absen masuk gagal diproses.");
+  } catch (err) { alert(`Kesalahan jaringan: ${err?.message || "coba lagi"}.`); }
+  finally { btn.disabled = false; btn.textContent = "Kirim Absen"; }
+}
+
+function filterLogHarianStaf() {
+  const tgl = tglWib();
+  const ymNow = tgl.slice(0, 7);
+  const q = ($("cariLogStafInput")?.value || "").trim().toLowerCase();
+  let rowsTampil = [];
+  if (q) {
+    rowsTampil = stafRekapCache.filter(x => {
+      const nm = String(x.nama_staf || x.full_name || "").toLowerCase();
+      const tg = toYmd(x.tanggal || x.attendance_date) || "";
+      return nm.includes(q) && tg.startsWith(ymNow);
+    });
+    if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = `Menampilkan ${rowsTampil.length} log (1 bulan penuh)`;
+  } else {
+    const rowsHariIni = stafRekapCache.filter(x => (toYmd(x.tanggal || x.attendance_date) || "") === tgl);
+    rowsTampil = rowsHariIni;
+    if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = `Hari ini (${tgl}) · ${rowsHariIni.length} log`;
+  }
+  $("tbRekapStaf").innerHTML = rowsTampil.map((x, idx) => `<tr>
+    <td class="sticky-no">${idx + 1}</td>
+    <td><span class="pill p-ket">${escAttr(toYmd(x.tanggal || x.attendance_date) || tgl)}</span></td>
+    <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(x.nama_staf || x.full_name || "-")}</span></td>
+    <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td><td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
+    <td><span class="pill">${escAttr(x.status_shift || x.status || "-")}</span></td>
+    <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
+    <td><span class="pill p-priv">Privat</span></td>
+  </tr>`).join("") || `<tr><td colspan="8"><span class="pill">${q ? `Tidak ada log 1 bulan ini untuk "${escAttr(q)}"` : `Belum ada data log harian untuk ${escAttr(labelCabang || cabang)}`}</span></td></tr>`;
+}
+
+async function muatRekapStaf() {
+  $("thLogStaf").innerHTML = `<th class="sticky-no">No</th><th>Tanggal</th><th class="sticky-n">Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th><th>Foto Selfie</th>`;
+  $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Memuat log harian...</span></td></tr>`;
+  try {
+    const tgl = tglWib();
+    if (!mapCabang[cabang]?.id) await muatCabang();
+    const bId = mapCabang[cabang]?.id || "";
+    let rkRes = await api(`v_rekap_absensi?order=tanggal.desc&limit=1000`, { cache: "no-store" });
+    if (!rkRes.ok) rkRes = await api(`v_rekap_absensi?limit=1000`, { cache: "no-store" });
+    const stRes = await api(`staff?select=id,staff_code,full_name,branch_id${bId ? `&branch_id=eq.${bId}` : ""}`);
+    if (!rkRes.ok) {
+      const errJson = await rkRes.json().catch(() => ({}));
+      $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal baca v_rekap_absensi (${escAttr(errJson.code || rkRes.status)}): ${escAttr(errJson.message || "Cek query/RLS")}</span></td></tr>`;
+      return;
+    }
+    const allRows = await rkRes.json(), branchStaff = stRes.ok ? await stRes.json() : [];
+    const validCodes = new Set((Array.isArray(branchStaff) ? branchStaff : []).map(s => normCode(s.staff_code)).filter(Boolean));
+    const validNames = new Set((Array.isArray(branchStaff) ? branchStaff : []).map(s => normNamaStaf(s.full_name)).filter(Boolean));
+    const hasStaffFilter = validCodes.size > 0 || validNames.size > 0;
+    stafRekapCache = (Array.isArray(allRows) ? allRows : []).filter(x => {
+      const kd = normCode(x.id_staf || x.staff_code || x.code), nm = normNamaStaf(x.nama_staf || x.full_name);
+      if (hasStaffFilter) {
+        const matchCode = kd ? validCodes.has(kd) : false, matchName = nm ? validNames.has(nm) : false;
+        if (!matchCode && !matchName) return false;
+        if (kd && !matchCode && !cocokCabang(x, cabang)) return false;
+      } else if (!cocokCabang(x, cabang)) return false;
+      const tg = toYmd(x.tanggal || x.attendance_date) || tgl;
+      return !(kd && tg && isRowDihapusLokal(kd, tg));
+    });
+    filterLogHarianStaf();
+  } catch (err) {
+    console.error("Error muatRekapStaf:", err);
+    $("tbRekapStaf").innerHTML = `<tr><td colspan="8"><span class="pill">Gagal memuat log harian.</span></td></tr>`;
+  }
+}
+
+async function ambilGrid(bCode, ym) {
+  if (!mapCabang[bCode]?.id) await muatCabang();
+  if (String(bCode || "").toUpperCase() === "MMBC-PDG") {
+    panggilRpcPublik("auto_cuti_padang_h_plus_1", {}).catch(() => {});
+  }
+  const [y, m] = (ym || BULAN_MULAI_DROPDOWN).split("-").map(Number), days = new Date(y, m, 0).getDate();
+  const d1 = `${y}-${String(m).padStart(2,"0")}-01`, d2 = `${y}-${String(m).padStart(2,"0")}-${String(days).padStart(2,"0")}`;
+  const bId = mapCabang[bCode]?.id || "", periodeOkt = getPeriodeOktober(ym);
+  const cutiStart = periodeOkt.startYear === 2026 ? "2026-12-18" : periodeOkt.startDate;
+  try {
+    const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,late_balance,leave_period_start,sort_order,is_group_end,default_shift&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=sort_order.asc,staff_code.asc`, { cache: "no-store" });
+    const rkPromise = api(`v_rekap_absensi?select=id_staf,tanggal,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`, { cache: "no-store" });
+    const lgPromise = api(`attendance_logs?select=staff_id,attendance_date,is_late,status_mode,result_label&attendance_date=gte.${d1}&attendance_date=lte.${d2}`, { cache: "no-store" });
+
+    const [stRes, rkRes, lgRes] = await Promise.all([stPromise, rkPromise, lgPromise]);
+    const stRaw = stRes.ok ? await stRes.json() : [], rk = rkRes.ok ? await rkRes.json() : [], lg = lgRes.ok ? await lgRes.json() : [];
+    const st = urutkanStafCabang(stRaw, bCode);
+
+    const staffIds = (st || []).map(s => s.id).filter(Boolean).join(",");
+    const idFilter = staffIds ? `&staff_id=in.(${staffIds})` : "";
+
+    const [scRes, scPeriodeRes] = await Promise.all([
+      api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${d1}&work_date=lte.${d2}${idFilter}&limit=5000`, { cache: "no-store" }),
+      api(`schedules?select=staff_id,work_date,shift_code&work_date=gte.${cutiStart}&work_date=lte.${d2}${idFilter}&limit=5000`, { cache: "no-store" })
+    ]);
+    const sc = scRes.ok ? await scRes.json() : [];
+    const scPeriode = scPeriodeRes.ok ? await scPeriodeRes.json() : [];
+
+    const map = {}, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {}, staffIdToCode = {}, dbLogMap = {};
+    (st || []).forEach(s => { staffIdToCode[normStaffId(s.id)] = normCode(s.staff_code); });
+    (lg || []).forEach(l => { const kd = staffIdToCode[normStaffId(l.staff_id)]; if (kd) dbLogMap[`${kd}_${toYmd(l.attendance_date)}`] = l; });
+    (sc || []).forEach(x => {
+      const sid = normStaffId(x.staff_id), tglKey = toYmd(x.work_date), codeVal = String(x.shift_code||"").trim();
+      if (!sid || !tglKey || (bCode === "MMBC-PDG" && codeVal.toUpperCase() === "S3")) return;
+      (map[sid] ||= {})[tglKey] = codeVal || "-";
+    });
+    (scPeriode || []).forEach(x => {
+      const sid = normStaffId(x.staff_id), up = String(x.shift_code||"").trim().toUpperCase();
+      if (!sid) return;
+      if (up === "CUTI") cutiTerpakaiPeriode[sid] = (cutiTerpakaiPeriode[sid] || 0) + 1;
+      else if (up === "T") tabungLiburPeriode[sid] = (tabungLiburPeriode[sid] || 0) + 1;
+    });
+    const telat = {}, hadir = {};
+    (rk || []).forEach(x => {
+      const kd = normCode(x.id_staf || x.staff_code), tg = toYmd(x.tanggal);
+      if (!kd || isRowDihapusLokal(kd, tg)) return;
+      const kor = getKoreksiRow(kd, tg), dbLog = dbLogMap[`${kd}_${tg}`], rawStatus = dbLog?.result_label || x.status_shift;
+      const statusMode = kor?.status_mode || dbLog?.status_mode || (dbLog && dbLog.is_late === false && /terlambat|telat/i.test(String(x.status_shift||"")) ? "tidak_terlambat" : "asli");
+      const isLate = statusMode === "tidak_terlambat" ? false : (String(rawStatus||"").toLowerCase().includes("terlambat") || String(rawStatus||"").toUpperCase().includes("TLT"));
+      if (isLate && tg >= cutiStart) telat[kd] = (telat[kd] || 0) + 1;
+      if (x.jam_masuk) hadir[kd] = (hadir[kd] || 0) + 1;
+    });
+    return { y, m, days, staff: st || [], map, cutiTerpakaiPeriode, tabungLiburPeriode, periodeStartYear: periodeOkt.startYear, telat, hadir };
+  } catch { return { y, m, days, staff: [], map: {}, cutiTerpakaiPeriode: {}, tabungLiburPeriode: {}, periodeStartYear: 2026, telat: {}, hadir: {} }; }
+}
+
+function renderGridHtml(data, editable, bCode, filterNama) {
+  const { y, m, days, staff, map } = data;
+  const q = String(filterNama || "").trim().toLowerCase();
+  const list = q ? staff.filter(s => String(s.full_name || "").toLowerCase().includes(q)) : staff;
+  const isSkj = isSkjCode(bCode);
+
+  const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  let h = `<tr>
+    <th class="sticky-no">No</th>
+    <th class="sticky-n">Nama</th>
+    ${isSkj ? "" : `<th>Sisa Cuti</th><th>Jml Telat</th><th>Uang Makan</th>`}`;
+
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(y, m - 1, d);
+    const dow = dt.getDay();
+    const dn = dayNames[dow];
+    const isWknd = dow === 0 || dow === 6;
+    const isSeninSep = d > 1 && dow === 1;
+    const thCls = [isWknd ? "wknd" : "", isSeninSep ? "wk-sep" : ""].filter(Boolean).join(" ");
+    h += `<th class="${thCls}">${d}<br><span style="font-size:9px;font-weight:500">${dn}</span></th>`;
+  }
+  h += `</tr>`;
+
+  const body = list.map((s, idx) => {
+    const sid = normStaffId(s.id);
+    const rowMap = map[sid] || {};
+
+    const sisaCuti = Number(s.leave_balance ?? 0);
+    const totalTelat = Number(s.late_balance ?? 0);
+
+    let jmlMasuk = 0;
+    let cells = "";
+
+    for (let d = 1; d <= days; d++) {
+      const dt = new Date(y, m - 1, d);
+      const isSeninSep = d > 1 && dt.getDay() === 1;
+      const tdCls = isSeninSep ? `class="wk-sep"` : "";
+
+      const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const code = rowMap[tgl] || "-";
+      const up = String(code).toUpperCase();
+
+      if (!isSkj && ["S1", "S2", "S3", "M", "T", "TLT", "L"].includes(up)) {
+        jmlMasuk += 1;
+      }
+
+      const cls = getShiftPillClass(code);
+      if (editable) {
+        cells += `<td ${tdCls} data-grid-cell="1" data-staff-id="${escAttr(s.id)}" data-work-date="${tgl}" data-code="${escAttr(code)}">
+          <span class="pill ${cls}">${escAttr(code)}</span>
+        </td>`;
+      } else {
+        cells += `<td ${tdCls}><span class="pill ${cls}">${escAttr(code)}</span></td>`;
+      }
+    }
+
+    const uangMakan = isSkj ? 0 : jmlMasuk * 35000;
+    const isEndGrp = !q && isAkhirGrupJadwal(s, idx, list.length, bCode);
+
+    return `<tr class="${isEndGrp ? "grp-sep" : ""}">
+      <td class="sticky-no">${idx + 1}</td>
+      <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
+      ${isSkj ? "" : `
+        <td><span class="pill p-s">${sisaCuti} hr</span></td>
+        <td><span class="pill p-s">${totalTelat}x</span></td>
+        <td><span class="pill p-s">${escAttr(rp(uangMakan))}</span></td>
+      `}
+      ${cells}
+    </tr>`;
+  }).join("");
+
+  return { h, body, count: list.length };
+}
+
+function filterBarisJadwalStaf() {
+  if (!stafGridDataCache) return;
+  const q = ($("cariJadwalStafInput")?.value || "").trim();
+  const { h, body, count } = renderGridHtml(stafGridDataCache, false, cabang, q);
+  $("thGridStaf").innerHTML = h;
+  $("tbGridStaf").innerHTML = body || `<tr><td colspan="${stafGridDataCache.days + 2}"><span class="pill">Nama staf "${escAttr(q)}" tidak ditemukan.</span></td></tr>`;
+  if ($("infoFilterJadwalStaf")) $("infoFilterJadwalStaf").textContent = q ? `Menampilkan ${count} staf (Nama & Jadwal)` : `${count} staf`;
+}
+async function muatGridStaf() {
+  const ym = $("blnStafSelect")?.value || BULAN_MULAI_DROPDOWN;
+  isiSelectBulan("blnStafSelect", ym); stafGridDataCache = await ambilGrid(cabang, ym); filterBarisJadwalStaf();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const savedAdmin = typeof muatSesiAdminMemori === "function" ? muatSesiAdminMemori() : null;
+  isAdmin = Boolean(savedAdmin?.username && savedAdmin?.password); adminSession = savedAdmin;
+  siapkanSemuaDropdownBulan(BULAN_MULAI_DROPDOWN); updateCopyrightYear(); mountStaticBranchLogos();
+  if (typeof terapkanHakAksesUiAdmin === "function") terapkanHakAksesUiAdmin();
+  if (typeof renderAuditLogJadwal === "function") renderAuditLogJadwal();
+  setTema(""); perbaruiBadgeCabang(); perbaruiLinkWa(); ambilIp(); muatCabang();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    tutupFoto(); tutupLogin(); tutupLoginCabang(); tutupNotifSukses();
+    if (typeof tutupEditAbsen === "function") tutupEditAbsen();
+  }
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js")
+    .then(() => console.log("Service Worker terdaftar"))
+    .catch(err => console.error("Registrasi Service Worker gagal:", err)));
+}
+
+function bindAllEvents() {
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+
+  // Topbar & Beranda
+  on("navAdmin", "click", () => keAdmin());
+  on("btnBack", "click", () => keBeranda());
+
+  // Navigasi Staf & Cabang
+  on("btnCabangBeranda", "click", () => keBeranda());
+  on("btnCabangBerandaBawah", "click", () => keBeranda());
+  on("btnStafBack", "click", () => kembaliKeMenuCabang());
+  on("btnStafBackBawah", "click", () => kembaliKeMenuCabang());
+  on("st-Scan", "click", () => tabStaf("Scan"));
+  on("st-Rekap", "click", () => tabStaf("Rekap"));
+  on("st-Jadwal", "click", () => tabStaf("Jadwal"));
+  on("st-Cuti", "click", () => tabStaf("Cuti"));
+
+  // Scanner & Selfie
+  on("btnBukaKamera", "click", () => bukaKamera());
+  on("btnTutupKamera", "click", () => tutupKamera());
+  on("lokasiSelect", "change", () => updateLiveOverlay());
+  on("btnAmbilSelfie", "click", () => ambilFotoLive());
+  on("btnUlangFoto", "click", () => ulangFotoLive());
+  on("btnAbsenSelesai", "click", () => kirimMasuk());
+
+  // Filter Log & Jadwal Staf
+  on("cariLogStafInput", "input", () => filterLogHarianStaf());
+  on("blnStafSelect", "change", () => muatGridStaf());
+  on("cariJadwalStafInput", "input", () => filterBarisJadwalStaf());
+
+  // Menu Admin
+  on("admCard-Jaringan", "click", () => bukaMenuAdmin("Jaringan"));
+  on("admCard-Jadwal", "click", () => bukaMenuAdmin("Jadwal"));
+  on("admCard-Rekap", "click", () => bukaMenuAdmin("Rekap"));
+  on("admCard-Akses", "click", () => bukaMenuAdmin("Akses"));
+  on("admCard-Qr", "click", () => bukaMenuAdmin("Qr"));
+  on("admCard-Storage", "click", () => bukaMenuAdmin("Storage"));
+
+  // Admin: Jaringan, Jadwal, Rekap, Akses, QR
+  on("pilihWifiUpdate", "change", () => onPilihWifiUpdate());
+  on("gridCabang", "change", () => onFilterGridAdminChange());
+  on("blnAdminSelect", "change", () => onFilterGridAdminChange());
+  on("fCabang", "change", () => muatRekapAdmin());
+  on("fBulanSelect", "change", () => muatRekapAdmin());
+  on("tarifPerJam", "input", () => muatRekapAdmin());
+  on("cariRekapInput", "input", () => renderRekapBulanan());
+  on("aksesCabangSelect", "change", () => isiFormKredensialCabang());
+  on("qrCabang", "change", () => buatQrCabang());
+
+  // Enter di kolom Password Login
+  on("cabPass", "keydown", e => { if (e.key === "Enter") submitLoginCabang(); });
+  on("inPass", "keydown", e => { if (e.key === "Enter") loginAdmin(); });
+
+  // Tutup Modal saat klik area luar (backdrop)
+  on("modalEditAbsen", "click", e => { if (e.target.id === "modalEditAbsen") tutupEditAbsen(); });
+  on("modalCabangLogin", "click", e => { if (e.target.id === "modalCabangLogin") tutupLoginCabang(); });
+  on("modalLogin", "click", e => { if (e.target.id === "modalLogin") tutupLogin(); });
+  on("modalFoto", "click", e => { if (e.target.id === "modalFoto") tutupFoto(); });
+
+  // Event delegation untuk elemen dinamis (grid jadwal, foto, toggle mode, wifi, kuas, edit absen)
+  document.addEventListener("click", e => {
+    const fotoBtn = e.target.closest("[data-foto-open]");
+    if (fotoBtn) return bukaFoto(fotoBtn.dataset.fotoOpen, fotoBtn.dataset.fotoCap);
+
+    const toggleBtn = e.target.closest("[data-toggle-publik]");
+    if (toggleBtn) return togglePublik(toggleBtn.dataset.togglePublik, toggleBtn.dataset.next === "true");
+
+    const wifiIpBtn = e.target.closest("[data-set-wifi-ip]");
+    if (wifiIpBtn) return pakaiIpSekarangUntukWifi(wifiIpBtn.dataset.setWifiIp);
+
+    const wifiDelBtn = e.target.closest("[data-del-wifi]");
+    if (wifiDelBtn) return hapusWifiItem(wifiDelBtn.dataset.delWifi, wifiDelBtn.dataset.wifiName);
+
+    const kuasBtn = e.target.closest("[data-kuas]");
+    if (kuasBtn) return setKuasJadwal(kuasBtn.dataset.kuas);
+
+    const editBtn = e.target.closest("[data-edit-absen]");
+    if (editBtn) return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
+
+    const cellTd = e.target.closest("td[data-grid-cell]");
+    if (cellTd) return klikSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.dataset.code);
+  });
+
+  document.addEventListener("mousedown", e => {
+    const cellTd = e.target.closest("td[data-grid-cell]");
+    if (cellTd) mulaiDragSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.firstElementChild, e);
+  });
+
+  document.addEventListener("mouseover", e => {
+    const cellTd = e.target.closest("td[data-grid-cell]");
+    if (cellTd) masukDragSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.firstElementChild);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", bindAllEvents);
