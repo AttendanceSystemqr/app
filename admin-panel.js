@@ -1,8 +1,3 @@
-/* =========================================================
-   admin-panel.js (Versi Aman - Tanpa Tombol Hapus)
-   Terintegrasi dengan index.html (QR Code Attendance System)
-   ========================================================= */
-
 function keAdmin() {
   if (isAdmin && adminSession?.username && adminSession?.password) {
     tampilkanPanelAdmin();
@@ -108,6 +103,7 @@ async function bukaMenuAdmin(menuKey) {
     await refreshIpTerdeteksi();
     await muatDaftarWifiCabang();
   } else if (menuKey === "Jadwal") {
+    kuasAktif = "LOCK";
     isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN);
     renderKuasToolbar();
     await onFilterGridAdminChange();
@@ -269,7 +265,7 @@ async function hapusWifiItem(wifiId, nama) {
 }
 
 /* =========================================================
-2. JADWAL BULANAN (ADMIN + KUAS DRAG + AUTO SALDO CUTI/TELAT)
+2. JADWAL BULANAN (ADMIN + MODE KUNCI + KUAS DRAG + AUTO SALDO)
    ========================================================= */
 const isCutiCode = c => String(c || "").trim().toUpperCase() === "CUTI";
 const isTabungCode = c => String(c || "").trim().toUpperCase() === "T";
@@ -345,15 +341,20 @@ function renderKuasToolbar() {
     return "kuas-btn";
   };
 
+  const isLocked = kuasAktif === "LOCK";
   wrap.innerHTML = `<span class="kuas-label">Kuas Cepat:</span>
+    <button type="button" class="kuas-btn k-off ${isLocked ? "active" : ""}" onclick="setKuasJadwal('LOCK')">🔒 Terkunci</button>
     <button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" onclick="setKuasJadwal('')">Mode Klik</button>` +
     opts.map(o => `<button type="button" class="${btnCls(o)} ${kuasAktif === o ? "active" : ""}" onclick="setKuasJadwal('${escAttr(o)}')">${escAttr(o)}</button>`).join("");
 
-  $("wrapGridAdmin")?.classList.toggle("grid-paint-mode", Boolean(kuasAktif));
+  $("wrapGridAdmin")?.classList.toggle("grid-paint-mode", Boolean(kuasAktif && kuasAktif !== "LOCK"));
 }
 
 function setKuasJadwal(code) {
-  kuasAktif = code || "";
+  kuasAktif = code === undefined ? "LOCK" : code;
+  if ($("gridMsg") && kuasAktif === "LOCK") {
+    $("gridMsg").style.display = "none";
+  }
   renderKuasToolbar();
 }
 
@@ -380,6 +381,9 @@ async function simpanSelJadwal(staffId, workDate, shiftCode) {
 }
 
 async function klikSel(staffId, workDate, currentCode) {
+  if (kuasAktif === "LOCK") {
+    return setBox("gridMsg", "Jadwal sedang terkunci 🔒. Klik 'Mode Klik' atau pilih kuas untuk mengedit.", "err");
+  }
   if (kuasAktif) return;
   const bCode = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
   const opts = getShiftOptionsByBranch(bCode);
@@ -397,7 +401,7 @@ async function klikSel(staffId, workDate, currentCode) {
 }
 
 function mulaiDragSel(staffId, workDate, pillEl, ev) {
-  if (!kuasAktif || ev.button !== 0) return;
+  if (!kuasAktif || kuasAktif === "LOCK" || ev.button !== 0) return;
   ev.preventDefault();
   isDraggingKuas = true;
   pendingPaintMap = {};
@@ -405,7 +409,7 @@ function mulaiDragSel(staffId, workDate, pillEl, ev) {
 }
 
 function masukDragSel(staffId, workDate, pillEl) {
-  if (!isDraggingKuas || !kuasAktif) return;
+  if (!isDraggingKuas || !kuasAktif || kuasAktif === "LOCK") return;
   tandaiPaintSel(staffId, workDate, pillEl);
 }
 
