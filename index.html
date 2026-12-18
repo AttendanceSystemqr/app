@@ -970,6 +970,10 @@
     let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
     let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{}}, editTarget=null;
     let backupJadwalBulan=null, isSavingGrid=false, kuasAktif="", isDraggingKuas=false, pendingPaintMap={};
+```[cite: 1]
+Ganti `kuasAktif=""` menjadi **`kuasAktif="LOCK"`**:
+```javascript
+let backupJadwalBulan=null, isSavingGrid=false, kuasAktif="LOCK", isDraggingKuas=false, pendingPaintMap={};
     let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
     let lastAnnouncementJenis="masuk", stafGridDataCache=null;
     let stafRekapCache=[];
