@@ -1218,3 +1218,23 @@ switch (action) {
 }
 
 document.addEventListener("DOMContentLoaded", bindAllEvents);
+async function rpcAdmin(fnName, payload = {}) {
+  const sess = adminSession || muatSesiAdminMemori();
+  if (!sess?.username || !sess?.password) return { ok: false, pesan: "Sesi admin tidak ditemukan. Silakan login ulang." };
+  try {
+    const authPayload = fnName === "admin_edit_absen"
+      ? { p_username: sess.username, p_password: sess.password }
+      : { p_admin_username: sess.username, p_admin_password: sess.password };
+
+    const res = await api(`rpc/${fnName}`, {
+      method: "POST",
+      body: JSON.stringify({ ...authPayload, ...payload })
+    });
+    const data = await bacaJsonAman(res, `Gagal memanggil RPC ${fnName}`);
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) { isAdmin = false; hapusSesiAdminMemori(); }
+      return { ok: false, pesan: data?.message || data?.pesan || `Gagal memanggil RPC ${fnName} (HTTP ${res.status}).` };
+    }
+    return (typeof data === "object" && data !== null && data.ok === false) ? { ok: false, pesan: data.pesan || data.message || `Aksi ${fnName} gagal.` } : data;
+  } catch { return { ok: false, pesan: "Kesalahan jaringan saat memanggil RPC admin." }; }
+}
