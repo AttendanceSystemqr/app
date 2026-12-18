@@ -165,8 +165,8 @@ async function muatDaftarWifiCabang() {
               <td><span class="pill p-s">${aktif ? "Aktif" : "Nonaktif"}</span></td>
               <td>
                 <div class="flex-row" style="justify-content:center">
-                  <button type="button" class="btn btn-xs" onclick="pakaiIpSekarangUntukWifi('${escAttr(w.id)}')">Set IP Ini</button>
-                  <button type="button" class="btn btn-xs" onclick="hapusWifiItem('${escAttr(w.id)}','${escAttr(w.wifi_name || "")}')">Hapus</button>
+                  <button type="button" class="btn btn-xs" data-set-wifi-ip="${escAttr(w.id)}">Set IP Ini</button>
+                  <button type="button" class="btn btn-xs" data-del-wifi="${escAttr(w.id)}" data-wifi-name="${escAttr(w.wifi_name || "")}">Hapus</button>
                 </div>
               </td>
             </tr>`;
@@ -343,9 +343,9 @@ function renderKuasToolbar() {
 
   const isLocked = kuasAktif === "LOCK";
   wrap.innerHTML = `<span class="kuas-label">Kuas Cepat:</span>
-    <button type="button" class="kuas-btn k-off ${isLocked ? "active" : ""}" onclick="setKuasJadwal('LOCK')">🔒 Terkunci</button>
-    <button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" onclick="setKuasJadwal('')">Mode Klik</button>` +
-    opts.map(o => `<button type="button" class="${btnCls(o)} ${kuasAktif === o ? "active" : ""}" onclick="setKuasJadwal('${escAttr(o)}')">${escAttr(o)}</button>`).join("");
+    <button type="button" class="kuas-btn k-off ${isLocked ? "active" : ""}" data-kuas="LOCK">🔒 Terkunci</button>
+    <button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" data-kuas="">Mode Klik</button>` +
+    opts.map(o => `<button type="button" class="${btnCls(o)} ${kuasAktif === o ? "active" : ""}" data-kuas="${escAttr(o)}">${escAttr(o)}</button>`).join("");
 
   $("wrapGridAdmin")?.classList.toggle("grid-paint-mode", Boolean(kuasAktif && kuasAktif !== "LOCK"));
 }
@@ -648,7 +648,7 @@ function renderRekapBulanan() {
           <td>${escAttr(a.keterangan)}</td>
           <td>${escAttr(a.diubahOleh)}</td>
           <td>${renderFotoAdminCell(a.foto, a.nama, a.tanggal)}</td>
-          <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(a.kode)}','${escAttr(a.tanggal)}','${escAttr(a.nama)}')">Edit</button></td>
+          <td><button type="button" class="btn btn-xs" data-edit-absen="1" data-kode="${escAttr(a.kode)}" data-tgl="${escAttr(a.tanggal)}" data-nama="${escAttr(a.nama)}">Edit</button></td>
         </tr>`).join("")
       : `<tr><td colspan="11"><span class="pill p-s">Belum ada data absensi pada bulan ini.</span></td></tr>`;
 
