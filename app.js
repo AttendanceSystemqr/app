@@ -1145,7 +1145,7 @@ function bindAllEvents() {
     const actEl = e.target.closest("[data-action]");
     if (actEl) {
       const action = actEl.dataset.action;
-      switch (action) {
+switch (action) {
         case "klik-cabang": return klikCabang(actEl.dataset.code, actEl.dataset.label);
         case "kunci-cabang": return kunciCabangAktif();
         case "refresh-wifi-cabang": return refreshJaringanCabang();
@@ -1159,22 +1159,22 @@ function bindAllEvents() {
         case "ke-beranda": return keBeranda();
         case "keluar-admin": return logoutAdmin();
         case "ke-menu-admin": return kembaliKeMenuAdmin();
-        case "refresh-jaringan-admin": return muatJaringanAdmin();
+        case "refresh-jaringan-admin": return Promise.all([muatCabang(), muatDaftarWifiCabang()]);
         case "cek-ulang-ip": return refreshIpTerdeteksi();
-        case "perbarui-ip-wifi": return perbaruiIpWifi();
-        case "buka-form-wifi": return bukaFormTambahWifi();
-        case "pakai-ip-saat-ini": return pakaiIpSekarangUntukTambah();
-        case "tutup-form-wifi": return tutupFormTambahWifi();
+        case "perbarui-ip-wifi": return perbaruiIpWifiTerpilih();
+        case "buka-form-wifi": return toggleFormTambahWifi(true);
+        case "pakai-ip-saat-ini": return pakaiIpSekarangKeForm();
+        case "tutup-form-wifi": return toggleFormTambahWifi(false);
         case "simpan-wifi": return simpanWifiBaru();
-        case "isi-default-bulan": return isiDefaultBulanIni();
-        case "undo-default-bulan": return undoDefaultBulan();
-        case "export-excel": return exportExcelRekap();
+        case "isi-default-bulan": return isiDefaultBulan();
+        case "undo-default-bulan": return kembalikanJadwalSebelumnya();
+        case "export-excel": return exportExcelRekapBulanan();
         case "toggle-pass": return togglePassVisibility(actEl.dataset.target, actEl);
-        case "simpan-reset-password": return simpanResetPassword();
+        case "simpan-reset-password": return simpanKredensialCabang();
         case "cetak-halaman": return window.print();
-        case "refresh-storage": return muatAlarmStorage();
-        case "simpan-koreksi": return simpanKoreksiAbsen();
-        case "reset-koreksi": return resetKoreksiAbsen();
+        case "refresh-storage": return muatStatusStorage();
+        case "simpan-koreksi": return simpanEditAbsenAdmin();
+        case "reset-koreksi": return hapusEditAbsenAdmin();
         case "tutup-modal-edit": return tutupEditAbsen();
         case "submit-login-cabang": return submitLoginCabang();
         case "tutup-modal-cabang": return tutupLoginCabang();
