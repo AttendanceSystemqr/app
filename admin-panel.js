@@ -380,6 +380,12 @@ async function simpanSelJadwal(staffId, workDate, shiftCode) {
   return r.ok;
 }
 
+function getNamaStafById(staffId) {
+  const sid = normStaffId(staffId);
+  const st = (gridAdminCache.staff || []).find(x => normStaffId(x.id) === sid);
+  return st?.full_name || staffId;
+}
+
 async function klikSel(staffId, workDate, currentCode) {
   if (kuasAktif === "LOCK") {
     return setBox("gridMsg", "Jadwal sedang terkunci 🔒. Klik 'Mode Klik' atau pilih kuas untuk mengedit.", "err");
@@ -396,7 +402,7 @@ async function klikSel(staffId, workDate, currentCode) {
 
   const sid = normStaffId(staffId);
   (gridAdminCache.map[sid] ||= {})[workDate] = next;
-  catatAuditJadwal(`${workDate} diubah ke ${next}`);
+  catatAuditJadwal(`${getNamaStafById(staffId)} · ${workDate} diubah ke ${next}`);
   await onFilterGridAdminChange();
 }
 
@@ -446,8 +452,10 @@ document.addEventListener("mouseup", async () => {
         await sesuaikanSaldoStaf(it.staff_id, oldCode, it.shift_code);
         (gridAdminCache.map[sid] ||= {})[it.work_date] = it.shift_code;
       }
+      const detailLog = items.map(it => `${getNamaStafById(it.staff_id)} · ${it.work_date}`).join(", ");
+      const detailRingkas = detailLog.length > 120 ? detailLog.slice(0, 120) + "..." : detailLog;
       setBox("gridMsg", `${items.length} sel berhasil diubah ke "${items[0].shift_code}".`, "ok");
-      catatAuditJadwal(`Kuas ${items.length} sel -> ${items[0].shift_code}`);
+      catatAuditJadwal(`Kuas ${items.length} sel -> ${items[0].shift_code} (${detailRingkas})`);
       await onFilterGridAdminChange();
     }
   } finally {
