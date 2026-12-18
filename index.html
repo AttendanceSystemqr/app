@@ -1404,7 +1404,7 @@
 
     function getAuthCabangObj(bCode) {
       const code = normCode(bCode); if (!code) return null;
-      try { const obj = JSON.parse(sessionStorage.getItem(`cab_auth_${code}`) || "null"); return (obj && obj.ok === true && normCode(obj.branchCode) === code) ? obj : null; } catch { return null; }
+      const obj = JSON.parse(localStorage.getItem(`cab_auth_${code}`) || "null"); return (obj && obj.ok === true && normCode(obj.branchCode) === code) ? obj : null; } catch { return null; }
     }
 
     const perbaruiLinkWa = () => {
@@ -1441,7 +1441,7 @@
       if (!u || !p) { e.style.display = "block"; e.textContent = "Username dan password wajib diisi."; return; }
       const data = await panggilRpcPublik("verifikasi_login_app", { p_username:u, p_password:p, p_scope:"branch", p_branch_code:code });
       if (data?.ok) {
-        try { sessionStorage.setItem(`cab_auth_${code}`, JSON.stringify({ ok: true, branchCode: code, user: data.username || u, role: data.role || "branch", loginAt: Date.now() })); } catch {}
+        localStorage.setItem(`cab_auth_${code}`, JSON.stringify({ ok: true, branchCode: code, user: data.username || u, role: data.role || "branch", loginAt: Date.now() }));
         perbaruiBadgeCabang(); tutupLoginCabang(); bukaHalamanCabang(code, label);
       } else { e.style.display = "block"; e.textContent = data?.pesan || `Username/password ${label} salah.`; }
     }
