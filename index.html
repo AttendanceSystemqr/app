@@ -1403,10 +1403,12 @@
     const tandaiRowDihapusLokal = (code, tgl) => { const m = ambilDaftarHapusLokal(); m[`${normCode(code)}_${normDate(tgl)}`] = true; simpanDaftarHapusLokal(m); };
 
     function getAuthCabangObj(bCode) {
-      const code = normCode(bCode); if (!code) return null;
-      const obj = JSON.parse(localStorage.getItem(`cab_auth_${code}`) || "null"); return (obj && obj.ok === true && normCode(obj.branchCode) === code) ? obj : null; } catch { return null; }
-    }
-
+  const code = normCode(bCode); if (!code) return null;
+  try {
+    const obj = JSON.parse(localStorage.getItem(`cab_auth_${code}`) || "null");
+    return (obj && obj.ok === true && normCode(obj.branchCode) === code) ? obj : null;
+  } catch { return null; }
+}
     const perbaruiLinkWa = () => {
       const pesanWa = ["Halo Admin Absensi QR,", "", "Pengajuan Cuti berikut detailnya:", "", "• Nama Staff : ", "• Cabang : ", "• Tanggal Cuti : ", "• Keperluan : (opsional)", "", "Mohon dibantu update jadwalnya. Terima kasih."].join("\n");
       if ($("btnBantuanWaBeranda")) $("btnBantuanWaBeranda").href = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent(pesanWa)}`;
