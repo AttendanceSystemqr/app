@@ -124,7 +124,7 @@ async function bukaMenuAdmin(menuKey) {
 }
 
 /* =========================================================
-   1. JARINGAN & IP
+1. JARINGAN & IP
    ========================================================= */
 async function togglePublik(bCode, nextAllowPublic) {
   const res = await rpcAdmin("admin_toggle_public_ip", {
@@ -132,7 +132,6 @@ async function togglePublik(bCode, nextAllowPublic) {
     p_allow_public_ip: Boolean(nextAllowPublic)
   });
   if (res?.ok === false) {
-    // Fallback REST jika RPC belum dibuat
     try {
       const r = await api(`branches?code=eq.${encodeURIComponent(bCode)}`, {
         method: "PATCH",
@@ -172,10 +171,10 @@ async function muatDaftarWifiCabang() {
             const aktif = w.is_active !== false;
             return `<tr>
               <td class="sticky-no">${idx + 1}</td>
-              <td><span class="pill p-ket">${escAttr(bCode)}</span></td>
+              <td><span class="pill p-s">${escAttr(bCode)}</span></td>
               <td style="text-align:left;font-weight:600">${escAttr(w.wifi_name || "-")}</td>
-              <td><span class="pill p-ket-mono">${escAttr(w.public_ip || "-")}</span></td>
-              <td><span class="pill ${aktif ? "p-on" : "p-off"}">${aktif ? "Aktif" : "Nonaktif"}</span></td>
+              <td><span class="pill p-s">${escAttr(w.public_ip || "-")}</span></td>
+              <td><span class="pill p-s">${aktif ? "Aktif" : "Nonaktif"}</span></td>
               <td>
                 <div class="flex-row" style="justify-content:center">
                   <button type="button" class="btn btn-xs" onclick="pakaiIpSekarangUntukWifi('${escAttr(w.id)}')">Set IP Ini</button>
@@ -184,11 +183,11 @@ async function muatDaftarWifiCabang() {
               </td>
             </tr>`;
           }).join("")
-        : `<tr><td colspan="6"><span class="pill">Belum ada Wi-Fi terdaftar.</span></td></tr>`;
+        : `<tr><td colspan="6"><span class="pill p-s">Belum ada Wi-Fi terdaftar.</span></td></tr>`;
     }
   } catch {
     if ($("tbDaftarWifi")) {
-      $("tbDaftarWifi").innerHTML = `<tr><td colspan="6"><span class="pill">Gagal memuat daftar Wi-Fi.</span></td></tr>`;
+      $("tbDaftarWifi").innerHTML = `<tr><td colspan="6"><span class="pill p-s">Gagal memuat daftar Wi-Fi.</span></td></tr>`;
     }
   }
 }
@@ -288,7 +287,7 @@ async function hapusWifiItem(wifiId, nama) {
 }
 
 /* =========================================================
-   2. JADWAL BULANAN (ADMIN + KUAS DRAG)
+2. JADWAL BULANAN (ADMIN + KUAS DRAG)
    ========================================================= */
 function catatAuditJadwal(teks) {
   try {
@@ -350,7 +349,7 @@ async function onFilterGridAdminChange() {
   gridAdminCache = { branch: bCode, ym, ...data };
   const { h, body } = renderGridHtml(data, true, bCode, "");
   if ($("thGridAdmin")) $("thGridAdmin").innerHTML = h;
-  if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${data.days + 5}"><span class="pill">Belum ada staf aktif di cabang ${escAttr(bCode)}.</span></td></tr>`;
+  if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${data.days + 5}"><span class="pill p-s">Belum ada staf aktif di cabang ${escAttr(bCode)}.</span></td></tr>`;
 }
 
 async function simpanSelJadwal(staffId, workDate, shiftCode) {
@@ -433,7 +432,6 @@ async function isiDefaultBulan() {
   const { y, m, days, staff, map } = gridAdminCache;
   if (!staff?.length) return setBox("gridMsg", "Tidak ada staf aktif untuk diisi.", "err");
 
-  // Simpan backup untuk tombol Reset
   backupJadwalBulan = { branch: bCode, ym, rows: [] };
   const payload = [];
 
@@ -483,7 +481,7 @@ async function kembalikanJadwalSebelumnya() {
 }
 
 /* =========================================================
-   3. REKAP & JAM KERJA + EXPORT EXCEL
+3. REKAP & JAM KERJA + EXPORT EXCEL
    ========================================================= */
 async function muatRekapAdmin() {
   const bCode = $("fCabang")?.value || "MMBC-BGR";
@@ -499,8 +497,8 @@ async function muatRekapAdmin() {
   const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
   const bId = mapCabang[bCode]?.id || "";
 
-  if ($("tbRekapPerStaf")) $("tbRekapPerStaf").innerHTML = `<tr><td colspan="6"><span class="pill">Memuat rekap...</span></td></tr>`;
-  if ($("tbSemuaAbsenBulan")) $("tbSemuaAbsenBulan").innerHTML = `<tr><td colspan="12"><span class="pill">Memuat detail absensi...</span></td></tr>`;
+  if ($("tbRekapPerStaf")) $("tbRekapPerStaf").innerHTML = `<tr><td colspan="6"><span class="pill p-s">Memuat rekap...</span></td></tr>`;
+  if ($("tbSemuaAbsenBulan")) $("tbSemuaAbsenBulan").innerHTML = `<tr><td colspan="12"><span class="pill p-s">Memuat detail absensi...</span></td></tr>`;
 
   try {
     const [stRes, rkRes] = await Promise.all([
@@ -590,35 +588,34 @@ function renderRekapBulanan() {
           const jamFloat = s.totalMenit / 60;
           return `<tr>
             <td class="sticky-no">${idx + 1}</td>
-            <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(s.nama)}</span></td>
-            <td><span class="pill p-stat-abu">${s.hadir} hr</span></td>
-            <td><span class="pill ${s.telat > 0 ? "p-off" : "p-stat-abu"}">${s.telat}x</span></td>
-            <td><span class="pill p-ket-mono">${fmtDurasi(s.totalMenit)}</span></td>
-            ${isSkj ? `<td><span class="pill p-stat-abu">${escAttr(rp(Math.round(jamFloat * tarif)))}</span></td>` : ""}
+            <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.nama)}</span></td>
+            <td><span class="pill p-s">${s.hadir} hr</span></td>
+            <td><span class="pill p-s">${s.telat}x</span></td>
+            <td><span class="pill p-s">${fmtDurasi(s.totalMenit)}</span></td>
+            ${isSkj ? `<td><span class="pill p-s">${escAttr(rp(Math.round(jamFloat * tarif)))}</span></td>` : ""}
           </tr>`;
         }).join("")
-      : `<tr><td colspan="${isSkj ? 6 : 5}"><span class="pill">Tidak ada data staf.</span></td></tr>`;
+      : `<tr><td colspan="${isSkj ? 6 : 5}"><span class="pill p-s">Tidak ada data staf.</span></td></tr>`;
   }
 
   if ($("tbSemuaAbsenBulan")) {
     $("tbSemuaAbsenBulan").innerHTML = filtAbs.length
       ? filtAbs.map((a, idx) => `<tr>
           <td class="sticky-no">${idx + 1}</td>
-          <td><span class="pill p-ket">${escAttr(a.tanggal)}</span></td>
-          <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(a.nama)}</span></td>
+          <td><span class="pill p-s">${escAttr(a.tanggal)}</span></td>
+          <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(a.nama)}</span></td>
           <td>${escAttr(a.masuk)}</td>
           <td>${escAttr(a.pulang)}</td>
-          <td><span class="pill p-ket-mono">${fmtDurasi(a.durasiMenit)}</span></td>
-          <td><span class="pill ${/terlambat|telat/i.test(a.status) ? "p-off" : "p-stat-abu"}">${escAttr(a.status)}</span></td>
+          <td><span class="pill p-s">${fmtDurasi(a.durasiMenit)}</span></td>
+          <td><span class="pill p-s">${escAttr(a.status)}</span></td>
           <td>${escAttr(a.keterangan)}</td>
           <td>${escAttr(a.diubahOleh)}</td>
           <td>${renderFotoAdminCell(a.foto, a.nama, a.tanggal)}</td>
           <td><button type="button" class="btn btn-xs" onclick="bukaEditAbsen('${escAttr(a.kode)}','${escAttr(a.tanggal)}','${escAttr(a.nama)}')">Edit</button></td>
           <td><button type="button" class="btn btn-xs" onclick="hapusAbsenTesting('${escAttr(a.kode)}','${escAttr(a.tanggal)}','${escAttr(a.nama)}')">Hapus</button></td>
         </tr>`).join("")
-      : `<tr><td colspan="12"><span class="pill">Belum ada data absensi pada bulan ini.</span></td></tr>`;
+      : `<tr><td colspan="12"><span class="pill p-s">Belum ada data absensi pada bulan ini.</span></td></tr>`;
 
-    // Lazy load thumbnail foto
     document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]").forEach(async img => {
       const raw = img.getAttribute("data-foto-raw");
       const url = await ambilSignedUrlFoto(raw, 3600);
@@ -694,7 +691,7 @@ function exportExcelRekapBulanan() {
 }
 
 /* =========================================================
-   4. RESET PASSWORD (AKSES CABANG)
+4. RESET PASSWORD (AKSES CABANG)
    ========================================================= */
 async function isiFormKredensialCabang() {
   const bCode = $("aksesCabangSelect")?.value || "MMBC-BGR";
@@ -723,7 +720,7 @@ async function simpanKredensialCabang() {
 }
 
 /* =========================================================
-   5. QR CODE & BARCODE
+5. QR CODE & BARCODE
    ========================================================= */
 async function buatQrCabang() {
   const bCode = $("qrCabang")?.value || "MMBC-BGR";
@@ -731,7 +728,7 @@ async function buatQrCabang() {
   if (!mapCabang[bCode]?.id) await muatCabang();
   const bId = mapCabang[bCode]?.id || "";
   const grid = $("qrGrid");
-  if (grid) grid.innerHTML = `<span class="pill">Memuat QR staf...</span>`;
+  if (grid) grid.innerHTML = `<span class="pill p-s">Memuat QR staf...</span>`;
 
   try {
     const r = await api(`staff?select=staff_code,full_name&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`);
@@ -753,12 +750,12 @@ async function buatQrCabang() {
       }
     });
   } catch {
-    if (grid) grid.innerHTML = `<span class="pill">Gagal memuat daftar staf untuk QR.</span>`;
+    if (grid) grid.innerHTML = `<span class="pill p-s">Gagal memuat daftar staf untuk QR.</span>`;
   }
 }
 
 /* =========================================================
-   6. ALARM STORAGE SUPABASE (DATABASE 500 MB & SELFIE 1 GB)
+6. ALARM STORAGE SUPABASE (DATABASE 500 MB & SELFIE 1 GB)
    ========================================================= */
 async function muatStatusStorage() {
   const banner = $("storageAlarmBanner");
@@ -772,11 +769,10 @@ async function muatStatusStorage() {
   }
   wrap.innerHTML = "";
 
-  const LIMIT_STORAGE_MB = 1024; // Kuota Free Tier Storage: 1 GB
-  const LIMIT_DB_MB = 500;       // Kuota Free Tier Database: 500 MB
+  const LIMIT_STORAGE_MB = 1024;
+  const LIMIT_DB_MB = 500;
 
   try {
-    // 1. Cek via RPC (paling akurat jika fungsi SQL sudah dipasang)
     const rpcRes = await rpcAdmin("cek_kapasitas_supabase", {});
     let storageUsedMb = 0;
     let totalFileSelfie = 0;
@@ -788,13 +784,12 @@ async function muatStatusStorage() {
       totalFileSelfie = Number(rpcRes.total_file || 0);
       dbUsedMb = Number(rpcRes.db_mb || 0);
     } else {
-      // 2. Fallback estimasi otomatis jika RPC belum dibuat di SQL Editor
       isEstimasi = true;
       const rkRes = await api("attendance_logs?select=id", { cache: "no-store" });
       const logs = rkRes.ok ? await rkRes.json() : [];
       totalFileSelfie = Array.isArray(logs) ? logs.length : 0;
-      storageUsedMb = Number(((totalFileSelfie * 85) / 1024).toFixed(2)); // asumsi ~85 KB per foto terkompresi
-      dbUsedMb = Number((12 + (totalFileSelfie * 0.004)).toFixed(2));     // asumsi baseline + row logs
+      storageUsedMb = Number(((totalFileSelfie * 85) / 1024).toFixed(2));
+      dbUsedMb = Number((12 + (totalFileSelfie * 0.004)).toFixed(2));
     }
 
     const storagePct = Math.min(100, Number(((storageUsedMb / LIMIT_STORAGE_MB) * 100).toFixed(1)));
@@ -828,7 +823,7 @@ async function muatStatusStorage() {
         <div style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <strong style="font-size:13.5px;color:#0f172a">${escAttr(judul)}</strong>
-            <span class="pill" style="background:${pct >= 85 ? "#fee2e2" : "#eff6ff"};color:${barCol};border-color:${barCol}">${pct}%</span>
+            <span class="pill p-s">${pct}%</span>
           </div>
           <div style="width:100%;height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:10px">
             <div style="width:${pct}%;height:100%;background:${barCol};border-radius:999px;transition:width .35s ease"></div>
