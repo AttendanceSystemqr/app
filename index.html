@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://oghwpbdwszzmzahubzdb.supabase.co; connect-src 'self' https://oghwpbdwszzmzahubzdb.supabase.co https://api.ipify.org; media-src 'self' blob:; worker-src 'self' blob:; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://oghwpbdwszzmzahubzdb.supabase.co; connect-src 'self' https://oghwpbdwszzmzahubzdb.supabase.co https://api.ipify.org; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QR Code Attendance System</title>
   <meta name="theme-color" content="#1d4ed8" />
@@ -523,8 +523,8 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <button id="navAdmin" class="btn btn-xs" onclick="keAdmin()">Dasboard</button>
-      <button id="btnBack" class="btn btn-xs" style="display:none" onclick="keBeranda()">← Beranda</button>
+      <button id="navAdmin" class="btn btn-xs">Dasboard</button>
+      <button id="btnBack" class="btn btn-xs" style="display:none">← Beranda</button>
     </div>
   </div>
 
@@ -535,17 +535,17 @@
       </div>
     </div>
     <div class="grid-3">
-      <div class="b-card" onclick="klikCabang('MMBC-BGR','MMBC BOGOR')">
+      <div class="b-card">
         <div class="b-card-top"><div id="berandaBgrLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi MMBC Bogor</div><span id="statusCache-MMBC-BGR" class="badge-lock">🔒 Perlu Login</span></div>
-        <button type="button" class="btn b-cta-btn" onclick="event.stopPropagation();klikCabang('MMBC-BGR','MMBC BOGOR')">Click untuk Absensi QR</button>
+        <button type="button" class="btn b-cta-btn">Click untuk Absensi QR</button>
       </div>
-      <div class="b-card" onclick="klikCabang('SKJ','SKJ-MALAYSIA')">
+      <div class="b-card">
         <div class="b-card-top"><div id="berandaSkjLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi Kedai SKJ</div><span id="statusCache-SKJ" class="badge-lock">🔒 Perlu Login</span></div>
-        <button type="button" class="btn b-cta-btn" onclick="event.stopPropagation();klikCabang('SKJ','SKJ-MALAYSIA')">Click untuk Absensi QR</button>
+        <button type="button" class="btn b-cta-btn">Click untuk Absensi QR</button>
       </div>
-      <div class="b-card" onclick="klikCabang('MMBC-PDG','MMBC PADANG')">
+      <div class="b-card">
         <div class="b-card-top"><div id="berandaPdgLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi MMBC Padang</div><span id="statusCache-MMBC-PDG" class="badge-lock">🔒 Perlu Login</span></div>
-        <button type="button" class="btn b-cta-btn" onclick="event.stopPropagation();klikCabang('MMBC-PDG','MMBC PADANG')">Click untuk Absensi QR</button>
+        <button type="button" class="btn b-cta-btn">Click untuk Absensi QR</button>
       </div>
     </div>
   </div>
@@ -561,9 +561,9 @@
         </div>
         <div class="staf-right-meta">
           <div class="staf-nav-pair">
-            <button id="btnCabangBeranda" type="button" class="btn btn-xs" onclick="keBeranda()">← Beranda</button>
-            <button id="btnStafBack" type="button" class="btn btn-xs" style="display:none" onclick="kembaliKeMenuCabang()">Kembali</button>
-            <button type="button" class="btn btn-xs" onclick="kunciCabangAktif()">Keluar</button>
+            <button id="btnCabangBeranda" type="button" class="btn btn-xs">← Beranda</button>
+            <button id="btnStafBack" type="button" class="btn btn-xs" style="display:none">Kembali</button>
+            <button type="button" class="btn btn-xs">Keluar</button>
           </div>
         </div>
       </div>
@@ -574,17 +574,17 @@
             <span>📡</span>
             <span>Jaringan: <b id="lblJaringanCabang">Mengecek Wi-Fi...</b></span>
           </div>
-          <button type="button" class="wifi-refresh-btn" onclick="refreshJaringanCabang()">↻ Refresh Wi-Fi</button>
+          <button type="button" class="wifi-refresh-btn">↻ Refresh Wi-Fi</button>
         </div>
         <div id="lblPanduanWifiCabang" class="wifi-lock-hint">Pastikan Jaringan Wi-Fi di Aplikasi Absensi sudah terhubung ke Wi-Fi Megavision atau Basecamp MMBC.</div>
         <div id="lblIpCabangDetail" class="wifi-lock-subhint"></div>
       </div>
 
       <div id="stafMenuSelector" class="staf-tabs-4">
-        <button id="st-Scan" class="btn" onclick="tabStaf('Scan')"><span class="staf-menu-logo" data-menu-icon="Scan"></span><span>Scanner</span></button>
-        <button id="st-Rekap" class="btn" onclick="tabStaf('Rekap')"><span class="staf-menu-logo" data-menu-icon="Rekap"></span><span>Log Harian</span></button>
-        <button id="st-Jadwal" class="btn" onclick="tabStaf('Jadwal')"><span class="staf-menu-logo" data-menu-icon="Jadwal"></span><span>Jadwal Bulanan</span></button>
-        <button id="st-Cuti" class="btn" onclick="tabStaf('Cuti')"><span class="staf-menu-logo" data-menu-icon="Cuti"></span><span>Peraturan Cuti</span></button>
+        <button id="st-Scan" class="btn"><span class="staf-menu-logo" data-menu-icon="Scan"></span><span>Scanner</span></button>
+        <button id="st-Rekap" class="btn"><span class="staf-menu-logo" data-menu-icon="Rekap"></span><span>Log Harian</span></button>
+        <button id="st-Jadwal" class="btn"><span class="staf-menu-logo" data-menu-icon="Jadwal"></span><span>Jadwal Bulanan</span></button>
+        <button id="st-Cuti" class="btn"><span class="staf-menu-logo" data-menu-icon="Cuti"></span><span>Peraturan Cuti</span></button>
       </div>
     </div>
 
@@ -595,27 +595,27 @@
             <div class="card-head">
               <div><h3 class="card-title">Kamera Scan QR</h3><div class="card-desc">Buka kamera lalu arahkan ke QR staf.</div></div>
               <div class="flex-row">
-                <button id="btnBukaKamera" class="btn" onclick="bukaKamera()">Buka Kamera</button>
-                <button id="btnTutupKamera" class="btn" disabled onclick="tutupKamera()">Matikan Kamera</button>
+                <button id="btnBukaKamera" class="btn">Buka Kamera</button>
+                <button id="btnTutupKamera" class="btn" disabled>Matikan Kamera</button>
               </div>
             </div>
             <div id="qrReader"></div>
           </div>
           <div class="card" id="panelSelfieCard" style="display:none">
-            <div class="card-head"><h3 class="card-title">Selfie &amp; Absen</h3><button type="button" class="btn btn-xs" onclick="resetSesiCabang()">Scan Ulang QR</button></div>
+            <div class="card-head"><h3 class="card-title">Selfie &amp; Absen</h3><button type="button" class="btn btn-xs">Scan Ulang QR</button></div>
             <div class="staff-loc-bar">
               <div id="namaStafSaja" class="staff-loc-name">-</div>
-              <select id="lokasiSelect" class="staff-loc-select" aria-label="Lokasi Kerja" onchange="updateLiveOverlay()"></select>
+              <select id="lokasiSelect" class="staff-loc-select" aria-label="Lokasi Kerja"></select>
             </div>
             <div id="selfieBox" class="live-selfie-wrap">
-              <div class="flex-row" style="justify-content:space-between;margin-bottom:6px"><strong>Kamera Selfie Live</strong><button type="button" class="btn btn-xs" onclick="mulaiKameraSelfie()">Ulang Kamera</button></div>
+              <div class="flex-row" style="justify-content:space-between;margin-bottom:6px"><strong>Kamera Selfie Live</strong><button type="button" class="btn btn-xs">Ulang Kamera</button></div>
               <video id="selfieVideo" autoplay playsinline muted></video>
               <canvas id="canvasPreview"></canvas>
               <div class="flex-row" style="margin-top:8px;justify-content:flex-end">
-                <button id="btnAmbilSelfie" type="button" class="btn" style="flex:1;justify-content:center" onclick="ambilFotoLive()">Ambil Foto Selfie</button>
-                <button id="btnUlangFoto" type="button" class="btn" style="display:none" onclick="ulangFotoLive()">Foto Ulang</button>
+                <button id="btnAmbilSelfie" type="button" class="btn" style="flex:1;justify-content:center">Ambil Foto Selfie</button>
+                <button id="btnUlangFoto" type="button" class="btn" style="display:none">Foto Ulang</button>
               </div>
-              <button id="btnAbsenSelesai" type="button" class="btn full" onclick="kirimMasuk()">Kirim Absen</button>
+              <button id="btnAbsenSelesai" type="button" class="btn full">Kirim Absen</button>
             </div>
           </div>
         </div>
@@ -624,10 +624,10 @@
           <div class="card">
             <div class="card-head">
               <h3 class="card-title">Log Absensi Harian</h3>
-              <button class="btn btn-xs" onclick="muatRekapStaf()">Refresh</button>
+              <button class="btn btn-xs">Refresh</button>
             </div>
             <div class="jadwal-filter-row">
-              <input id="cariLogStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf ..." oninput="filterLogHarianStaf()" />
+              <input id="cariLogStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf ..." />
               <span id="infoFilterLogStaf" class="card-desc" style="margin:0"></span>
             </div>
             <div class="tbl-wrap tbl-scroll-y"><table><thead><tr id="thLogStaf"></tr></thead><tbody id="tbRekapStaf"></tbody></table></div>
@@ -639,12 +639,12 @@
             <div class="card-head">
               <h3 class="card-title">Jadwal Bulanan</h3>
               <div class="flex-row" style="margin-left:auto">
-                <select id="blnStafSelect" aria-label="Bulan Jadwal Staf" style="width:auto;margin:0" onchange="muatGridStaf()"></select>
-                <button class="btn btn-xs" onclick="muatGridStaf()">Refresh</button>
+                <select id="blnStafSelect" aria-label="Bulan Jadwal Staf" style="width:auto;margin:0"></select>
+                <button class="btn btn-xs">Refresh</button>
               </div>
             </div>
             <div class="jadwal-filter-row">
-              <input id="cariJadwalStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf..." oninput="filterBarisJadwalStaf()" />
+              <input id="cariJadwalStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf..." />
               <span id="infoFilterJadwalStaf" class="card-desc" style="margin:0"></span>
             </div>
             <div class="tbl-wrap tbl-scroll-y"><table><thead id="thGridStaf"></thead><tbody id="tbGridStaf"></tbody></table></div>
@@ -675,9 +675,9 @@
     </div>
 
     <div class="staf-bottom-actions">
-      <button id="btnCabangBerandaBawah" type="button" class="btn" onclick="keBeranda()">← Beranda</button>
-      <button id="btnStafBackBawah" type="button" class="btn" style="display:none" onclick="kembaliKeMenuCabang()">← Menu Cabang</button>
-      <button type="button" class="btn" onclick="kunciCabangAktif()">Keluar</button>
+      <button id="btnCabangBerandaBawah" type="button" class="btn">← Beranda</button>
+      <button id="btnStafBackBawah" type="button" class="btn" style="display:none">← Menu Cabang</button>
+      <button type="button" class="btn">Keluar</button>
     </div>
   </div>
 
@@ -689,9 +689,9 @@
       <h2 id="suksesJudul" style="margin:0 0 6px;font-size:19px">Absensi Masuk Berhasil!</h2>
       <div id="suksesPesan" style="font-size:13px;color:var(--muted)">Selamat bekerja dan semangat menjalankan tugas hari ini.</div>
       <div id="suksesMeta" class="sukses-meta"></div>
-      <button type="button" class="btn full" onclick="putarUlangPengumumanBandara()">🔊 Putar Ulang Suara</button>
-      <button type="button" class="btn full" onclick="keLogHarianDariNotif()">Cek di Log Harian</button>
-      <button type="button" class="btn full" onclick="tutupNotifSukses()">Selesai</button>
+      <button type="button" class="btn full">🔊 Putar Ulang Suara</button>
+      <button type="button" class="btn full">Cek di Log Harian</button>
+      <button type="button" class="btn full">Selesai</button>
     </div>
   </div>
 
@@ -703,16 +703,16 @@
           <div class="card-desc" id="infoHakAksesAdmin">Hak akses aktif</div>
         </div>
         <div class="flex-row" style="margin-left:auto;flex-shrink:0">
-          <button type="button" class="btn btn-xs" onclick="keBeranda()">← Beranda</button>
-          <button type="button" class="btn btn-xs" onclick="logoutAdmin()">Keluar Admin</button>
+          <button type="button" class="btn btn-xs">← Beranda</button>
+          <button type="button" class="btn btn-xs">Keluar Admin</button>
         </div>
       </div>
       <div class="admin-menu-grid">
-        <button id="admCard-Jaringan" type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Jaringan')"><div class="admin-menu-icon">🌐</div><div><div class="admin-menu-title">Jaringan &amp; IP</div><div class="admin-menu-sub">Kunci IP kantor &amp; daftar Wi-Fi</div></div></button>
-        <button id="admCard-Jadwal" type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Jadwal')"><div class="admin-menu-icon">📅</div><div><div class="admin-menu-title">Jadwal Bulanan</div><div class="admin-menu-sub">Atur shift, kuas &amp; isi default</div></div></button>
-        <button id="admCard-Rekap" type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Rekap')"><div class="admin-menu-icon">📊</div><div><div class="admin-menu-title">Rekap &amp; Jam Kerja</div><div class="admin-menu-sub">Ringkasan, koreksi &amp; export Excel</div></div></button>
-        <button id="admCard-Akses" type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Akses')"><div class="admin-menu-icon">🔑</div><div><div class="admin-menu-title">Reset Password</div><div class="admin-menu-sub">Akun login aktif</div></div></button>
-        <button id="admCard-Qr" type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Qr')">
+        <button id="admCard-Jaringan" type="button" class="admin-menu-card"><div class="admin-menu-icon">🌐</div><div><div class="admin-menu-title">Jaringan &amp; IP</div><div class="admin-menu-sub">Kunci IP kantor &amp; daftar Wi-Fi</div></div></button>
+        <button id="admCard-Jadwal" type="button" class="admin-menu-card"><div class="admin-menu-icon">📅</div><div><div class="admin-menu-title">Jadwal Bulanan</div><div class="admin-menu-sub">Atur shift, kuas &amp; isi default</div></div></button>
+        <button id="admCard-Rekap" type="button" class="admin-menu-card"><div class="admin-menu-icon">📊</div><div><div class="admin-menu-title">Rekap &amp; Jam Kerja</div><div class="admin-menu-sub">Ringkasan, koreksi &amp; export Excel</div></div></button>
+        <button id="admCard-Akses" type="button" class="admin-menu-card"><div class="admin-menu-icon">🔑</div><div><div class="admin-menu-title">Reset Password</div><div class="admin-menu-sub">Akun login aktif</div></div></button>
+        <button id="admCard-Qr" type="button" class="admin-menu-card">
           <div class="admin-menu-icon">
             <span class="menu-anim-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
@@ -737,7 +737,7 @@
           </div>
           <div><div class="admin-menu-title">QR Code &amp; Barcode</div><div class="admin-menu-sub">Daftar QR staf aktif</div></div>
         </button>
-        <button id="admCard-Storage" type="button" class="admin-menu-card" onclick="bukaMenuAdmin('Storage')">
+        <button id="admCard-Storage" type="button" class="admin-menu-card">
           <div class="admin-menu-icon">💾</div>
           <div>
             <div class="admin-menu-title">Alarm Storage</div>
@@ -751,7 +751,7 @@
       <div class="card" style="padding:11px 16px">
         <div class="admin-active-head">
           <div class="admin-active-info"><h2 id="adminMenuBannerTitle" class="admin-active-title">Jaringan &amp; IP</h2><p id="adminMenuBannerDesc" class="admin-active-desc"></p></div>
-          <button type="button" class="btn admin-top-back-btn" onclick="kembaliKeMenuAdmin()">← Menu Admin</button>
+          <button type="button" class="btn admin-top-back-btn">← Menu Admin</button>
         </div>
       </div>
 
@@ -759,7 +759,7 @@
         <div class="card">
           <div class="card-head card-head-nowrap">
             <div><h3 class="card-title">Mode</h3><div class="card-desc">Atur mode akses jaringan Absensi QR (IP kantor atau mode publik).</div></div>
-            <button class="btn btn-xs" style="margin-left:auto" onclick="muatCabang()">Refresh</button>
+            <button class="btn btn-xs" style="margin-left:auto">Refresh</button>
           </div>
           <div id="modeMsg" class="box" style="display:none"></div>
           <div class="tbl-wrap"><table><thead><tr><th>No</th><th>Logo</th><th>Mode</th><th>Aksi</th></tr></thead><tbody id="tbCabang"></tbody></table></div>
@@ -767,11 +767,11 @@
         <div class="card">
           <div class="card-head">
             <div><h3 class="card-title">Update Cepat IP Wi-Fi</h3><div class="card-desc">IP terdeteksi otomatis, pilih Wi-Fi lalu perbarui (otomatis menyegarkan daftar di bawah).</div></div>
-            <div class="flex-row" style="margin-left:auto"><span class="ip-pill"><span class="ip-dot"></span>IP Publik: <span id="lblIpTerdeteksi">Mendeteksi...</span></span><button type="button" class="btn btn-xs" onclick="refreshIpTerdeteksi()">Cek Ulang IP</button></div>
+            <div class="flex-row" style="margin-left:auto"><span class="ip-pill"><span class="ip-dot"></span>IP Publik: <span id="lblIpTerdeteksi">Mendeteksi...</span></span><button type="button" class="btn btn-xs">Cek Ulang IP</button></div>
           </div>
           <div class="wifi-quick-row">
-            <div class="wifi-quick-field"><label style="margin-top:0">Pilih Wi-Fi yang akan diperbarui</label><select id="pilihWifiUpdate" onchange="onPilihWifiUpdate()"></select></div>
-            <div class="wifi-quick-action"><button type="button" class="btn" onclick="perbaruiIpWifiTerpilih()">Perbarui IP Wi-Fi</button></div>
+            <div class="wifi-quick-field"><label style="margin-top:0">Pilih Wi-Fi yang akan diperbarui</label><select id="pilihWifiUpdate"></select></div>
+            <div class="wifi-quick-action"><button type="button" class="btn">Perbarui IP Wi-Fi</button></div>
           </div>
           <div id="wifiMsg" class="box" style="display:none"></div>
         </div>
@@ -779,18 +779,18 @@
           <div class="card-head wifi-list-head">
             <div><h3 class="card-title">Daftar Wi-Fi</h3><div class="card-desc">Menampilkan Wi-Fi yang sedang digunakan (aktif) per cabang.</div></div>
             <div class="wifi-list-actions">
-              <button type="button" class="btn btn-xs" onclick="muatDaftarWifiCabang()">Refresh</button>
-              <button type="button" class="btn btn-xs" onclick="toggleFormTambahWifi()">+ Tambah Wi-Fi</button>
+              <button type="button" class="btn btn-xs">Refresh</button>
+              <button type="button" class="btn btn-xs">+ Tambah Wi-Fi</button>
             </div>
           </div>
           <div id="formTambahWifiBox" class="wifi-add-box" style="display:none">
-            <div class="flex-row" style="justify-content:space-between"><strong style="font-size:13px">Tambah Wi-Fi Baru</strong><button type="button" class="btn btn-xs" onclick="pakaiIpSekarangKeForm()">Pakai IP Saat Ini</button></div>
+            <div class="flex-row" style="justify-content:space-between"><strong style="font-size:13px">Tambah Wi-Fi Baru</strong><button type="button" class="btn btn-xs">Pakai IP Saat Ini</button></div>
             <div class="wifi-add-grid">
               <div><label>Cabang</label><select id="tambahWifiCabang"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option><option value="SKJ">SKJ-Malaysia (SKJ)</option></select></div>
               <div><label>Nama Wi-Fi</label><input id="wifiNama" placeholder="Contoh: Basecamp MMBC" /></div>
               <div><label>Nomor IP</label><input id="wifiIp" placeholder="Contoh: 125.167.191.37" /></div>
             </div>
-            <div class="wifi-add-actions"><button type="button" class="btn" onclick="toggleFormTambahWifi(false)">Batal</button><button type="button" class="btn" onclick="simpanWifiBaru()">Simpan Wi-Fi</button></div>
+            <div class="wifi-add-actions"><button type="button" class="btn">Batal</button><button type="button" class="btn">Simpan Wi-Fi</button></div>
           </div>
           <div id="tambahWifiMsg" class="box" style="display:none"></div>
           <div class="tbl-wrap tbl-scroll-y" style="max-height:320px"><table><thead><tr><th>No</th><th>Cabang</th><th>Nama Wi-Fi</th><th>IP Publik</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbDaftarWifi"></tbody></table></div>
@@ -802,10 +802,10 @@
           <div class="card-head">
             <div id="gridAdminLogoBadge" style="width:100%"></div>
             <div class="jadwal-toolbar-row">
-              <select id="gridCabang" onchange="onFilterGridAdminChange()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
-              <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal" onchange="onFilterGridAdminChange()"></select>
-              <button class="btn btn-default-full" onclick="isiDefaultBulan()">Isi Default Sebulan</button>
-              <button id="btnUndoDefaultBulan" class="btn" style="display:none" onclick="kembalikanJadwalSebelumnya()">Kembalikan (Reset)</button>
+              <select id="gridCabang"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
+              <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal"></select>
+              <button class="btn btn-default-full">Isi Default Sebulan</button>
+              <button id="btnUndoDefaultBulan" class="btn" style="display:none">Kembalikan (Reset)</button>
             </div>
           </div>
           <div id="kuasToolbar" class="kuas-bar"></div>
@@ -819,15 +819,15 @@
         <div class="card">
           <div class="card-head">
             <div class="rekap-inline-controls">
-              <select id="fCabang" aria-label="Pilih Cabang" onchange="muatRekapAdmin()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
-              <select id="fBulanSelect" aria-label="Pilih Bulan dan Tahun" onchange="muatRekapAdmin()"></select>
-              <span id="wrapTarifJam" style="display:none"><input id="tarifPerJam" type="number" min="0" step="100" value="0" placeholder="Tarif/jam" aria-label="Tarif per Jam" style="width:110px;margin-top:0;padding:6px 9px;font-size:12.5px" oninput="muatRekapAdmin()" /></span>
+              <select id="fCabang" aria-label="Pilih Cabang"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
+              <select id="fBulanSelect" aria-label="Pilih Bulan dan Tahun"></select>
+              <span id="wrapTarifJam" style="display:none"><input id="tarifPerJam" type="number" min="0" step="100" value="0" placeholder="Tarif/jam" aria-label="Tarif per Jam" style="width:110px;margin-top:0;padding:6px 9px;font-size:12.5px" /></span>
             </div>
           </div>
           <div class="branch-search-box">
             <div class="rekap-search-row">
-              <input id="cariRekapInput" type="text" placeholder="Cari nama staf..." oninput="renderRekapBulanan()" />
-              <button class="btn btn-xs" onclick="exportExcelRekapBulanan()">Export Excel</button>
+              <input id="cariRekapInput" type="text" placeholder="Cari nama staf..." />
+              <button class="btn btn-xs">Export Excel</button>
             </div>
           </div>
           <div id="rekapAdminMsg" class="box" style="display:none"></div>
@@ -842,11 +842,11 @@
         <div class="card" style="max-width:560px">
           <div class="card-head"><div><h3 class="card-title">Atur Kredensial Cabang</h3><div class="card-desc">Tersimpan di tabel <code>app_users</code> Supabase. Kosongkan password jika tetap.</div></div></div>
           <label>Cabang</label>
-          <select id="aksesCabangSelect" onchange="isiFormKredensialCabang()"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="SKJ">SKJ-Malaysia (SKJ)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option></select>
+          <select id="aksesCabangSelect"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="SKJ">SKJ-Malaysia (SKJ)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option></select>
           <label>Username</label><input id="aksesUserInput" placeholder="Contoh: bgr" />
           <label>Password Baru</label>
-          <div class="pass-wrap"><input id="aksesPassInput" type="password" placeholder="••••••••" /><button type="button" class="pass-eye-btn" onclick="togglePassVisibility('aksesPassInput', this)">👁️</button></div>
-          <button class="btn full" onclick="simpanKredensialCabang()">Simpan ke Supabase</button>
+          <div class="pass-wrap"><input id="aksesPassInput" type="password" placeholder="••••••••" /><button type="button" class="pass-eye-btn">👁️</button></div>
+          <button class="btn full">Simpan ke Supabase</button>
           <div id="aksesMsg" class="box" style="display:none"></div>
         </div>
       </div>
@@ -856,8 +856,8 @@
           <div class="card-head no-print">
             <div id="qrAdminLogoBadge" style="width:100%"></div>
             <div class="qr-toolbar-row">
-              <select id="qrCabang" onchange="buatQrCabang()"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
-              <button class="btn" onclick="window.print()">Cetak</button>
+              <select id="qrCabang"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
+              <button class="btn">Cetak</button>
             </div>
           </div>
           <div id="qrInfo" style="font-size:12px;color:var(--muted)"></div>
@@ -872,7 +872,7 @@
               <h3 class="card-title">Status &amp; Alarm Storage Supabase</h3>
               <div class="card-desc">Pantau sisa kuota penyimpanan foto selfie (1 GB) dan database (500 MB).</div>
             </div>
-            <button type="button" class="btn btn-xs" style="margin-left:auto" onclick="muatStatusStorage()">Refresh</button>
+            <button type="button" class="btn btn-xs" style="margin-left:auto">Refresh</button>
           </div>
           <div id="storageAlarmBanner" class="box" style="display:none"></div>
           <div id="storageCardsWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px"></div>
@@ -881,8 +881,8 @@
 
       <div class="card" style="padding:11px 14px">
         <div class="admin-bottom-nav">
-          <button type="button" class="btn" onclick="keBeranda()">← Beranda</button>
-          <button type="button" class="btn" onclick="logoutAdmin()">Keluar Admin</button>
+          <button type="button" class="btn">← Beranda</button>
+          <button type="button" class="btn">Keluar Admin</button>
         </div>
       </div>
     </div>
@@ -890,7 +890,7 @@
 
   <footer id="siteFooter" class="site-footer">&copy; <span id="tahunCopyright">2026</span> QR Code Attendance System. All rights reserved.</footer>
 
-  <div id="modalEditAbsen" class="modal" onclick="if(event.target===this)tutupEditAbsen()">
+  <div id="modalEditAbsen" class="modal">
     <div class="modal-box">
       <div class="capsup">Koreksi Admin</div>
       <h3 id="judulEditAbsen" style="margin:2px 0 6px">Edit Absensi</h3>
@@ -901,40 +901,40 @@
       <label>Keterangan</label><input id="editKeterangan" type="text" maxlength="160" placeholder="Contoh: Konfirmasi WA - kendala jaringan" />
       <div class="ket-note">Jam masuk dan jam pulang dikunci (tidak dapat diedit).</div>
       <div class="flex-row" style="margin-top:12px;justify-content:flex-end">
-        <button id="btnSimpanKoreksi" class="btn" style="flex:1;justify-content:center" onclick="simpanEditAbsenAdmin()">Simpan</button>
-        <button class="btn" onclick="hapusEditAbsenAdmin()">Reset</button>
-        <button class="btn" onclick="tutupEditAbsen()">Batal</button>
+        <button id="btnSimpanKoreksi" class="btn" style="flex:1;justify-content:center">Simpan</button>
+        <button class="btn">Reset</button>
+        <button class="btn">Batal</button>
       </div>
     </div>
   </div>
 
-  <div id="modalCabangLogin" class="modal" onclick="if(event.target===this)tutupLoginCabang()">
+  <div id="modalCabangLogin" class="modal">
     <div class="modal-box">
       <div id="cabLoginLogoWrap" style="margin-bottom:8px"></div>
       <h3 id="judulLoginCabang" style="margin:2px 0 6px">Login</h3>
       <label>Username</label><input id="cabUser" autocomplete="username" />
       <label>Password</label>
-      <div class="pass-wrap"><input id="cabPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLoginCabang()" /><button type="button" class="pass-eye-btn" onclick="togglePassVisibility('cabPass', this)">👁️</button></div>
+      <div class="pass-wrap"><input id="cabPass" type="password" autocomplete="current-password" /><button type="button" class="pass-eye-btn">👁️</button></div>
       <div id="cabLoginErr" class="box err" style="display:none"></div>
-      <div class="flex-row" style="margin-top:12px;justify-content:flex-end"><button class="btn" style="flex:1;justify-content:center" onclick="submitLoginCabang()">Login</button><button class="btn" style="flex:1;justify-content:center" onclick="tutupLoginCabang()">Batal</button></div>
+      <div class="flex-row" style="margin-top:12px;justify-content:flex-end"><button class="btn" style="flex:1;justify-content:center">Login</button><button class="btn" style="flex:1;justify-content:center">Batal</button></div>
     </div>
   </div>
 
-  <div id="modalLogin" class="modal" onclick="if(event.target===this)tutupLogin()">
+  <div id="modalLogin" class="modal">
     <div class="modal-box">
       <div class="logo-badge sm" style="margin-bottom:8px"><div class="logo-inner"><span class="logo-main-txt">QR</span><span class="logo-sub-txt">Absensi</span></div></div>
       <h3 style="margin:2px 0 8px">Login Panel Admin</h3>
       <label>Username</label><input id="inUser" autocomplete="username" />
       <label>Password</label>
-      <div class="pass-wrap"><input id="inPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginAdmin()" /><button type="button" class="pass-eye-btn" onclick="togglePassVisibility('inPass', this)">👁️</button></div>
+      <div class="pass-wrap"><input id="inPass" type="password" autocomplete="current-password" /><button type="button" class="pass-eye-btn">👁️</button></div>
       <div id="loginErr" class="box err" style="display:none"></div>
-      <div class="flex-row" style="margin-top:12px;justify-content:flex-end"><button class="btn" style="flex:1;justify-content:center" onclick="loginAdmin()">Masuk</button><button class="btn" style="flex:1;justify-content:center" onclick="tutupLogin()">Batal</button></div>
+      <div class="flex-row" style="margin-top:12px;justify-content:flex-end"><button class="btn" style="flex:1;justify-content:center">Masuk</button><button class="btn" style="flex:1;justify-content:center">Batal</button></div>
     </div>
   </div>
 
-  <div id="modalFoto" class="foto-modal" onclick="if(event.target===this)tutupFoto()">
+  <div id="modalFoto" class="foto-modal">
     <div class="foto-box">
-      <button type="button" class="foto-close" aria-label="Tutup foto" onclick="tutupFoto()">&times;</button>
+      <button type="button" class="foto-close" aria-label="Tutup foto">&times;</button>
       <img id="fotoBesarImg" src="" alt="Foto Selfie" />
       <div id="fotoCaption" class="foto-caption"></div>
     </div>
