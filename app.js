@@ -1081,3 +1081,65 @@ if ("serviceWorker" in navigator) {
     .then(() => console.log("Service Worker terdaftar"))
     .catch(err => console.error("Registrasi Service Worker gagal:", err)));
 }
+function bindAllEvents() {
+  // Helper aman biar nggak error kalau elemen nggak ada
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+
+  // Topbar & Beranda
+  on("navAdmin", "click", () => keAdmin());
+  on("btnBack", "click", () => keBeranda());
+
+  // Navigasi Staf & Cabang
+  on("btnCabangBeranda", "click", () => keBeranda());
+  on("btnCabangBerandaBawah", "click", () => keBeranda());
+  on("btnStafBack", "click", () => kembaliKeMenuCabang());
+  on("btnStafBackBawah", "click", () => kembaliKeMenuCabang());
+  on("st-Scan", "click", () => tabStaf("Scan"));
+  on("st-Rekap", "click", () => tabStaf("Rekap"));
+  on("st-Jadwal", "click", () => tabStaf("Jadwal"));
+  on("st-Cuti", "click", () => tabStaf("Cuti"));
+
+  // Scanner & Selfie
+  on("btnBukaKamera", "click", () => bukaKamera());
+  on("btnTutupKamera", "click", () => tutupKamera());
+  on("lokasiSelect", "change", () => updateLiveOverlay());
+  on("btnAmbilSelfie", "click", () => ambilFotoLive());
+  on("btnUlangFoto", "click", () => ulangFotoLive());
+  on("btnAbsenSelesai", "click", () => kirimMasuk());
+
+  // Filter Log & Jadwal Staf
+  on("cariLogStafInput", "input", () => filterLogHarianStaf());
+  on("blnStafSelect", "change", () => muatGridStaf());
+  on("cariJadwalStafInput", "input", () => filterBarisJadwalStaf());
+
+  // Menu Admin
+  on("admCard-Jaringan", "click", () => bukaMenuAdmin("Jaringan"));
+  on("admCard-Jadwal", "click", () => bukaMenuAdmin("Jadwal"));
+  on("admCard-Rekap", "click", () => bukaMenuAdmin("Rekap"));
+  on("admCard-Akses", "click", () => bukaMenuAdmin("Akses"));
+  on("admCard-Qr", "click", () => bukaMenuAdmin("Qr"));
+  on("admCard-Storage", "click", () => bukaMenuAdmin("Storage"));
+
+  // Admin: Jaringan, Jadwal, Rekap, Akses, QR
+  on("pilihWifiUpdate", "change", () => onPilihWifiUpdate());
+  on("gridCabang", "change", () => onFilterGridAdminChange());
+  on("blnAdminSelect", "change", () => onFilterGridAdminChange());
+  on("fCabang", "change", () => muatRekapAdmin());
+  on("fBulanSelect", "change", () => muatRekapAdmin());
+  on("tarifPerJam", "input", () => muatRekapAdmin());
+  on("cariRekapInput", "input", () => renderRekapBulanan());
+  on("aksesCabangSelect", "change", () => isiFormKredensialCabang());
+  on("qrCabang", "change", () => buatQrCabang());
+
+  // Enter di kolom Password Login
+  on("cabPass", "keydown", e => { if (e.key === "Enter") submitLoginCabang(); });
+  on("inPass", "keydown", e => { if (e.key === "Enter") loginAdmin(); });
+
+  // Tutup Modal saat klik area luar (backdrop)
+  on("modalEditAbsen", "click", e => { if (e.target.id === "modalEditAbsen") tutupEditAbsen(); });
+  on("modalCabangLogin", "click", e => { if (e.target.id === "modalCabangLogin") tutupLoginCabang(); });
+  on("modalLogin", "click", e => { if (e.target.id === "modalLogin") tutupLogin(); });
+  on("modalFoto", "click", e => { if (e.target.id === "modalFoto") tutupFoto(); });
+}
+
+document.addEventListener("DOMContentLoaded", bindAllEvents);
