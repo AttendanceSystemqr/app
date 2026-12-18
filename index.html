@@ -626,7 +626,7 @@
               <button class="btn btn-xs" onclick="muatRekapStaf()">Refresh</button>
             </div>
             <div class="jadwal-filter-row">
-              <input id="cariLogStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf (1 bulan penuh)..." oninput="filterLogHarianStaf()" />
+              <input id="cariLogStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf ..." oninput="filterLogHarianStaf()" />
               <span id="infoFilterLogStaf" class="card-desc" style="margin:0"></span>
             </div>
             <div class="tbl-wrap tbl-scroll-y"><table><thead><tr id="thLogStaf"></tr></thead><tbody id="tbRekapStaf"></tbody></table></div>
@@ -830,9 +830,9 @@
             </div>
           </div>
           <div id="rekapAdminMsg" class="box" style="display:none"></div>
-          <div class="rekap-section-title"><span>Rekap Staf Per Bulan</span><span class="card-desc" id="infoRingkasanBulan" style="margin:0">-</span></div>
+          <div class="rekap-section-title"><span>Ringkasan Staf Per Bulan</span><span class="card-desc" id="infoRingkasanBulan" style="margin:0">-</span></div>
           <div class="tbl-wrap tbl-scroll-y" style="max-height:290px"><table><thead id="thRekapPerStaf"></thead><tbody id="tbRekapPerStaf"></tbody></table></div>
-          <div class="rekap-section-title"><span>Rekap Absensi Masuk &amp; Pulang (1 Bulan)</span><span class="card-desc" id="infoJumlahAbsenBulan" style="margin:0">-</span></div>
+          <div class="rekap-section-title"><span>Rekap Staf dalam 1 Bulan</span><span class="card-desc" id="infoJumlahAbsenBulan" style="margin:0">-</span></div>
           <div class="tbl-wrap tbl-scroll-y" style="max-height:420px"><table><thead><tr><th>No</th><th>Tanggal</th><th class="sticky-n">Nama Staf</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th><th>Diubah Oleh</th><th>Foto</th><th>Edit</th></tr></thead><tbody id="tbSemuaAbsenBulan"></tbody></table></div>
         </div>
       </div>
@@ -1572,7 +1572,7 @@
       if (matchedWifi) {
         banner.classList.remove("cellular-alert");
         if (lblNet) lblNet.textContent = matchedWifi.wifi_name || "Wi-Fi Kantor";
-        if (lblHint) lblHint.textContent = "Kamu Sudah terhubung ke Wifi Kantor.";
+        if (lblHint) lblHint.textContent = "Kamu Sudah terhubung ke Wifi Kantor ✅.";
         if (lblIpSub) lblIpSub.textContent = `IP terdeteksi: ${ipPublik}`;
       } else {
         banner.classList.add("cellular-alert");
