@@ -1064,13 +1064,16 @@ function renderGridHtml(data, editable, bCode, filterNama) {
   }
   h += `</tr>`;
 
+  // Patokan saldo awal sudah update s.d. 20 Des 2026, jadi hitung mulai 21 Des 2026
+  const BATAS_AWAL_DES_2026 = "2026-12-21";
+
   const body = list.map((s, idx) => {
     const sid = normStaffId(s.id);
     const rowMap = map[sid] || {};
 
-    const sisaCuti = Number(s.leave_balance ?? 0);
-    const totalTelat = Number(s.late_balance ?? 0);
-
+    let pakaiCuti = 0;
+    let tabungLibur = 0;
+    let telatBaru = 0;
     let jmlMasuk = 0;
     let cells = "";
 
@@ -1082,10 +1085,24 @@ function renderGridHtml(data, editable, bCode, filterNama) {
       const tdCls = ["col-day", isSeninSep ? "wk-sep" : "", isToday ? "td-today" : ""].filter(Boolean).join(" ");
 
       const code = rowMap[tgl] || "-";
-      const up = String(code).toUpperCase();
+      const up = String(code).trim().toUpperCase();
 
-      if (!isSkj && ["S1", "S2", "S3", "M", "T", "TLT", "L"].includes(up)) {
+      // Uang makan: sesuai rumus Google Sheet (sudah termasuk TP)
+      if (!isSkj && ["S1", "S2", "S3", "M", "T", "TP", "TLT", "L"].includes(up)) {
         jmlMasuk += 1;
+      }
+
+      // Hitung perubahan Cuti, T (Tabung Libur), dan TLT mulai 2026-12-21
+      const bolehHitung = !(y === 2026 && m === 12 && tgl < BATAS_AWAL_DES_2026);
+      if (bolehHitung) {
+        if (up === "CUTI") {
+          pakaiCuti += 1;
+        } else if (up === "T") {
+          tabungLibur += 1;
+        } else if (up === "TLT") {
+          telatBaru += 1;
+        }
+        // CD, CN, CL diabaikan (tidak mengubah sisa cuti)
       }
 
       const cls = getShiftPillClass(code);
@@ -1098,6 +1115,8 @@ function renderGridHtml(data, editable, bCode, filterNama) {
       }
     }
 
+    const sisaCuti = Number(s.leave_balance ?? 0) - pakaiCuti + tabungLibur;
+    const totalTelat = Number(s.late_balance ?? 0) + telatBaru;
     const uangMakan = isSkj ? 0 : jmlMasuk * 35000;
     const isEndGrp = !q && isAkhirGrupJadwal(s, idx, list.length, bCode);
 
