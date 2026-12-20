@@ -74,7 +74,6 @@ function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
         `<div style="margin-top:10px;font-size:12.5px;color:#334155">Silakan info admin untuk penyesuaian jadwal atau jika ada kekeliruan.</div>`;
     }
     ucapkanSuaraGagal();
-  }
   } else {
     if ($("infoModalPesan")) $("infoModalPesan").textContent = teks;
   }
