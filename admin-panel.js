@@ -248,37 +248,6 @@ const isCutiCode = c => String(c || "").trim().toUpperCase() === "CUTI";
 const isTabungCode = c => String(c || "").trim().toUpperCase() === "T";
 const isTelatCode = c => String(c || "").trim().toUpperCase() === "TLT";
 
-async function sesuaikanSaldoStaf(staffId, oldCode, newCode) {
-  let deltaCuti = 0;
-  let deltaTelat = 0;
-
-  if (!isCutiCode(oldCode) && isCutiCode(newCode)) deltaCuti -= 1;
-  else if (isCutiCode(oldCode) && !isCutiCode(newCode)) deltaCuti += 1;
-
-  if (!isTabungCode(oldCode) && isTabungCode(newCode)) deltaCuti += 1;
-  else if (isTabungCode(oldCode) && !isTabungCode(newCode)) deltaCuti -= 1;
-
-  if (!isTelatCode(oldCode) && isTelatCode(newCode)) deltaTelat += 1;
-  else if (isTelatCode(oldCode) && !isTelatCode(newCode)) deltaTelat -= 1;
-
-  if (!deltaCuti && !deltaTelat) return;
-
-  const sid = normStaffId(staffId);
-  const st = (gridAdminCache.staff || []).find(x => normStaffId(x.id) === sid);
-  if (!st) return;
-
-  const nextCuti = Math.max(0, Number(st.leave_balance ?? 0) + deltaCuti);
-  const nextTelat = Math.max(0, Number(st.late_balance ?? 0) + deltaTelat);
-
-  const r = await api(`staff?id=eq.${encodeURIComponent(staffId)}`, {
-    method: "PATCH",
-    body: JSON.stringify({ leave_balance: nextCuti, late_balance: nextTelat })
-  });
-  if (r.ok) {
-    st.leave_balance = nextCuti;
-    st.late_balance = nextTelat;
-  }
-}
 function fmtTanggalLogIndo(ymd) {
   const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return String(ymd || "");
@@ -519,22 +488,18 @@ document.addEventListener("mouseup", async () => {
     } else {
       for (const it of items) {
         const sid = normStaffId(it.staff_id);
-        const oldCode = (gridAdminCache.map?.[sid] || {})[it.work_date] || "-";
-        await sesuaikanSaldoStaf(it.staff_id, oldCode, it.shift_code);
         (gridAdminCache.map[sid] ||= {})[it.work_date] = it.shift_code;
       }
-       const detailLog = items.map(it => `${getNamaStafById(it.staff_id)} · ${fmtTanggalLogIndo(it.work_date)}`).join(", ");
+      const detailLog = items.map(it => `${getNamaStafById(it.staff_id)} · ${fmtTanggalLogIndo(it.work_date)}`).join(", ");
       const detailRingkas = detailLog.length > 120 ? detailLog.slice(0, 120) + "..." : detailLog;
       const labelAksi = items.length === 1 ? "Edit" : `Edit ${items.length} sel`;
       catatAuditJadwal(`${labelAksi} -> ${items[0].shift_code} (${detailRingkas})`);
-      catatAuditJadwal(`Edit -> ${next} (${getNamaStafById(staffId)} · ${fmtTanggalLogIndo(workDate)})`);
       await onFilterGridAdminChange();
     }
   } finally {
     isSavingGrid = false;
   }
 });
-
 async function isiDefaultBulan() {
   const bCode = $("gridCabang")?.value || "MMBC-BGR";
   const ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
