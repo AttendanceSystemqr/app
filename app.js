@@ -63,10 +63,10 @@ function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
 
   if (box) box.classList.toggle("info-gagal", isJadwalGagal);
 
-  if (isJadwalGagal) {
+ if (isJadwalGagal) {
     const status = (teks.split(":")[1] || "Off").trim();
-    judul = "Absen Gagal !!!";
-    badge = "Info Jadwal";
+    judul = ""; // judul di bawah dikosongkan
+    badge = "Absen Gagal !!!"; // masuk ke dalam kapsul
     if ($("infoModalPesan")) {
       $("infoModalPesan").innerHTML =
         `<div class="status-gagal-tebal">Status jadwal hari ini adalah</div>` +
@@ -74,6 +74,7 @@ function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
         `<div style="margin-top:10px;font-size:12.5px;color:#334155">Silakan info admin untuk penyesuaian jadwal atau jika ada kekeliruan.</div>`;
     }
     ucapkanSuaraGagal();
+  }
   } else {
     if ($("infoModalPesan")) $("infoModalPesan").textContent = teks;
   }
