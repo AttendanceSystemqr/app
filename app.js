@@ -37,22 +37,57 @@ const tglWib = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ja
 const waktuWibSingkat = () => new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
 const setBox = (id, msg, cls="") => { const el=$(id); if(el){ el.style.display="block"; el.className="box "+cls; el.textContent=msg; } };
 
+function ucapkanSuaraGagal() {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    setTimeout(() => {
+      try {
+        const utter = new SpeechSynthesisUtterance("Absensi Kamu Gagal, silahkan coba lagi");
+        utter.lang = "id-ID";
+        utter.rate = 0.96;
+        utter.pitch = 1.05;
+        utter.volume = 1.0;
+        const voice = pilihSuaraPerempuanId();
+        if (voice) utter.voice = voice;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }, 150);
+  } catch {}
+}
+
 function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
   let teks = String(pesan || "Terjadi kesalahan.").trim();
+  const box = document.querySelector("#modalInfo .modal-box");
+  const isJadwalGagal = /status jadwal hari ini:\s*(cuti|off|libur)/i.test(teks);
 
-  if (/status jadwal hari ini:\s*(cuti|off|libur)/i.test(teks)) {
-    const status = teks.split(":")[1]?.trim() || "Cuti";
-    judul = "Jadwal Tidak Aktif";
+  if (box) box.classList.toggle("info-gagal", isJadwalGagal);
+
+  if (isJadwalGagal) {
+    const status = (teks.split(":")[1] || "Off").trim();
+    judul = "Absen Gagal !!!";
     badge = "Info Jadwal";
-    teks = `Status jadwal hari ini kamu adalah: ${status}\n\nSilakan info admin untuk penyesuaian jadwal atau jika ada kekeliruan.`;
+    if ($("infoModalPesan")) {
+      $("infoModalPesan").innerHTML =
+        `<div class="status-gagal-tebal">Status jadwal hari ini adalah</div>` +
+        `<span class="status-gagal-nilai">${escAttr(status)}</span>` +
+        `<div style="margin-top:10px;font-size:12.5px;color:#334155">Silakan info admin untuk penyesuaian jadwal atau jika ada kekeliruan.</div>`;
+    }
+    ucapkanSuaraGagal();
+  } else {
+    if ($("infoModalPesan")) $("infoModalPesan").textContent = teks;
   }
 
   if ($("infoModalBadge")) $("infoModalBadge").textContent = badge;
   if ($("infoModalJudul")) $("infoModalJudul").textContent = judul;
-  if ($("infoModalPesan")) $("infoModalPesan").textContent = teks;
   $("modalInfo")?.classList.add("open");
 }
-const tutupModalInfo = () => $("modalInfo")?.classList.remove("open");
+
+const tutupModalInfo = () => {
+  try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
+  $("modalInfo")?.classList.remove("open");
+};
+
 const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const escAttr = s => String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -253,7 +288,14 @@ async function rpcAdmin(fnName, payload = {}) {
   const sess = adminSession || muatSesiAdminMemori();
   if (!sess?.username || !sess?.password) return { ok: false, pesan: "Sesi admin tidak ditemukan. Silakan login ulang." };
   try {
-    const res = await api(`rpc/${fnName}`, { method: "POST", body: JSON.stringify({ p_admin_username: sess.username, p_admin_password: sess.password, ...payload }) });
+    const authPayload = fnName === "admin_edit_absen"
+      ? { p_username: sess.username, p_password: sess.password }
+      : { p_admin_username: sess.username, p_admin_password: sess.password };
+
+    const res = await api(`rpc/${fnName}`, {
+      method: "POST",
+      body: JSON.stringify({ ...authPayload, ...payload })
+    });
     const data = await bacaJsonAman(res, `Gagal memanggil RPC ${fnName}`);
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) { isAdmin = false; hapusSesiAdminMemori(); }
@@ -1090,7 +1132,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    tutupFoto(); tutupLogin(); tutupLoginCabang(); tutupNotifSukses();
+    tutupFoto(); tutupLogin(); tutupLoginCabang(); tutupNotifSukses(); tutupModalInfo();
     if (typeof tutupEditAbsen === "function") tutupEditAbsen();
   }
 });
@@ -1159,13 +1201,14 @@ function bindAllEvents() {
   on("modalCabangLogin", "click", e => { if (e.target.id === "modalCabangLogin") tutupLoginCabang(); });
   on("modalLogin", "click", e => { if (e.target.id === "modalLogin") tutupLogin(); });
   on("modalFoto", "click", e => { if (e.target.id === "modalFoto") tutupFoto(); });
+  on("modalInfo", "click", e => { if (e.target.id === "modalInfo") tutupModalInfo(); });
 
   // Event delegation untuk semua data-action & elemen dinamis
   document.addEventListener("click", e => {
     const actEl = e.target.closest("[data-action]");
     if (actEl) {
       const action = actEl.dataset.action;
-switch (action) {
+      switch (action) {
         case "klik-cabang": return klikCabang(actEl.dataset.code, actEl.dataset.label);
         case "kunci-cabang": return kunciCabangAktif();
         case "refresh-wifi-cabang": return refreshJaringanCabang();
@@ -1239,23 +1282,3 @@ switch (action) {
 }
 
 document.addEventListener("DOMContentLoaded", bindAllEvents);
-async function rpcAdmin(fnName, payload = {}) {
-  const sess = adminSession || muatSesiAdminMemori();
-  if (!sess?.username || !sess?.password) return { ok: false, pesan: "Sesi admin tidak ditemukan. Silakan login ulang." };
-  try {
-    const authPayload = fnName === "admin_edit_absen"
-      ? { p_username: sess.username, p_password: sess.password }
-      : { p_admin_username: sess.username, p_admin_password: sess.password };
-
-    const res = await api(`rpc/${fnName}`, {
-      method: "POST",
-      body: JSON.stringify({ ...authPayload, ...payload })
-    });
-    const data = await bacaJsonAman(res, `Gagal memanggil RPC ${fnName}`);
-    if (!res.ok) {
-      if (res.status === 401 || res.status === 403) { isAdmin = false; hapusSesiAdminMemori(); }
-      return { ok: false, pesan: data?.message || data?.pesan || `Gagal memanggil RPC ${fnName} (HTTP ${res.status}).` };
-    }
-    return (typeof data === "object" && data !== null && data.ok === false) ? { ok: false, pesan: data.pesan || data.message || `Aksi ${fnName} gagal.` } : data;
-  } catch { return { ok: false, pesan: "Kesalahan jaringan saat memanggil RPC admin." }; }
-}
