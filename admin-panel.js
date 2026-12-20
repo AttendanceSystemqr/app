@@ -118,6 +118,7 @@ async function bukaMenuAdmin(menuKey) {
     await muatStatusStorage();
   }
 }
+
 async function togglePublik(bCode, nextAllowPublic) {
   const res = await rpcAdmin("admin_toggle_branch_public", {
     p_branch_code: bCode,
@@ -129,6 +130,7 @@ async function togglePublik(bCode, nextAllowPublic) {
   setBox("modeMsg", `Mode ${bCode} berhasil diubah ke ${nextAllowPublic ? "Mode Publik" : "Kunci IP Kantor"}.`, "ok");
   await muatCabang();
 }
+
 async function muatDaftarWifiCabang() {
   try {
     if (!Object.keys(mapCabang).length) await muatCabang();
@@ -206,6 +208,7 @@ async function updateIpWifiById(wifiId, newIp) {
   setBox("wifiMsg", `IP Wi-Fi "${w.wifi_name}" berhasil diperbarui menjadi ${newIp}.`, "ok");
   await muatDaftarWifiCabang();
 }
+
 function toggleFormTambahWifi(forceState) {
   const box = $("formTambahWifiBox");
   if (!box) return;
@@ -246,6 +249,7 @@ async function simpanWifiBaru() {
   toggleFormTambahWifi(false);
   await muatDaftarWifiCabang();
 }
+
 async function hapusWifiItem(wifiId, nama) {
   if (!confirm(`Hapus Wi-Fi "${nama || wifiId}"?`)) return;
   const res = await rpcAdmin("admin_delete_office_network", {
@@ -257,7 +261,7 @@ async function hapusWifiItem(wifiId, nama) {
 }
 
 /* =========================================================
-2. JADWAL BULANAN (ADMIN + MODE KUNCI + KUAS DRAG + AUTO SALDO)
+2. JADWAL BULANAN (ADMIN + MODE KUNCI + KUAS DRAG + AUTO SALDO + LOG HARI INI)
    ========================================================= */
 const isCutiCode = c => String(c || "").trim().toUpperCase() === "CUTI";
 const isTabungCode = c => String(c || "").trim().toUpperCase() === "T";
@@ -305,17 +309,74 @@ function catatAuditJadwal(teks) {
 }
 
 function renderAuditLogJadwal() {
-  const el = $("logPerubahanJadwal");
+  const el = $("isiModalLogEdit") || $("logPerubahanJadwal");
   if (!el) return;
   let list = [];
   try { list = JSON.parse(sessionStorage.getItem(AUDIT_LOG_KEY) || "[]"); } catch {}
   if (!list.length) {
-    el.innerHTML = `<b>Log Perubahan Jadwal:</b> Belum ada perubahan tercatat pada sesi ini.`;
+    el.innerHTML = `<div style="color:#64748b">Belum ada perubahan tercatat pada sesi ini.</div>`;
     return;
   }
-  el.innerHTML = `<b>Log Perubahan Jadwal:</b>` + list.map(item =>
-    `<div class="audit-item"><b>${escAttr(item.t)}</b> · <i>${escAttr(item.u)}</i>: ${escAttr(item.m)}</div>`
+  el.innerHTML = list.map(item =>
+    `<div class="audit-item" style="padding:6px 0;border-bottom:1px solid #e2e8f0"><b>${escAttr(item.t)}</b> · <i>${escAttr(item.u)}</i>: ${escAttr(item.m)}</div>`
   ).join("");
+}
+
+function bukaModalLogEdit() {
+  renderAuditLogJadwal();
+  $("modalLogEditJadwal")?.classList.add("open");
+}
+
+function tutupModalLogEdit() {
+  $("modalLogEditJadwal")?.classList.remove("open");
+}
+
+async function muatLogHariIniDiJadwal() {
+  const tb = $("tbLogHariIniGrid");
+  const lblTgl = $("lblTglLogGrid");
+  if (!tb) return;
+
+  const bCode = $("gridCabang")?.value || gridAdminCache.branch || "MMBC-BGR";
+  const tgl = tglWib();
+  if (lblTgl) lblTgl.textContent = `${tgl} · ${bCode}`;
+
+  tb.innerHTML = `<tr><td colspan="6"><span class="pill p-s">Memuat log hari ini...</span></td></tr>`;
+
+  try {
+    if (!mapCabang[bCode]?.id) await muatCabang();
+    const bId = mapCabang[bCode]?.id || "";
+    const [rkRes, stRes] = await Promise.all([
+      api(`v_rekap_absensi?tanggal=eq.${tgl}&order=jam_masuk.desc&limit=200`, { cache: "no-store" }),
+      api(`staff?select=staff_code,full_name${bId ? `&branch_id=eq.${bId}` : ""}`)
+    ]);
+
+    const allRows = rkRes.ok ? await rkRes.json() : [];
+    const stRows = stRes.ok ? await stRes.json() : [];
+    const validCodes = new Set((Array.isArray(stRows) ? stRows : []).map(s => normCode(s.staff_code)).filter(Boolean));
+    const validNames = new Set((Array.isArray(stRows) ? stRows : []).map(s => normNamaStaf(s.full_name)).filter(Boolean));
+
+    const rows = (Array.isArray(allRows) ? allRows : []).filter(x => {
+      const kd = normCode(x.id_staf || x.staff_code);
+      const nm = normNamaStaf(x.nama_staf || x.full_name);
+      if (validCodes.size || validNames.size) {
+        return (kd && validCodes.has(kd)) || (nm && validNames.has(nm));
+      }
+      return cocokCabang(x, bCode);
+    });
+
+    tb.innerHTML = rows.length
+      ? rows.map((x, i) => `<tr>
+          <td class="sticky-no">${i + 1}</td>
+          <td style="text-align:left;font-weight:700">${escAttr(x.nama_staf || x.full_name || "-")}</td>
+          <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td>
+          <td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
+          <td><span class="pill p-s">${escAttr(x.status_shift || x.status || "-")}</span></td>
+          <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
+        </tr>`).join("")
+      : `<tr><td colspan="6"><span class="pill p-s">Belum ada staf ${escAttr(bCode)} yang absen hari ini (${tgl}).</span></td></tr>`;
+  } catch {
+    tb.innerHTML = `<tr><td colspan="6"><span class="pill p-s">Gagal memuat log hari ini.</span></td></tr>`;
+  }
 }
 
 function renderKuasToolbar() {
@@ -361,6 +422,8 @@ async function onFilterGridAdminChange() {
   const { h, body } = renderGridHtml(data, true, bCode, "");
   if ($("thGridAdmin")) $("thGridAdmin").innerHTML = h;
   if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${data.days + 5}"><span class="pill p-s">Belum ada staf aktif di cabang ${escAttr(bCode)}.</span></td></tr>`;
+
+  await muatLogHariIniDiJadwal();
 }
 
 async function simpanSelJadwal(staffId, workDate, shiftCode) {
@@ -761,6 +824,7 @@ async function simpanKredensialCabang() {
   setBox("aksesMsg", `Kredensial cabang ${bCode} berhasil diperbarui.`, "ok");
   if ($("aksesPassInput")) $("aksesPassInput").value = "";
 }
+
 async function buatQrCabang() {
   const bCode = $("qrCabang")?.value || "MMBC-BGR";
   if ($("qrAdminLogoBadge")) $("qrAdminLogoBadge").innerHTML = renderBranchLogoBadge(bCode);
