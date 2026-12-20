@@ -895,52 +895,20 @@
           <div class="tbl-wrap tbl-scroll-y" style="max-height:320px"><table><thead><tr><th>No</th><th>Cabang</th><th>Nama Wi-Fi</th><th>IP Publik</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbDaftarWifi"></tbody></table></div>
         </div>
       </div>
-        <div class="card">
-          <div class="card-head">
-            <div><h3 class="card-title">Update IP Wi-Fi Kantor</h3><div class="card-desc">IP terdeteksi otomatis, pilih Wi-Fi lalu perbarui (otomatis menyegarkan daftar di bawah).</div></div>
-            <div class="flex-row" style="margin-left:auto"><span class="ip-pill"><span class="ip-dot"></span>IP Publik: <span id="lblIpTerdeteksi">Mendeteksi...</span></span><button type="button" class="btn btn-xs" data-action="cek-ulang-ip">Cek Ulang IP</button></div>
-          </div>
-          <div class="wifi-quick-row">
-            <div class="wifi-quick-field"><label style="margin-top:0">Pilih Wi-Fi yang akan diperbarui</label><select id="pilihWifiUpdate"></select></div>
-            <div class="wifi-quick-action"><button type="button" class="btn" data-action="perbarui-ip-wifi">Perbarui IP Wi-Fi</button></div>
-          </div>
-          <div id="wifiMsg" class="box" style="display:none"></div>
-        </div>
-        <div class="card">
-          <div class="card-head wifi-list-head">
-            <div><h3 class="card-title">Daftar Wi-Fi</h3><div class="card-desc">Menampilkan Wi-Fi yang sedang digunakan (aktif) per cabang.</div></div>
-            <div class="wifi-list-actions">
-              <button type="button" class="btn btn-xs" data-action="refresh-jaringan-admin">Refresh</button>
-              <button type="button" class="btn btn-xs" data-action="buka-form-wifi">+ Tambah Wi-Fi</button>
-            </div>
-          </div>
-          <div id="formTambahWifiBox" class="wifi-add-box" style="display:none">
-            <div class="flex-row" style="justify-content:space-between"><strong style="font-size:13px">Tambah Wi-Fi Baru</strong><button type="button" class="btn btn-xs" data-action="pakai-ip-saat-ini">Pakai IP Saat Ini</button></div>
-            <div class="wifi-add-grid">
-              <div><label>Cabang</label><select id="tambahWifiCabang"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option><option value="SKJ">SKJ-Malaysia (SKJ)</option></select></div>
-              <div><label>Nama Wi-Fi</label><input id="wifiNama" placeholder="Contoh: Basecamp MMBC" /></div>
-              <div><label>Nomor IP</label><input id="wifiIp" placeholder="Contoh: 125.167.191.37" /></div>
-            </div>
-            <div class="wifi-add-actions"><button type="button" class="btn" data-action="tutup-form-wifi">Batal</button><button type="button" class="btn" data-action="simpan-wifi">Simpan Wi-Fi</button></div>
-          </div>
-          <div id="tambahWifiMsg" class="box" style="display:none"></div>
-          <div class="tbl-wrap tbl-scroll-y" style="max-height:320px"><table><thead><tr><th>No</th><th>Cabang</th><th>Nama Wi-Fi</th><th>IP Publik</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbDaftarWifi"></tbody></table></div>
-        </div>
-      </div>
 
-     <div id="a-Jadwal" class="panel">
+      <div id="a-Jadwal" class="panel">
         <div class="card">
           <div class="card-head">
             <div id="gridAdminLogoBadge" style="width:100%"></div>
             <div class="jadwal-toolbar-row">
-  <select id="gridCabang"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
-  <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal"></select>
-  <button class="btn btn-default-full" data-action="isi-default-bulan">Isi Default Sebulan</button>
-  <button id="btnUndoDefaultBulan" class="btn" style="display:none" data-action="undo-default-bulan">Kembalikan (Reset)</button>
-</div>
+              <select id="gridCabang"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
+              <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal"></select>
+              <button class="btn btn-default-full" data-action="isi-default-bulan">Isi Default Sebulan</button>
+              <button id="btnUndoDefaultBulan" class="btn" style="display:none" data-action="undo-default-bulan">Kembalikan (Reset)</button>
+            </div>
           </div>
           <div id="kuasToolbar" class="kuas-bar"></div>
-         <div class="jadwal-filter-row" style="margin-top:8px">
+          <div class="jadwal-filter-row" style="margin-top:8px">
             <input id="cariJadwalAdminInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf..." />
             <span id="infoFilterJadwalAdmin" class="card-desc" style="margin:0"></span>
           </div>
@@ -972,7 +940,6 @@
           </div>
         </div>
       </div>
-
       <div id="a-Rekap" class="panel">
         <div class="card">
           <div class="card-head">
