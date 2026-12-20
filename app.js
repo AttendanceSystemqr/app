@@ -1222,7 +1222,7 @@ function bindAllEvents() {
         case "ke-beranda": return keBeranda();
         case "keluar-admin": return logoutAdmin();
         case "ke-menu-admin": return kembaliKeMenuAdmin();
-        case "refresh-jaringan-admin": return Promise.all([muatCabang(), muatDaftarWifiCabang()]);
+        case "refresh-jaringan-admin": return Promise.all([muatCabang(), muatDaftarWifiCabang(), refreshIpTerdeteksi()]);
         case "cek-ulang-ip": return refreshIpTerdeteksi();
         case "buka-form-wifi": return toggleFormTambahWifi(true);
         case "pakai-ip-saat-ini": return pakaiIpSekarangKeForm();
