@@ -367,6 +367,7 @@ function renderKuasToolbar() {
   const btnCls = code => {
     const up = code.toUpperCase();
     if (up === "OFF" || up === "TLT") return "kuas-btn k-off";
+    if (up === "A") return "kuas-btn k-alfa";
     if (up === "CUTI" || up === "CN") return "kuas-btn k-cuti";
     if (up === "M") return "kuas-btn k-m";
     if (up === "L") return "kuas-btn k-l";
