@@ -398,11 +398,11 @@ function renderKuasToolbar() {
   wrap.innerHTML = `<span class="kuas-label">Kuas Cepat:</span>
     <button type="button" class="kuas-btn k-off ${isLocked ? "active" : ""}" data-kuas="LOCK">🔒 Terkunci</button>
     <button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" data-kuas="">Mode Klik</button>` +
-    opts.map(o => `<button type="button" class="${btnCls(o)} ${kuasAktif === o ? "active" : ""}" data-kuas="${escAttr(o)}">${escAttr(o)}</button>`).join("");
+    opts.map(o => `<button type="button" class="${btnCls(o)} ${kuasAktif === o ? "active" : ""}" data-kuas="${escAttr(o)}">${escAttr(o)}</button>`).join("") +
+    `<button type="button" class="btn btn-xs" style="margin-left:auto" data-action="buka-log-edit">📝 Log Edit</button>`;
 
   $("wrapGridAdmin")?.classList.toggle("grid-paint-mode", Boolean(kuasAktif && kuasAktif !== "LOCK"));
 }
-
 function setKuasJadwal(code) {
   kuasAktif = code === undefined ? "LOCK" : code;
   if ($("gridMsg") && kuasAktif === "LOCK") {
