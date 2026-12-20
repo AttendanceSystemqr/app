@@ -63,7 +63,7 @@ function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
 
   if (box) box.classList.toggle("info-gagal", isJadwalGagal);
 
- if (isJadwalGagal) {
+  if (isJadwalGagal) {
     const status = (teks.split(":")[1] || "Off").trim();
     judul = ""; // judul di bawah dikosongkan
     badge = "Absen Gagal !!!"; // masuk ke dalam kapsul
@@ -1133,6 +1133,7 @@ window.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     tutupFoto(); tutupLogin(); tutupLoginCabang(); tutupNotifSukses(); tutupModalInfo();
+    if (typeof tutupModalLogEdit === "function") tutupModalLogEdit();
     if (typeof tutupEditAbsen === "function") tutupEditAbsen();
   }
 });
@@ -1202,6 +1203,7 @@ function bindAllEvents() {
   on("modalLogin", "click", e => { if (e.target.id === "modalLogin") tutupLogin(); });
   on("modalFoto", "click", e => { if (e.target.id === "modalFoto") tutupFoto(); });
   on("modalInfo", "click", e => { if (e.target.id === "modalInfo") tutupModalInfo(); });
+  on("modalLogEditJadwal", "click", e => { if (e.target.id === "modalLogEditJadwal") tutupModalLogEdit(); });
 
   // Event delegation untuk semua data-action & elemen dinamis
   document.addEventListener("click", e => {
@@ -1231,6 +1233,9 @@ function bindAllEvents() {
         case "simpan-wifi": return simpanWifiBaru();
         case "isi-default-bulan": return isiDefaultBulan();
         case "undo-default-bulan": return kembalikanJadwalSebelumnya();
+        case "buka-log-edit": return bukaModalLogEdit();
+        case "tutup-log-edit": return tutupModalLogEdit();
+        case "refresh-log-grid-admin": return muatLogHariIniDiJadwal();
         case "export-excel": return exportExcelRekapBulanan();
         case "toggle-pass": return togglePassVisibility(actEl.dataset.target, actEl);
         case "simpan-reset-password": return simpanKredensialCabang();
