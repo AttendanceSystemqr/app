@@ -166,13 +166,15 @@ async function muatDaftarWifiCabang() {
     }
   }
 }
-
 async function pakaiIpSekarangUntukWifi(wifiId) {
   if (!ipPublik) await ambilIp();
   if (!ipPublik) return setBox("wifiMsg", "IP publik belum terdeteksi. Klik Cek Ulang IP.", "err");
+  const w = daftarWifi.find(x => String(x.id) === String(wifiId));
+  const namaWifi = w?.wifi_name || "Wi-Fi ini";
+  const ipLama = w?.public_ip || "-";
+  if (!confirm(`Perbarui IP "${namaWifi}" dari ${ipLama} ke IP saat ini (${ipPublik})?`)) return;
   await updateIpWifiById(wifiId, ipPublik);
 }
-
 async function updateIpWifiById(wifiId, newIp) {
   const w = daftarWifi.find(x => String(x.id) === String(wifiId));
   if (!w) return setBox("wifiMsg", "Data Wi-Fi tidak ditemukan.", "err");
