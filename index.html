@@ -587,6 +587,25 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+    /* Desktop: tombol Log Edit mepet kanan */
+.btn-log-edit-kuas {
+  margin-left: auto;
+}
+/* HP: tombol Log Edit langsung di sebelah kanan CN */
+@media (max-width: 640px) {
+  .btn-log-edit-kuas {
+    margin-left: 0;
+  }
+}
+/* Kolom info IP & Cek Ulang IP di bawah + Tambah Wi-Fi */
+.wifi-ip-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
   </style>
 </head>
 <body>
@@ -846,6 +865,36 @@
           <div id="modeMsg" class="box" style="display:none"></div>
           <div class="tbl-wrap"><table><thead><tr><th>No</th><th>Logo</th><th>Mode</th><th>Aksi</th></tr></thead><tbody id="tbCabang"></tbody></table></div>
         </div>
+
+        <div class="card">
+          <div class="card-head wifi-list-head">
+            <div>
+              <h3 class="card-title">Daftar Wi-Fi</h3>
+              <div class="card-desc">Menampilkan Wi-Fi yang sedang digunakan (aktif) per cabang. Klik <b>Set IP Ini</b> pada baris Wi-Fi untuk memperbarui IP.</div>
+            </div>
+            <div class="wifi-list-actions">
+              <button type="button" class="btn btn-xs" data-action="refresh-jaringan-admin">Refresh</button>
+              <button type="button" class="btn btn-xs" data-action="buka-form-wifi">+ Tambah Wi-Fi</button>
+              <div class="wifi-ip-row">
+                <span class="ip-pill"><span class="ip-dot"></span>IP Publik: <span id="lblIpTerdeteksi">Mendeteksi...</span></span>
+                <button type="button" class="btn btn-xs" data-action="cek-ulang-ip">Cek Ulang IP</button>
+              </div>
+            </div>
+          </div>
+          <div id="wifiMsg" class="box" style="display:none"></div>
+          <div id="formTambahWifiBox" class="wifi-add-box" style="display:none">
+            <div class="flex-row" style="justify-content:space-between"><strong style="font-size:13px">Tambah Wi-Fi Baru</strong><button type="button" class="btn btn-xs" data-action="pakai-ip-saat-ini">Pakai IP Saat Ini</button></div>
+            <div class="wifi-add-grid">
+              <div><label>Cabang</label><select id="tambahWifiCabang"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option><option value="SKJ">SKJ-Malaysia (SKJ)</option></select></div>
+              <div><label>Nama Wi-Fi</label><input id="wifiNama" placeholder="Contoh: Basecamp MMBC" /></div>
+              <div><label>Nomor IP</label><input id="wifiIp" placeholder="Contoh: 125.167.191.37" /></div>
+            </div>
+            <div class="wifi-add-actions"><button type="button" class="btn" data-action="tutup-form-wifi">Batal</button><button type="button" class="btn" data-action="simpan-wifi">Simpan Wi-Fi</button></div>
+          </div>
+          <div id="tambahWifiMsg" class="box" style="display:none"></div>
+          <div class="tbl-wrap tbl-scroll-y" style="max-height:320px"><table><thead><tr><th>No</th><th>Cabang</th><th>Nama Wi-Fi</th><th>IP Publik</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbDaftarWifi"></tbody></table></div>
+        </div>
+      </div>
         <div class="card">
           <div class="card-head">
             <div><h3 class="card-title">Update IP Wi-Fi Kantor</h3><div class="card-desc">IP terdeteksi otomatis, pilih Wi-Fi lalu perbarui (otomatis menyegarkan daftar di bawah).</div></div>
@@ -891,7 +940,10 @@
 </div>
           </div>
           <div id="kuasToolbar" class="kuas-bar"></div>
-          <div id="gridMsg" class="box" style="display:none"></div>
+         <div class="jadwal-filter-row" style="margin-top:8px">
+            <input id="cariJadwalAdminInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf..." />
+            <span id="infoFilterJadwalAdmin" class="card-desc" style="margin:0"></span>
+          </div>
           <div id="wrapGridAdmin" class="tbl-wrap tbl-scroll-y" style="max-height:460px"><table><thead id="thGridAdmin"></thead><tbody id="tbGridAdmin"></tbody></table></div>
         </div>
 
