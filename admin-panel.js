@@ -138,16 +138,6 @@ async function muatDaftarWifiCabang() {
     const rows = r.ok ? await r.json() : [];
     daftarWifi = Array.isArray(rows) ? rows : [];
 
-    const sel = $("pilihWifiUpdate");
-    if (sel) {
-      sel.innerHTML = daftarWifi.length
-        ? daftarWifi.map(w => {
-            const bCode = kodeCabangDariId(w.branch_id) || "-";
-            return `<option value="${escAttr(w.id)}">${escAttr(w.wifi_name)} (${escAttr(bCode)}) — ${escAttr(w.public_ip)}</option>`;
-          }).join("")
-        : `<option value="">Belum ada daftar Wi-Fi</option>`;
-    }
-
     const tb = $("tbDaftarWifi");
     if (tb) {
       tb.innerHTML = daftarWifi.length
@@ -177,19 +167,9 @@ async function muatDaftarWifiCabang() {
   }
 }
 
-function onPilihWifiUpdate() {}
-
-async function perbaruiIpWifiTerpilih() {
-  const wifiId = $("pilihWifiUpdate")?.value;
-  if (!wifiId) return setBox("wifiMsg", "Pilih Wi-Fi terlebih dahulu.", "err");
-  if (!ipPublik) await ambilIp();
-  if (!ipPublik) return setBox("wifiMsg", "IP publik belum terdeteksi. Klik Cek Ulang IP.", "err");
-  await updateIpWifiById(wifiId, ipPublik);
-}
-
 async function pakaiIpSekarangUntukWifi(wifiId) {
   if (!ipPublik) await ambilIp();
-  if (!ipPublik) return setBox("wifiMsg", "IP publik belum terdeteksi.", "err");
+  if (!ipPublik) return setBox("wifiMsg", "IP publik belum terdeteksi. Klik Cek Ulang IP.", "err");
   await updateIpWifiById(wifiId, ipPublik);
 }
 
@@ -261,7 +241,7 @@ async function hapusWifiItem(wifiId, nama) {
 }
 
 /* =========================================================
-2. JADWAL BULANAN (ADMIN + MODE KUNCI + KUAS DRAG + AUTO SALDO + LOG HARI INI)
+2. JADWAL BULANAN (ADMIN + MODE KUNCI + KUAS DRAG + PENCARIAN NAMA + AUTO SALDO + LOG HARI INI)
    ========================================================= */
 const isCutiCode = c => String(c || "").trim().toUpperCase() === "CUTI";
 const isTabungCode = c => String(c || "").trim().toUpperCase() === "T";
@@ -331,6 +311,35 @@ function tutupModalLogEdit() {
   $("modalLogEditJadwal")?.classList.remove("open");
 }
 
+function filterBarisJadwalAdmin() {
+  const input = $("cariJadwalAdminInput");
+  const info = $("infoFilterJadwalAdmin");
+  const q = (input?.value || "").trim().toLowerCase();
+  const rows = document.querySelectorAll("#tbGridAdmin tr");
+  let tampil = 0;
+
+  rows.forEach(tr => {
+    const namaEl = tr.querySelector(".sticky-n");
+    if (!namaEl) {
+      tr.style.display = q ? "none" : "";
+      return;
+    }
+    const cocok = !q || namaEl.textContent.toLowerCase().includes(q);
+    tr.style.display = cocok ? "" : "none";
+    if (cocok) tampil++;
+  });
+
+  if (info) {
+    info.textContent = q ? `Menampilkan ${tampil} staf` : "";
+  }
+}
+
+document.addEventListener("input", e => {
+  if (e.target?.id === "cariJadwalAdminInput") {
+    filterBarisJadwalAdmin();
+  }
+});
+
 async function muatLogHariIniDiJadwal() {
   const tb = $("tbLogHariIniGrid");
   const lblTgl = $("lblTglLogGrid");
@@ -399,15 +408,13 @@ function renderKuasToolbar() {
     <button type="button" class="kuas-btn k-off ${isLocked ? "active" : ""}" data-kuas="LOCK">Terkunci</button>
     <button type="button" class="kuas-btn kuas-normal ${kuasAktif === "" ? "active" : ""}" data-kuas="">Mode Klik</button>` +
     opts.map(o => `<button type="button" class="${btnCls(o)} ${kuasAktif === o ? "active" : ""}" data-kuas="${escAttr(o)}">${escAttr(o)}</button>`).join("") +
-    `<button type="button" class="btn btn-xs" style="margin-left:auto" data-action="buka-log-edit">Log Edit</button>`;
+    `<button type="button" class="btn btn-xs btn-log-edit-kuas" data-action="buka-log-edit">Log Edit</button>`;
 
   $("wrapGridAdmin")?.classList.toggle("grid-paint-mode", Boolean(kuasAktif && kuasAktif !== "LOCK"));
 }
+
 function setKuasJadwal(code) {
   kuasAktif = code === undefined ? "LOCK" : code;
-  if ($("gridMsg") && kuasAktif === "LOCK") {
-    $("gridMsg").style.display = "none";
-  }
   renderKuasToolbar();
 }
 
@@ -423,6 +430,7 @@ async function onFilterGridAdminChange() {
   if ($("thGridAdmin")) $("thGridAdmin").innerHTML = h;
   if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${data.days + 5}"><span class="pill p-s">Belum ada staf aktif di cabang ${escAttr(bCode)}.</span></td></tr>`;
 
+  filterBarisJadwalAdmin();
   await muatLogHariIniDiJadwal();
 }
 
@@ -443,7 +451,7 @@ function getNamaStafById(staffId) {
 
 async function klikSel(staffId, workDate, currentCode) {
   if (kuasAktif === "LOCK") {
-    return setBox("gridMsg", "Jadwal sedang terkunci 🔒. Klik 'Mode Klik' atau pilih kuas untuk mengedit.", "err");
+    return alert("Jadwal sedang terkunci. Klik 'Mode Klik' atau pilih kuas untuk mengedit.");
   }
   if (kuasAktif) return;
   const bCode = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
@@ -451,7 +459,7 @@ async function klikSel(staffId, workDate, currentCode) {
   const idx = opts.findIndex(x => x.toUpperCase() === String(currentCode || "").toUpperCase());
   const next = opts[(idx + 1) % opts.length];
   const ok = await simpanSelJadwal(staffId, workDate, next);
-  if (!ok) return setBox("gridMsg", "Gagal menyimpan perubahan jadwal.", "err");
+  if (!ok) return alert("Gagal menyimpan perubahan jadwal.");
 
   await sesuaikanSaldoStaf(staffId, currentCode, next);
 
@@ -491,7 +499,6 @@ document.addEventListener("mouseup", async () => {
   if (!items.length || isSavingGrid) return;
 
   isSavingGrid = true;
-  setBox("gridMsg", `Menyimpan ${items.length} perubahan kuas...`);
   try {
     const r = await api("schedules?on_conflict=staff_id,work_date", {
       method: "POST",
@@ -499,7 +506,7 @@ document.addEventListener("mouseup", async () => {
       body: JSON.stringify(items)
     });
     if (!r.ok) {
-      setBox("gridMsg", "Gagal menyimpan perubahan kuas ke database.", "err");
+      alert("Gagal menyimpan perubahan kuas ke database.");
     } else {
       for (const it of items) {
         const sid = normStaffId(it.staff_id);
@@ -509,7 +516,6 @@ document.addEventListener("mouseup", async () => {
       }
       const detailLog = items.map(it => `${getNamaStafById(it.staff_id)} · ${it.work_date}`).join(", ");
       const detailRingkas = detailLog.length > 120 ? detailLog.slice(0, 120) + "..." : detailLog;
-      setBox("gridMsg", `${items.length} sel berhasil diubah ke "${items[0].shift_code}".`, "ok");
       catatAuditJadwal(`Kuas ${items.length} sel -> ${items[0].shift_code} (${detailRingkas})`);
       await onFilterGridAdminChange();
     }
@@ -524,7 +530,7 @@ async function isiDefaultBulan() {
   if (!confirm(`Isi jadwal default sebulan penuh (${namaBulanYm(ym)}) untuk cabang ${bCode}?`)) return;
 
   const { y, m, days, staff, map } = gridAdminCache;
-  if (!staff?.length) return setBox("gridMsg", "Tidak ada staf aktif untuk diisi.", "err");
+  if (!staff?.length) return alert("Tidak ada staf aktif untuk diisi.");
 
   backupJadwalBulan = { branch: bCode, ym, rows: [] };
   const payload = [];
@@ -544,32 +550,29 @@ async function isiDefaultBulan() {
     }
   });
 
-  setBox("gridMsg", "Menyimpan jadwal default...");
   const r = await api("schedules?on_conflict=staff_id,work_date", {
     method: "POST",
     headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
     body: JSON.stringify(payload)
   });
 
-  if (!r.ok) return setBox("gridMsg", "Gagal mengisi jadwal default.", "err");
+  if (!r.ok) return alert("Gagal mengisi jadwal default.");
   if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "inline-flex";
-  setBox("gridMsg", `Jadwal default ${namaBulanYm(ym)} (${bCode}) berhasil disimpan.`, "ok");
   catatAuditJadwal(`Isi default ${namaBulanYm(ym)} (${bCode})`);
   await onFilterGridAdminChange();
 }
 
 async function kembalikanJadwalSebelumnya() {
   if (!backupJadwalBulan?.rows?.length) {
-    return setBox("gridMsg", "Tidak ada data backup sebelumnya untuk dikembalikan.", "err");
+    return alert("Tidak ada data backup sebelumnya untuk dikembalikan.");
   }
   const r = await api("schedules?on_conflict=staff_id,work_date", {
     method: "POST",
     headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
     body: JSON.stringify(backupJadwalBulan.rows)
   });
-  if (!r.ok) return setBox("gridMsg", "Gagal mengembalikan jadwal sebelumnya.", "err");
+  if (!r.ok) return alert("Gagal mengembalikan jadwal sebelumnya.");
   if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "none";
-  setBox("gridMsg", "Jadwal berhasil dikembalikan ke kondisi sebelumnya.", "ok");
   backupJadwalBulan = null;
   await onFilterGridAdminChange();
 }
