@@ -982,7 +982,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
   let h = `<tr>
     <th class="sticky-no">No</th>
     <th class="sticky-n">Nama</th>
-    ${isSkj ? "" : `<th>Sisa Cuti</th><th>Jml Telat</th><th>Uang Makan</th>`}`;
+    ${isSkj ? "" : `<th class="col-compact">Sisa<br>Cuti</th><th class="col-compact">Jml<br>Telat</th><th>Uang Makan</th>`}`;
 
   for (let d = 1; d <= days; d++) {
     const dt = new Date(y, m - 1, d);
@@ -990,8 +990,8 @@ function renderGridHtml(data, editable, bCode, filterNama) {
     const dn = dayNames[dow];
     const isWknd = dow === 0 || dow === 6;
     const isSeninSep = d > 1 && dow === 1;
-    const thCls = [isWknd ? "wknd" : "", isSeninSep ? "wk-sep" : ""].filter(Boolean).join(" ");
-    h += `<th class="${thCls}">${d}<br><span style="font-size:9px;font-weight:500">${dn}</span></th>`;
+    const thCls = ["col-day", isWknd ? "wknd" : "", isSeninSep ? "wk-sep" : ""].filter(Boolean).join(" ");
+    h += `<th class="${thCls}">${d}<br><span style="font-size:8.5px;font-weight:500">${dn}</span></th>`;
   }
   h += `</tr>`;
 
@@ -1008,7 +1008,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
     for (let d = 1; d <= days; d++) {
       const dt = new Date(y, m - 1, d);
       const isSeninSep = d > 1 && dt.getDay() === 1;
-      const tdCls = isSeninSep ? `class="wk-sep"` : "";
+      const tdCls = ["col-day", isSeninSep ? "wk-sep" : ""].filter(Boolean).join(" ");
 
       const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const code = rowMap[tgl] || "-";
@@ -1020,11 +1020,11 @@ function renderGridHtml(data, editable, bCode, filterNama) {
 
       const cls = getShiftPillClass(code);
       if (editable) {
-        cells += `<td ${tdCls} data-grid-cell="1" data-staff-id="${escAttr(s.id)}" data-work-date="${tgl}" data-code="${escAttr(code)}">
+        cells += `<td class="${tdCls}" data-grid-cell="1" data-staff-id="${escAttr(s.id)}" data-work-date="${tgl}" data-code="${escAttr(code)}">
           <span class="pill ${cls}">${escAttr(code)}</span>
         </td>`;
       } else {
-        cells += `<td ${tdCls}><span class="pill ${cls}">${escAttr(code)}</span></td>`;
+        cells += `<td class="${tdCls}"><span class="pill ${cls}">${escAttr(code)}</span></td>`;
       }
     }
 
@@ -1035,8 +1035,8 @@ function renderGridHtml(data, editable, bCode, filterNama) {
       <td class="sticky-no">${idx + 1}</td>
       <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
       ${isSkj ? "" : `
-        <td><span class="pill p-s">${sisaCuti} hr</span></td>
-        <td><span class="pill p-s">${totalTelat}x</span></td>
+        <td class="col-compact"><span class="pill p-s">${sisaCuti}</span></td>
+        <td class="col-compact"><span class="pill p-s">${totalTelat}</span></td>
         <td><span class="pill p-s">${escAttr(rp(uangMakan))}</span></td>
       `}
       ${cells}
@@ -1045,7 +1045,6 @@ function renderGridHtml(data, editable, bCode, filterNama) {
 
   return { h, body, count: list.length };
 }
-
 function filterBarisJadwalStaf() {
   if (!stafGridDataCache) return;
   const q = ($("cariJadwalStafInput")?.value || "").trim();
