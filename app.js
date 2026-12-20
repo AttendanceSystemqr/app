@@ -59,7 +59,7 @@ function ucapkanSuaraGagal() {
 function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
   let teks = String(pesan || "Terjadi kesalahan.").trim();
   const box = document.querySelector("#modalInfo .modal-box");
-  const isJadwalGagal = /status jadwal kamu hari ini:\s*(cuti|off|libur)/i.test(teks);
+  const isJadwalGagal = /status jadwal kamu di Absensi hari ini:\s*(cuti|off|libur)/i.test(teks);
 
   if (box) box.classList.toggle("info-gagal", isJadwalGagal);
 
