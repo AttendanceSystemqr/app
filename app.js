@@ -16,11 +16,11 @@ const hPost = { ...hGet, "Content-Type": "application/json" };
 
 const ADMIN_MENU_META = {
   Jaringan: { title: "Jaringan & IP", desc: "Atur mode akses jaringan & perbarui IP Wi-Fi aktif (IP kantor / publik), ." },
-  Jadwal: { title: "Jadwal Bulanan", desc: "Update Cuti & Libur Staff." },
+  Jadwal: { title: "Jadwal Bulanan", desc: "Update Cuti, Libur Staff & Absensi Hari ini." },
   Rekap: { title: "Rekap & Jam Kerja", desc: "Lihat rekap bulanan per staf, rincian absen masuk & pulang, dan export Excel." },
   Akses: { title: "Reset Password", desc: "Atur atau reset username dan password login pada tabel app_users." },
-  Qr: { title: "QR Code & Barcode", desc: "Tampilkan atau cetak QR Code & Barcode staf aktif." },
-  Storage: { title: "Alarm Storage", desc: "Pantau persentase sisa penyimpanan foto selfie (bucket selfie-absensi) dan database Supabase." }
+  Qr: { title: "QR Code", desc: "Tampilkan atau cetak QR Code staf aktif." },
+  Storage: { title: "Alarm Storage", desc: "Pantau persentase sisa penyimpanan (bucket selfie-absensi) dan database Supabase." }
 };
 
 let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
