@@ -540,7 +540,7 @@ function perbaruiBadgeCabang() {
   ["MMBC-BGR","SKJ","MMBC-PDG"].forEach(code => {
     const el = $(`statusCache-${code}`); if (!el) return;
     const ok = punyaAksesCabang(code);
-    el.textContent = ok ? "🔓 Login Aktif" : "🔒 Perlu Login";
+    el.textContent = ok ? "Login Aktif" : "Perlu Login";
     el.className = "badge-lock" + (ok ? " badge-open" : "");
   });
 }
