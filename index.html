@@ -541,6 +541,21 @@
   text-align: center;
   line-height: 1.25;
 }
+    /* Highlight kolom tanggal hari ini (transparan lembut) */
+#thGridAdmin th.th-today,
+#thGridStaf th.th-today {
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.25) 0%, rgba(147, 197, 253, 0.45) 100%) !important;
+  color: #0f296b !important;
+  border-left: 1.5px solid rgba(29, 78, 216, 0.5) !important;
+  border-right: 1.5px solid rgba(29, 78, 216, 0.5) !important;
+}
+
+#tbGridAdmin td.td-today,
+#tbGridStaf td.td-today {
+  background-color: rgba(59, 130, 246, 0.09) !important;
+  border-left: 1.5px solid rgba(29, 78, 216, 0.35) !important;
+  border-right: 1.5px solid rgba(29, 78, 216, 0.35) !important;
+}
   </style>
 </head>
 <body>
