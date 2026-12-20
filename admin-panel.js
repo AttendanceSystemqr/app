@@ -118,7 +118,6 @@ async function bukaMenuAdmin(menuKey) {
     await muatStatusStorage();
   }
 }
-
 async function togglePublik(bCode, nextAllowPublic) {
   const res = await rpcAdmin("admin_toggle_branch_public", {
     p_branch_code: bCode,
