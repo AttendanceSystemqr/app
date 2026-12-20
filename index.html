@@ -506,6 +506,41 @@
     .audit-item{padding:4px 0;border-bottom:1px dashed #e2e8f0}
     .audit-item:last-child{border-bottom:none}
     @media print{.no-print,.topbar,.subbar,.site-footer{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
+    /* ======================================================
+   RAMPINGKAN TABEL JADWAL (SISA CUTI, JML TELAT & S1/S2)
+   ====================================================== */
+#thGridAdmin th.col-compact,
+#tbGridAdmin td.col-compact,
+#thGridStaf th.col-compact,
+#tbGridStaf td.col-compact {
+  min-width: 38px;
+  max-width: 44px;
+  padding: 4px 3px;
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+
+#thGridAdmin th.col-day,
+#tbGridAdmin td.col-day,
+#thGridStaf th.col-day,
+#tbGridStaf td.col-day {
+  min-width: 32px;
+  width: 32px;
+  padding: 4px 2px;
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+
+#tbGridAdmin td.col-compact .pill,
+#tbGridStaf td.col-compact .pill,
+#tbGridAdmin td.col-day .pill,
+#tbGridStaf td.col-day .pill {
+  padding: 1px 4px;
+  font-size: 10px;
+  min-width: 22px;
+  text-align: center;
+  line-height: 1.25;
+}
   </style>
 </head>
 <body>
