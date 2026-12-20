@@ -52,10 +52,7 @@ function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
   if ($("infoModalPesan")) $("infoModalPesan").textContent = teks;
   $("modalInfo")?.classList.add("open");
 }
-
 const tutupModalInfo = () => $("modalInfo")?.classList.remove("open");
-
-const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const escAttr = s => String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
