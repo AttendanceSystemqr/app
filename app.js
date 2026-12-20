@@ -704,8 +704,14 @@ async function refreshJaringanCabang() {
   ipPublik = "";
   await ambilIp();
   if (cabang) await muatInfoWifiCabang(cabang);
-}
 
+  // Ikut refresh tabel sesuai tab yang sedang dibuka (ringan & tidak mubazir)
+  if ($("p-Jadwal")?.classList.contains("active")) {
+    await muatGridStaf();
+  } else if ($("p-Rekap")?.classList.contains("active")) {
+    await muatRekapStaf();
+  }
+}
 async function muatCabang() {
   try {
     const r = await api("branches?select=id,code,name,allow_public_ip&order=code.asc");
