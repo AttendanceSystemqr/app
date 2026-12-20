@@ -1182,8 +1182,6 @@ function bindAllEvents() {
   on("admCard-Qr", "click", () => bukaMenuAdmin("Qr"));
   on("admCard-Storage", "click", () => bukaMenuAdmin("Storage"));
 
-  // Admin: Jaringan, Jadwal, Rekap, Akses, QR
-  on("pilihWifiUpdate", "change", () => onPilihWifiUpdate());
   on("gridCabang", "change", () => onFilterGridAdminChange());
   on("blnAdminSelect", "change", () => onFilterGridAdminChange());
   on("fCabang", "change", () => muatRekapAdmin());
@@ -1226,7 +1224,6 @@ function bindAllEvents() {
         case "ke-menu-admin": return kembaliKeMenuAdmin();
         case "refresh-jaringan-admin": return Promise.all([muatCabang(), muatDaftarWifiCabang()]);
         case "cek-ulang-ip": return refreshIpTerdeteksi();
-        case "perbarui-ip-wifi": return perbaruiIpWifiTerpilih();
         case "buka-form-wifi": return toggleFormTambahWifi(true);
         case "pakai-ip-saat-ini": return pakaiIpSekarangKeForm();
         case "tutup-form-wifi": return toggleFormTambahWifi(false);
