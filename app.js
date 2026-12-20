@@ -59,7 +59,7 @@ function ucapkanSuaraGagal() {
 function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
   let teks = String(pesan || "Terjadi kesalahan.").trim();
   const box = document.querySelector("#modalInfo .modal-box");
-  const isJadwalGagal = /status jadwal hari ini:\s*(cuti|off|libur)/i.test(teks);
+  const isJadwalGagal = /status jadwal kamu hari ini:\s*(cuti|off|libur)/i.test(teks);
 
   if (box) box.classList.toggle("info-gagal", isJadwalGagal);
 
@@ -69,7 +69,7 @@ function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
     badge = "Absen Gagal !!!"; // masuk ke dalam kapsul
     if ($("infoModalPesan")) {
       $("infoModalPesan").innerHTML =
-        `<div class="status-gagal-tebal">Status jadwal hari ini adalah</div>` +
+        `<div class="status-gagal-tebal">Status jadwal kamu hari ini adalah</div>` +
         `<span class="status-gagal-nilai">${escAttr(status)}</span>` +
         `<div style="margin-top:10px;font-size:12.5px;color:#334155">Silakan info admin untuk penyesuaian jadwal atau jika ada kekeliruan.</div>`;
     }
