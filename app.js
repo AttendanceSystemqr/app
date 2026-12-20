@@ -25,7 +25,7 @@ const ADMIN_MENU_META = {
 
 let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
 let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
-let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{}}, editTarget=null;
+let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{},hadirSet:new Set()}, editTarget=null;
 let backupJadwalBulan=null, isSavingGrid=false, kuasAktif="LOCK", isDraggingKuas=false, pendingPaintMap={};
 let rekapBulanCache={cabang:"MMBC-BGR",ym:"",labelBln:"",isSkj:false,tarif:0,staffSummary:[],absenRows:[]};
 let lastAnnouncementJenis="masuk", stafGridDataCache=null;
@@ -65,8 +65,8 @@ function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
 
   if (isJadwalGagal) {
     const status = (teks.split(":")[1] || "Off").trim();
-    judul = ""; // judul di bawah dikosongkan
-    badge = "Absen Gagal !!!"; // masuk ke dalam kapsul
+    judul = "";
+    badge = "Absen Gagal !!!";
     if ($("infoModalPesan")) {
       $("infoModalPesan").innerHTML =
         `<div class="status-gagal-tebal">Status jadwal kamu hari ini adalah</div>` +
@@ -208,8 +208,8 @@ function buatTokenAcakAman() {
 const getShiftOptionsByBranch = bCode => {
   const b = String(bCode || "MMBC-BGR").toUpperCase();
   if (b === "SKJ") return ["Off", "Cuti", "On", "T", "TLT", "CD", "CL", "CN"];
-  if (b === "MMBC-PDG") return ["Off", "Cuti", "S1", "S2", "M", "L", "T", "TLT", "CD", "CL", "CN","A"];
-  return ["Off", "Cuti", "S1", "S2", "S3", "M", "L", "T", "TLT", "CD", "CL", "CN","A"];
+  if (b === "MMBC-PDG") return ["Off", "Cuti", "S1", "S2", "M", "L", "T", "TLT", "CD", "CL", "CN", "A"];
+  return ["Off", "Cuti", "S1", "S2", "S3", "M", "L", "T", "TLT", "CD", "CL", "CN", "A"];
 };
 
 const getShiftPillClass = codeVal => {
@@ -706,7 +706,6 @@ async function refreshJaringanCabang() {
   await ambilIp();
   if (cabang) await muatInfoWifiCabang(cabang);
 
-  // Ikut refresh tabel sesuai tab yang sedang dibuka (ringan & tidak mubazir)
   if ($("p-Jadwal")?.classList.contains("active")) {
     await muatGridStaf();
   } else if ($("p-Rekap")?.classList.contains("active")) {
@@ -906,8 +905,8 @@ async function kirimMasuk() {
   const btn = $("btnAbsenSelesai"); btn.disabled = true; btn.textContent = "Mengirim...";
   try {
     const folderCabang = cabang || (qrKode.startsWith("PDG") ? "MMBC-PDG" : qrKode.startsWith("SKJ") ? "SKJ" : "MMBC-BGR");
-const path = `${folderCabang}/${tglWib()}/${qrKode}.jpg`;
-const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method: "POST", headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobFoto });
+    const path = `${folderCabang}/${tglWib()}/${qrKode}.jpg`;
+    const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method: "POST", headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobFoto });
     if (!up.ok) return alert("Gagal upload foto selfie.");
     const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
     const j = await panggilRpcPublik("proses_absen_masuk", { p_branch_code: cabang, p_staff_code: qrKode, p_location_note: getLokasiAktif(), p_selfie_url: url, p_client_ip: ipKirim });
@@ -1025,9 +1024,16 @@ async function ambilGrid(bCode, ym) {
     const tabungLiburPeriode = {};
     const telatKuasPeriode = {};
     const staffIdToCode = {};
+    const codeToStaffId = {};
     const dbLogMap = {};
 
-    (st || []).forEach(s => { staffIdToCode[normStaffId(s.id)] = normCode(s.staff_code); });
+    (st || []).forEach(s => {
+      const sid = normStaffId(s.id);
+      const kd = normCode(s.staff_code);
+      staffIdToCode[sid] = kd;
+      codeToStaffId[kd] = sid;
+    });
+
     (lg || []).forEach(l => {
       const kd = staffIdToCode[normStaffId(l.staff_id)];
       if (kd) dbLogMap[`${kd}_${toYmd(l.attendance_date)}`] = l;
@@ -1049,10 +1055,10 @@ async function ambilGrid(bCode, ym) {
       if (up === "CUTI") cutiTerpakaiPeriode[sid] = (cutiTerpakaiPeriode[sid] || 0) + 1;
       else if (up === "T") tabungLiburPeriode[sid] = (tabungLiburPeriode[sid] || 0) + 1;
       else if (up === "TLT") telatKuasPeriode[sid] = (telatKuasPeriode[sid] || 0) + 1;
-      // CD, CN, CL diabaikan
+      // A, CD, CN, CL diabaikan (netral)
     });
 
-    const telat = {}, hadir = {};
+    const telat = {}, hadir = {}, hadirSet = new Set();
     (rk || []).forEach(x => {
       const kd = normCode(x.id_staf || x.staff_code);
       const tg = toYmd(x.tanggal);
@@ -1063,7 +1069,11 @@ async function ambilGrid(bCode, ym) {
       const statusMode = kor?.status_mode || dbLog?.status_mode || (dbLog && dbLog.is_late === false && /terlambat|telat/i.test(String(x.status_shift || "")) ? "tidak_terlambat" : "asli");
       const isLate = statusMode === "tidak_terlambat" ? false : (String(rawStatus || "").toLowerCase().includes("terlambat") || String(rawStatus || "").toUpperCase().includes("TLT"));
       if (isLate && tg >= cutiStart) telat[kd] = (telat[kd] || 0) + 1;
-      if (x.jam_masuk) hadir[kd] = (hadir[kd] || 0) + 1;
+      if (x.jam_masuk) {
+        hadir[kd] = (hadir[kd] || 0) + 1;
+        const sidMatch = codeToStaffId[kd];
+        if (sidMatch) hadirSet.add(`${sidMatch}|${tg}`);
+      }
     });
 
     return {
@@ -1075,7 +1085,8 @@ async function ambilGrid(bCode, ym) {
       telatKuasPeriode,
       periodeStartYear: periodeOkt.startYear,
       telat,
-      hadir
+      hadir,
+      hadirSet
     };
   } catch {
     return {
@@ -1087,17 +1098,20 @@ async function ambilGrid(bCode, ym) {
       telatKuasPeriode: {},
       periodeStartYear: 2026,
       telat: {},
-      hadir: {}
+      hadir: {},
+      hadirSet: new Set()
     };
   }
 }
 
 function renderGridHtml(data, editable, bCode, filterNama) {
-  const { y, m, days, staff, map, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {}, telatKuasPeriode = {} } = data;
+  const { y, m, days, staff, map, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {}, telatKuasPeriode = {}, hadirSet } = data;
+  const cekHadir = hadirSet instanceof Set ? hadirSet : new Set();
   const q = String(filterNama || "").trim().toLowerCase();
   const list = q ? staff.filter(s => String(s.full_name || "").toLowerCase().includes(q)) : staff;
   const isSkj = isSkjCode(bCode);
   const hariIni = tglWib();
+  const KODE_MASUK = ["S1", "S2", "S3", "M", "T", "TP", "TLT", "L"];
 
   const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
   let h = `<tr>
@@ -1130,23 +1144,28 @@ function renderGridHtml(data, editable, bCode, filterNama) {
       const isSeninSep = d > 1 && dt.getDay() === 1;
       const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const isToday = tgl === hariIni;
-      const tdCls = ["col-day", isSeninSep ? "wk-sep" : "", isToday ? "td-today" : ""].filter(Boolean).join(" ");
 
       const code = rowMap[tgl] || "-";
       const up = String(code).trim().toUpperCase();
+      const wajibMasuk = KODE_MASUK.includes(up);
 
-      // Uang makan: dihitung khusus bulan yang sedang ditampilkan
-      if (!isSkj && ["S1", "S2", "S3", "M", "T", "TP", "TLT", "L"].includes(up)) {
+      // Uang makan: A (Alfa), Off, Cuti, CD, CN, CL tidak dihitung
+      if (!isSkj && wajibMasuk) {
         jmlMasuk += 1;
       }
 
+      // Indikator peringatan (! merah): jadwal wajib masuk & tanggal <= hari ini tapi tidak ada scan QR
+      const tidakAdaScan = cekHadir.size > 0 && wajibMasuk && tgl <= hariIni && !cekHadir.has(`${sid}|${tgl}`);
+      const tdCls = ["col-day", isSeninSep ? "wk-sep" : "", isToday ? "td-today" : "", tidakAdaScan ? "cell-no-scan" : ""].filter(Boolean).join(" ");
+      const titleWarn = tidakAdaScan ? ` title="Jadwal ${escAttr(code)} tapi belum ada scan QR absen masuk"` : "";
+
       const cls = getShiftPillClass(code);
       if (editable) {
-        cells += `<td class="${tdCls}" data-grid-cell="1" data-staff-id="${escAttr(s.id)}" data-work-date="${tgl}" data-code="${escAttr(code)}">
+        cells += `<td class="${tdCls}"${titleWarn} data-grid-cell="1" data-staff-id="${escAttr(s.id)}" data-work-date="${tgl}" data-code="${escAttr(code)}">
           <span class="pill ${cls}">${escAttr(code)}</span>
         </td>`;
       } else {
-        cells += `<td class="${tdCls}"><span class="pill ${cls}">${escAttr(code)}</span></td>`;
+        cells += `<td class="${tdCls}"${titleWarn}><span class="pill ${cls}">${escAttr(code)}</span></td>`;
       }
     }
 
