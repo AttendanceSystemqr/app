@@ -118,12 +118,8 @@ async function bukaMenuAdmin(menuKey) {
     await muatStatusStorage();
   }
 }
-
-/* =========================================================
-1. JARINGAN & IP
-   ========================================================= */
 async function togglePublik(bCode, nextAllowPublic) {
-  const res = await rpcAdmin("admin_toggle_public_ip", {
+  const res = await rpcAdmin("admin_toggle_branch_public", {
     p_branch_code: bCode,
     p_allow_public_ip: Boolean(nextAllowPublic)
   });
@@ -133,7 +129,6 @@ async function togglePublik(bCode, nextAllowPublic) {
   setBox("modeMsg", `Mode ${bCode} berhasil diubah ke ${nextAllowPublic ? "Mode Publik" : "Kunci IP Kantor"}.`, "ok");
   await muatCabang();
 }
-
 async function muatDaftarWifiCabang() {
   try {
     if (!Object.keys(mapCabang).length) await muatCabang();
@@ -200,23 +195,17 @@ async function updateIpWifiById(wifiId, newIp) {
   const w = daftarWifi.find(x => String(x.id) === String(wifiId));
   if (!w) return setBox("wifiMsg", "Data Wi-Fi tidak ditemukan.", "err");
 
-  const bCode = kodeCabangDariId(w.branch_id) || "MMBC-BGR";
-  const res = await panggilRpcPublik("rpc_simpan_wifi", {
-    p_actor_username: getPelakuEdit(),
-    p_id: Number(w.id),
-    p_branch_code: bCode,
+  const res = await rpcAdmin("admin_upsert_office_network", {
+    p_id: w.id,
+    p_branch_id: w.branch_id,
     p_wifi_name: w.wifi_name,
-    p_ip_address: newIp,
+    p_public_ip: newIp,
     p_is_active: w.is_active !== false
   });
-
-  if (res?.ok === false || res?.status === false) {
-    return setBox("wifiMsg", res?.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
-  }
+  if (res?.ok === false) return setBox("wifiMsg", res.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
   setBox("wifiMsg", `IP Wi-Fi "${w.wifi_name}" berhasil diperbarui menjadi ${newIp}.`, "ok");
   await muatDaftarWifiCabang();
 }
-
 function toggleFormTambahWifi(forceState) {
   const box = $("formTambahWifiBox");
   if (!box) return;
@@ -238,18 +227,18 @@ async function simpanWifiBaru() {
   const ip = ($("wifiIp")?.value || "").trim();
   if (!nama || !ip) return setBox("tambahWifiMsg", "Nama Wi-Fi dan Nomor IP wajib diisi.", "err");
 
-  const res = await panggilRpcPublik("rpc_simpan_wifi", {
-    p_actor_username: getPelakuEdit(),
+  if (!mapCabang[bCode]?.id) await muatCabang();
+  const branchId = mapCabang[bCode]?.id;
+  if (!branchId) return setBox("tambahWifiMsg", `Branch ID untuk ${bCode} tidak ditemukan.`, "err");
+
+  const res = await rpcAdmin("admin_upsert_office_network", {
     p_id: null,
-    p_branch_code: bCode,
+    p_branch_id: branchId,
     p_wifi_name: nama,
-    p_ip_address: ip,
+    p_public_ip: ip,
     p_is_active: true
   });
-
-  if (res?.ok === false || res?.status === false) {
-    return setBox("tambahWifiMsg", res?.pesan || "Gagal menambah Wi-Fi baru.", "err");
-  }
+  if (res?.ok === false) return setBox("tambahWifiMsg", res.pesan || "Gagal menambah Wi-Fi baru.", "err");
 
   setBox("tambahWifiMsg", `Wi-Fi "${nama}" (${ip}) berhasil ditambahkan.`, "ok");
   if ($("wifiNama")) $("wifiNama").value = "";
@@ -259,15 +248,10 @@ async function simpanWifiBaru() {
 }
 async function hapusWifiItem(wifiId, nama) {
   if (!confirm(`Hapus Wi-Fi "${nama || wifiId}"?`)) return;
-
-  const res = await panggilRpcPublik("rpc_hapus_wifi", {
-    p_actor_username: getPelakuEdit(),
-    p_id: Number(wifiId)
+  const res = await rpcAdmin("admin_delete_office_network", {
+    p_id: wifiId
   });
-
-  if (res?.ok === false || res?.status === false) {
-    return setBox("wifiMsg", res?.pesan || "Gagal menghapus Wi-Fi.", "err");
-  }
+  if (res?.ok === false) return setBox("wifiMsg", res.pesan || "Gagal menghapus Wi-Fi.", "err");
   setBox("wifiMsg", `Wi-Fi "${nama}" berhasil dihapus.`, "ok");
   await muatDaftarWifiCabang();
 }
@@ -767,19 +751,16 @@ async function simpanKredensialCabang() {
   const p = $("aksesPassInput")?.value || "";
   if (!u) return setBox("aksesMsg", "Username wajib diisi.", "err");
 
-  const res = await rpcAdmin("admin_set_branch_credentials", {
-    p_branch_code: bCode,
-    p_new_username: u,
-    p_new_password: p
+  const res = await rpcAdmin("simpan_user_app", {
+    p_username: u,
+    p_password: p,
+    p_role: "branch",
+    p_branch_code: bCode
   });
   if (res?.ok === false) return setBox("aksesMsg", res.pesan || "Gagal menyimpan kredensial.", "err");
   setBox("aksesMsg", `Kredensial cabang ${bCode} berhasil diperbarui.`, "ok");
   if ($("aksesPassInput")) $("aksesPassInput").value = "";
 }
-
-/* =========================================================
-5. QR CODE & BARCODE
-   ========================================================= */
 async function buatQrCabang() {
   const bCode = $("qrCabang")?.value || "MMBC-BGR";
   if ($("qrAdminLogoBadge")) $("qrAdminLogoBadge").innerHTML = renderBranchLogoBadge(bCode);
