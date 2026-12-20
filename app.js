@@ -208,13 +208,14 @@ function buatTokenAcakAman() {
 const getShiftOptionsByBranch = bCode => {
   const b = String(bCode || "MMBC-BGR").toUpperCase();
   if (b === "SKJ") return ["Off", "Cuti", "On", "T", "TLT", "CD", "CL", "CN"];
-  if (b === "MMBC-PDG") return ["Off", "Cuti", "S1", "S2", "M", "L", "T", "TLT", "CD", "CL", "CN"];
-  return ["Off", "Cuti", "S1", "S2", "S3", "M", "L", "T", "TLT", "CD", "CL", "CN"];
+  if (b === "MMBC-PDG") return ["Off", "Cuti", "S1", "S2", "M", "L", "T", "TLT", "CD", "CL", "CN","A"];
+  return ["Off", "Cuti", "S1", "S2", "S3", "M", "L", "T", "TLT", "CD", "CL", "CN","A"];
 };
 
 const getShiftPillClass = codeVal => {
   const up = String(codeVal || "").trim().toUpperCase();
   if (up === "OFF" || up === "TLT") return "p-off";
+  if (up === "A") return "p-alfa";
   if (up === "CUTI" || up === "CN") return "p-cuti";
   if (up === "M") return "p-m";
   if (up === "L") return "p-l";
