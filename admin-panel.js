@@ -240,14 +240,6 @@ async function hapusWifiItem(wifiId, nama) {
   setBox("wifiMsg", `Wi-Fi "${nama}" berhasil dihapus.`, "ok");
   await muatDaftarWifiCabang();
 }
-
-/* =========================================================
-2. JADWAL BULANAN (ADMIN + MODE KUNCI + KUAS DRAG + PENCARIAN NAMA + AUTO SALDO + LOG HARI INI)
-   ========================================================= */
-const isCutiCode = c => String(c || "").trim().toUpperCase() === "CUTI";
-const isTabungCode = c => String(c || "").trim().toUpperCase() === "T";
-const isTelatCode = c => String(c || "").trim().toUpperCase() === "TLT";
-
 function fmtTanggalLogIndo(ymd) {
   const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return String(ymd || "");
@@ -438,9 +430,6 @@ async function klikSel(staffId, workDate, currentCode) {
   const next = opts[(idx + 1) % opts.length];
   const ok = await simpanSelJadwal(staffId, workDate, next);
   if (!ok) return alert("Gagal menyimpan perubahan jadwal.");
-
-  await sesuaikanSaldoStaf(staffId, currentCode, next);
-
   const sid = normStaffId(staffId);
   (gridAdminCache.map[sid] ||= {})[workDate] = next;
   catatAuditJadwal(`${getNamaStafById(staffId)} · ${workDate} diubah ke ${next}`);
