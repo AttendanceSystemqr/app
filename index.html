@@ -606,6 +606,36 @@
   flex-wrap: wrap;
   margin-top: 2px;
 }
+    /* Warna kapsul A (Alfa / Mangkir) & tombol kuas A */
+.pill.p-alfa {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #ef4444;
+  font-weight: 800;
+}
+.kuas-btn.k-alfa.active {
+  background: linear-gradient(180deg, #fecaca 0%, #fca5a5 100%);
+  color: #7f1d1d;
+  border-color: #ef4444;
+}
+
+/* Tanda peringatan (! merah) jika jadwal masuk tapi belum ada scan QR */
+td.cell-no-scan {
+  position: relative;
+  outline: 1.5px solid #ef4444 !important;
+  outline-offset: -2px;
+  background-color: rgba(239, 68, 68, 0.08) !important;
+}
+td.cell-no-scan::after {
+  content: "!";
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #dc2626;
+  line-height: 1;
+}
   </style>
 </head>
 <body>
