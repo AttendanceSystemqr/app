@@ -197,14 +197,23 @@ async function pakaiIpSekarangUntukWifi(wifiId) {
 }
 
 async function updateIpWifiById(wifiId, newIp) {
-  const res = await rpcAdmin("admin_update_wifi_ip", {
-    p_wifi_id: wifiId,
-    p_public_ip: newIp
+  const w = daftarWifi.find(x => String(x.id) === String(wifiId));
+  if (!w) return setBox("wifiMsg", "Data Wi-Fi tidak ditemukan.", "err");
+
+  const bCode = kodeCabangDariId(w.branch_id) || "MMBC-BGR";
+  const res = await panggilRpcPublik("rpc_simpan_wifi", {
+    p_actor_username: getPelakuEdit(),
+    p_id: Number(w.id),
+    p_branch_code: bCode,
+    p_wifi_name: w.wifi_name,
+    p_ip_address: newIp,
+    p_is_active: w.is_active !== false
   });
-  if (res?.ok === false) {
-    return setBox("wifiMsg", res.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
+
+  if (res?.ok === false || res?.status === false) {
+    return setBox("wifiMsg", res?.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
   }
-  setBox("wifiMsg", `IP Wi-Fi berhasil diperbarui menjadi ${newIp}.`, "ok");
+  setBox("wifiMsg", `IP Wi-Fi "${w.wifi_name}" berhasil diperbarui menjadi ${newIp}.`, "ok");
   await muatDaftarWifiCabang();
 }
 
@@ -229,39 +238,38 @@ async function simpanWifiBaru() {
   const ip = ($("wifiIp")?.value || "").trim();
   if (!nama || !ip) return setBox("tambahWifiMsg", "Nama Wi-Fi dan Nomor IP wajib diisi.", "err");
 
-  if (!mapCabang[bCode]?.id) await muatCabang();
-  const branchId = mapCabang[bCode]?.id;
-  if (!branchId) return setBox("tambahWifiMsg", `Branch ID untuk ${bCode} tidak ditemukan.`, "err");
+  const res = await panggilRpcPublik("rpc_simpan_wifi", {
+    p_actor_username: getPelakuEdit(),
+    p_id: null,
+    p_branch_code: bCode,
+    p_wifi_name: nama,
+    p_ip_address: ip,
+    p_is_active: true
+  });
 
-  try {
-    const r = await api("office_networks", {
-      method: "POST",
-      body: JSON.stringify({ branch_id: branchId, wifi_name: nama, public_ip: ip, is_active: true })
-    });
-    if (!r.ok) {
-      const e = await r.json().catch(() => ({}));
-      return setBox("tambahWifiMsg", e.message || "Gagal menambah Wi-Fi baru.", "err");
-    }
-    setBox("tambahWifiMsg", `Wi-Fi "${nama}" (${ip}) berhasil ditambahkan.`, "ok");
-    if ($("wifiNama")) $("wifiNama").value = "";
-    if ($("wifiIp")) $("wifiIp").value = "";
-    toggleFormTambahWifi(false);
-    await muatDaftarWifiCabang();
-  } catch {
-    setBox("tambahWifiMsg", "Kesalahan jaringan saat menyimpan Wi-Fi.", "err");
+  if (res?.ok === false || res?.status === false) {
+    return setBox("tambahWifiMsg", res?.pesan || "Gagal menambah Wi-Fi baru.", "err");
   }
-}
 
+  setBox("tambahWifiMsg", `Wi-Fi "${nama}" (${ip}) berhasil ditambahkan.`, "ok");
+  if ($("wifiNama")) $("wifiNama").value = "";
+  if ($("wifiIp")) $("wifiIp").value = "";
+  toggleFormTambahWifi(false);
+  await muatDaftarWifiCabang();
+}
 async function hapusWifiItem(wifiId, nama) {
   if (!confirm(`Hapus Wi-Fi "${nama || wifiId}"?`)) return;
-  try {
-    const r = await api(`office_networks?id=eq.${encodeURIComponent(wifiId)}`, { method: "DELETE" });
-    if (!r.ok) return setBox("wifiMsg", "Gagal menghapus Wi-Fi.", "err");
-    setBox("wifiMsg", `Wi-Fi "${nama}" berhasil dihapus.`, "ok");
-    await muatDaftarWifiCabang();
-  } catch {
-    setBox("wifiMsg", "Kesalahan jaringan saat menghapus Wi-Fi.", "err");
+
+  const res = await panggilRpcPublik("rpc_hapus_wifi", {
+    p_actor_username: getPelakuEdit(),
+    p_id: Number(wifiId)
+  });
+
+  if (res?.ok === false || res?.status === false) {
+    return setBox("wifiMsg", res?.pesan || "Gagal menghapus Wi-Fi.", "err");
   }
+  setBox("wifiMsg", `Wi-Fi "${nama}" berhasil dihapus.`, "ok");
+  await muatDaftarWifiCabang();
 }
 
 /* =========================================================
