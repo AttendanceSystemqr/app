@@ -977,6 +977,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
   const q = String(filterNama || "").trim().toLowerCase();
   const list = q ? staff.filter(s => String(s.full_name || "").toLowerCase().includes(q)) : staff;
   const isSkj = isSkjCode(bCode);
+  const hariIni = tglWib();
 
   const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
   let h = `<tr>
@@ -990,7 +991,9 @@ function renderGridHtml(data, editable, bCode, filterNama) {
     const dn = dayNames[dow];
     const isWknd = dow === 0 || dow === 6;
     const isSeninSep = d > 1 && dow === 1;
-    const thCls = ["col-day", isWknd ? "wknd" : "", isSeninSep ? "wk-sep" : ""].filter(Boolean).join(" ");
+    const tglHead = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const isToday = tglHead === hariIni;
+    const thCls = ["col-day", isWknd ? "wknd" : "", isSeninSep ? "wk-sep" : "", isToday ? "th-today" : ""].filter(Boolean).join(" ");
     h += `<th class="${thCls}">${d}<br><span style="font-size:8.5px;font-weight:500">${dn}</span></th>`;
   }
   h += `</tr>`;
@@ -1008,9 +1011,10 @@ function renderGridHtml(data, editable, bCode, filterNama) {
     for (let d = 1; d <= days; d++) {
       const dt = new Date(y, m - 1, d);
       const isSeninSep = d > 1 && dt.getDay() === 1;
-      const tdCls = ["col-day", isSeninSep ? "wk-sep" : ""].filter(Boolean).join(" ");
-
       const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const isToday = tgl === hariIni;
+      const tdCls = ["col-day", isSeninSep ? "wk-sep" : "", isToday ? "td-today" : ""].filter(Boolean).join(" ");
+
       const code = rowMap[tgl] || "-";
       const up = String(code).toUpperCase();
 
