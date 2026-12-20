@@ -36,6 +36,26 @@ const $ = id => document.getElementById(id);
 const tglWib = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 const waktuWibSingkat = () => new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
 const setBox = (id, msg, cls="") => { const el=$(id); if(el){ el.style.display="block"; el.className="box "+cls; el.textContent=msg; } };
+
+function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
+  let teks = String(pesan || "Terjadi kesalahan.").trim();
+
+  if (/status jadwal hari ini:\s*(cuti|off|libur)/i.test(teks)) {
+    const status = teks.split(":")[1]?.trim() || "Cuti";
+    judul = "Jadwal Tidak Aktif";
+    badge = "Info Jadwal";
+    teks = `Status jadwal hari ini kamu adalah: ${status}\n\nSilakan info admin untuk penyesuaian jadwal atau jika ada kekeliruan.`;
+  }
+
+  if ($("infoModalBadge")) $("infoModalBadge").textContent = badge;
+  if ($("infoModalJudul")) $("infoModalJudul").textContent = judul;
+  if ($("infoModalPesan")) $("infoModalPesan").textContent = teks;
+  $("modalInfo")?.classList.add("open");
+}
+
+const tutupModalInfo = () => $("modalInfo")?.classList.remove("open");
+
+const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const escAttr = s => String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -828,7 +848,7 @@ async function prosesAbsenPulangLangsung() {
   const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
   const pj = await panggilRpcPublik("proses_absen_pulang", { p_branch_code: cabang, p_staff_code: qrKode, p_client_ip: ipKirim });
   if (pj?.status) { await muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
-  else alert(pj?.pesan || "Gagal memproses absen pulang.");
+  else tampilkanInfo(pj?.pesan || "Gagal memproses absen pulang.");
 }
 async function kirimMasuk() {
   if (!qrKode || !qrMilikCabang(qrKode, cabang)) return alert("Scan QR staf cabang yang sesuai dulu.");
@@ -847,7 +867,7 @@ async function kirimMasuk() {
     if (j?.status) {
       await hentikanKameraSelfie(); blobFoto = null; fotoSudahDiambil = false; $("canvasPreview").style.display = "none";
       await muatRekapStaf(); tampilkanNotifSukses("masuk", j?.pesan);
-    } else alert(j?.pesan || "Absen masuk gagal diproses.");
+    } else tampilkanInfo(j?.pesan || "Absen masuk gagal diproses.");
   } catch (err) { alert(`Kesalahan jaringan: ${err?.message || "coba lagi"}.`); }
   finally { btn.disabled = false; btn.textContent = "Kirim Absen"; }
 }
@@ -1184,6 +1204,7 @@ switch (action) {
         case "submit-login-admin": return loginAdmin();
         case "tutup-modal-login": return tutupLogin();
         case "tutup-modal-foto": return tutupFoto();
+        case "tutup-modal-info": return tutupModalInfo();
       }
     }
 
