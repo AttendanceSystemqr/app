@@ -536,15 +536,15 @@
     </div>
     <div class="grid-3">
       <div class="b-card" data-action="klik-cabang" data-code="MMBC-BGR" data-label="MMBC BOGOR">
-        <div class="b-card-top"><div id="berandaBgrLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi MMBC Bogor</div><span id="statusCache-MMBC-BGR" class="badge-lock">🔒 Perlu Login</span></div>
+        <div class="b-card-top"><div id="berandaBgrLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi MMBC BOGOR</div><span id="statusCache-MMBC-BGR" class="badge-lock">Perlu Login</span></div>
         <button type="button" class="btn b-cta-btn" data-action="klik-cabang" data-code="MMBC-BGR" data-label="MMBC BOGOR">Click untuk Absensi QR</button>
       </div>
       <div class="b-card" data-action="klik-cabang" data-code="SKJ" data-label="KEDAI SKJ">
-        <div class="b-card-top"><div id="berandaSkjLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi Kedai SKJ</div><span id="statusCache-SKJ" class="badge-lock">🔒 Perlu Login</span></div>
+        <div class="b-card-top"><div id="berandaSkjLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi Kedai SKJ</div><span id="statusCache-SKJ" class="badge-lock">Perlu Login</span></div>
         <button type="button" class="btn b-cta-btn" data-action="klik-cabang" data-code="SKJ" data-label="KEDAI SKJ">Click untuk Absensi QR</button>
       </div>
       <div class="b-card" data-action="klik-cabang" data-code="MMBC-PDG" data-label="MMBC PADANG">
-        <div class="b-card-top"><div id="berandaPdgLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi MMBC Padang</div><span id="statusCache-MMBC-PDG" class="badge-lock">🔒 Perlu Login</span></div>
+        <div class="b-card-top"><div id="berandaPdgLogoWrap"></div><div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi MMBC PADANG</div><span id="statusCache-MMBC-PDG" class="badge-lock">Perlu Login</span></div>
         <button type="button" class="btn b-cta-btn" data-action="klik-cabang" data-code="MMBC-PDG" data-label="MMBC PADANG">Click untuk Absensi QR</button>
       </div>
     </div>
@@ -708,9 +708,9 @@
         </div>
       </div>
       <div class="admin-menu-grid">
-        <button id="admCard-Jaringan" type="button" class="admin-menu-card"><div class="admin-menu-icon">🌐</div><div><div class="admin-menu-title">Jaringan &amp; IP</div><div class="admin-menu-sub">Kunci IP kantor &amp; daftar Wi-Fi</div></div></button>
-        <button id="admCard-Jadwal" type="button" class="admin-menu-card"><div class="admin-menu-icon">📅</div><div><div class="admin-menu-title">Jadwal Bulanan</div><div class="admin-menu-sub">Atur shift, kuas &amp; isi default</div></div></button>
-        <button id="admCard-Rekap" type="button" class="admin-menu-card"><div class="admin-menu-icon">📊</div><div><div class="admin-menu-title">Rekap &amp; Jam Kerja</div><div class="admin-menu-sub">Ringkasan, koreksi &amp; export Excel</div></div></button>
+        <button id="admCard-Jaringan" type="button" class="admin-menu-card"><div class="admin-menu-icon">🌐</div><div><div class="admin-menu-title">Jaringan &amp; IP</div><div class="admin-menu-sub">Mode Public, Kunci IP kantor &amp; Update Wi-Fi</div></div></button>
+        <button id="admCard-Jadwal" type="button" class="admin-menu-card"><div class="admin-menu-icon">📅</div><div><div class="admin-menu-title">Jadwal Bulanan</div><div class="admin-menu-sub">Atur shift</div></div></button>
+        <button id="admCard-Rekap" type="button" class="admin-menu-card"><div class="admin-menu-icon">📊</div><div><div class="admin-menu-title">Rekap &amp; Jam Kerja</div><div class="admin-menu-sub">Rekap absensi Staff &amp; export Excel</div></div></button>
         <button id="admCard-Akses" type="button" class="admin-menu-card"><div class="admin-menu-icon">🔑</div><div><div class="admin-menu-title">Reset Password</div><div class="admin-menu-sub">Akun login aktif</div></div></button>
         <button id="admCard-Qr" type="button" class="admin-menu-card">
           <div class="admin-menu-icon">
@@ -735,13 +735,13 @@
               </svg>
             </span>
           </div>
-          <div><div class="admin-menu-title">QR Code &amp; Barcode</div><div class="admin-menu-sub">Daftar QR staf aktif</div></div>
+          <div><div class="admin-menu-title">QR Code</div><div class="admin-menu-sub">Daftar QR staf aktif</div></div>
         </button>
         <button id="admCard-Storage" type="button" class="admin-menu-card">
           <div class="admin-menu-icon">💾</div>
           <div>
             <div class="admin-menu-title">Alarm Storage</div>
-            <div class="admin-menu-sub">Pantau sisa foto selfie &amp; database</div>
+            <div class="admin-menu-sub">Pantau Storage database</div>
           </div>
         </button>
       </div>
@@ -758,7 +758,7 @@
       <div id="a-Jaringan" class="panel">
         <div class="card">
           <div class="card-head card-head-nowrap">
-            <div><h3 class="card-title">Mode</h3><div class="card-desc">Atur mode akses jaringan Absensi QR (IP kantor atau mode publik).</div></div>
+            <div><h3 class="card-title">Mode</h3><div class="card-desc">Atur Mode.</div></div>
             <button class="btn btn-xs" style="margin-left:auto" data-action="refresh-jaringan-admin">Refresh</button>
           </div>
           <div id="modeMsg" class="box" style="display:none"></div>
@@ -766,7 +766,7 @@
         </div>
         <div class="card">
           <div class="card-head">
-            <div><h3 class="card-title">Update Cepat IP Wi-Fi</h3><div class="card-desc">IP terdeteksi otomatis, pilih Wi-Fi lalu perbarui (otomatis menyegarkan daftar di bawah).</div></div>
+            <div><h3 class="card-title">Update IP Wi-Fi Kantor</h3><div class="card-desc">IP terdeteksi otomatis, pilih Wi-Fi lalu perbarui (otomatis menyegarkan daftar di bawah).</div></div>
             <div class="flex-row" style="margin-left:auto"><span class="ip-pill"><span class="ip-dot"></span>IP Publik: <span id="lblIpTerdeteksi">Mendeteksi...</span></span><button type="button" class="btn btn-xs" data-action="cek-ulang-ip">Cek Ulang IP</button></div>
           </div>
           <div class="wifi-quick-row">
@@ -833,7 +833,7 @@
           <div id="rekapAdminMsg" class="box" style="display:none"></div>
           <div class="rekap-section-title"><span>Ringkasan Staf Per Bulan</span><span class="card-desc" id="infoRingkasanBulan" style="margin:0">-</span></div>
           <div class="tbl-wrap tbl-scroll-y" style="max-height:290px"><table><thead id="thRekapPerStaf"></thead><tbody id="tbRekapPerStaf"></tbody></table></div>
-          <div class="rekap-section-title"><span>Rekap Staf dalam 1 Bulan</span><span class="card-desc" id="infoJumlahAbsenBulan" style="margin:0">-</span></div>
+          <div class="rekap-section-title"><span>Rekap Staf 1 Bulan</span><span class="card-desc" id="infoJumlahAbsenBulan" style="margin:0">-</span></div>
           <div class="tbl-wrap tbl-scroll-y" style="max-height:420px"><table><thead><tr><th>No</th><th>Tanggal</th><th class="sticky-n">Nama Staf</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th><th>Diubah Oleh</th><th>Foto</th><th>Edit</th></tr></thead><tbody id="tbSemuaAbsenBulan"></tbody></table></div>
         </div>
       </div>
@@ -846,7 +846,7 @@
           <label>Username</label><input id="aksesUserInput" placeholder="Contoh: bgr" />
           <label>Password Baru</label>
           <div class="pass-wrap"><input id="aksesPassInput" type="password" placeholder="••••••••" /><button type="button" class="pass-eye-btn" data-action="toggle-pass" data-target="aksesPassInput">👁️</button></div>
-          <button class="btn full" data-action="simpan-reset-password">Simpan ke Supabase</button>
+          <button class="btn full" data-action="simpan-reset-password">Simpan</button>
           <div id="aksesMsg" class="box" style="display:none"></div>
         </div>
       </div>
