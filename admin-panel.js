@@ -278,7 +278,15 @@ async function sesuaikanSaldoStaf(staffId, oldCode, newCode) {
     st.late_balance = nextTelat;
   }
 }
-
+function fmtTanggalLogIndo(ymd) {
+  const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(ymd || "");
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const dt = new Date(y, mo - 1, d);
+  const hari = namaHari[dt.getDay()] || "";
+  return `${hari} ${String(d).padStart(2, "0")}-${String(mo).padStart(2, "0")}-${y}`;
+}
 function catatAuditJadwal(teks) {
   try {
     const list = JSON.parse(sessionStorage.getItem(AUDIT_LOG_KEY) || "[]");
@@ -298,7 +306,7 @@ function renderAuditLogJadwal() {
     return;
   }
   el.innerHTML = list.map(item =>
-    `<div class="audit-item" style="padding:6px 0;border-bottom:1px solid #e2e8f0"><b>${escAttr(item.t)}</b> · <i>${escAttr(item.u)}</i>: ${escAttr(item.m)}</div>`
+    `<div class="audit-item" style="padding:6px 0;border-bottom:1px solid #e2e8f0"><b>${escAttr(item.t)}</b><br><i>${escAttr(item.u)}</i>: ${escAttr(item.m)}</div>`
   ).join("");
 }
 
@@ -514,9 +522,11 @@ document.addEventListener("mouseup", async () => {
         await sesuaikanSaldoStaf(it.staff_id, oldCode, it.shift_code);
         (gridAdminCache.map[sid] ||= {})[it.work_date] = it.shift_code;
       }
-      const detailLog = items.map(it => `${getNamaStafById(it.staff_id)} · ${it.work_date}`).join(", ");
+       const detailLog = items.map(it => `${getNamaStafById(it.staff_id)} · ${fmtTanggalLogIndo(it.work_date)}`).join(", ");
       const detailRingkas = detailLog.length > 120 ? detailLog.slice(0, 120) + "..." : detailLog;
-      catatAuditJadwal(`Kuas ${items.length} sel -> ${items[0].shift_code} (${detailRingkas})`);
+      const labelAksi = items.length === 1 ? "Edit" : `Edit ${items.length} sel`;
+      catatAuditJadwal(`${labelAksi} -> ${items[0].shift_code} (${detailRingkas})`);
+      catatAuditJadwal(`Edit -> ${next} (${getNamaStafById(staffId)} · ${fmtTanggalLogIndo(workDate)})`);
       await onFilterGridAdminChange();
     }
   } finally {
