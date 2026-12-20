@@ -1155,7 +1155,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
       }
 
       // Indikator peringatan (! merah): jadwal wajib masuk & tanggal <= hari ini tapi tidak ada scan QR
-      const tidakAdaScan = cekHadir.size > 0 && wajibMasuk && tgl <= hariIni && !cekHadir.has(`${sid}|${tgl}`);
+      const tidakAdaScan = !isSkj && cekHadir.size > 0 && wajibMasuk && tgl <= hariIni && !cekHadir.has(`${sid}|${tgl}`);
       const tdCls = ["col-day", isSeninSep ? "wk-sep" : "", isToday ? "td-today" : "", tidakAdaScan ? "cell-no-scan" : ""].filter(Boolean).join(" ");
       const titleWarn = tidakAdaScan ? ` title="Jadwal ${escAttr(code)} tapi belum ada scan QR absen masuk"` : "";
 
