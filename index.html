@@ -879,7 +879,7 @@
         </div>
       </div>
 
-      <div id="a-Jadwal" class="panel">
+     <div id="a-Jadwal" class="panel">
         <div class="card">
           <div class="card-head">
             <div id="gridAdminLogoBadge" style="width:100%"></div>
@@ -887,13 +887,38 @@
               <select id="gridCabang"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
               <select id="blnAdminSelect" aria-label="Pilih Bulan Jadwal"></select>
               <button class="btn btn-default-full" data-action="isi-default-bulan">Isi Default Sebulan</button>
+              <button type="button" class="btn" data-action="buka-log-edit">📝 Log Edit</button>
               <button id="btnUndoDefaultBulan" class="btn" style="display:none" data-action="undo-default-bulan">Kembalikan (Reset)</button>
             </div>
           </div>
           <div id="kuasToolbar" class="kuas-bar"></div>
           <div id="gridMsg" class="box" style="display:none"></div>
           <div id="wrapGridAdmin" class="tbl-wrap tbl-scroll-y" style="max-height:460px"><table><thead id="thGridAdmin"></thead><tbody id="tbGridAdmin"></tbody></table></div>
-          <div id="logPerubahanJadwal" class="audit-box"><b>Log Perubahan Jadwal:</b> Belum ada perubahan tercatat pada sesi ini.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head card-head-nowrap">
+            <div>
+              <h3 class="card-title">Log Absensi Hari Ini</h3>
+              <div class="card-desc" id="lblTglLogGrid">-</div>
+            </div>
+            <button type="button" class="btn btn-xs" style="margin-left:auto" data-action="refresh-log-grid-admin">Refresh</button>
+          </div>
+          <div class="tbl-wrap tbl-scroll-y" style="max-height:320px">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sticky-no">No</th>
+                  <th>Nama</th>
+                  <th>Masuk</th>
+                  <th>Pulang</th>
+                  <th>Status</th>
+                  <th>Lokasi</th>
+                </tr>
+              </thead>
+              <tbody id="tbLogHariIniGrid"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -1029,6 +1054,18 @@
     <button type="button" class="btn full" data-action="tutup-modal-info">Oke</button>
   </div>
 </div>
+  <div id="modalLogEditJadwal" class="modal">
+    <div class="modal-box" style="max-width:480px">
+      <div class="capsup">Riwayat Sesi</div>
+      <h3 style="margin:2px 0 8px">Log Perubahan Jadwal</h3>
+      <div id="isiModalLogEdit" style="max-height:320px;overflow-y:auto;font-size:12px;color:#334155;line-height:1.5;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#f8fafc">
+        Belum ada perubahan tercatat pada sesi ini.
+      </div>
+      <div class="flex-row" style="margin-top:12px;justify-content:flex-end">
+        <button type="button" class="btn full" data-action="tutup-log-edit">Tutup</button>
+      </div>
+    </div>
+  </div>
 <script src="./app.js"></script>
   <script src="./admin-panel.js"></script>
 </body>
