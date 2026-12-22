@@ -99,6 +99,10 @@ const normStaffId = v => String(v || "").trim().toLowerCase();
 const normDate = v => String(v || "").slice(0, 10);
 const normNamaStaf = n => String(n || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const fmtJamMenit = val => { if(!val)return"-"; const m=String(val).trim().match(/^(\d{1,2}):(\d{2})/); return m?`${m[1].padStart(2,"0")}:${m[2]}`:String(val); };
+const bersihEmojiStatus = s => String(s ?? "")
+  .replace(/[✅❌☑️✔️✖️⚠️🚨]/g, "")
+  .replace(/\s+/g, " ")
+  .trim();
 const fmtDurasi = min => { const m=Math.max(0,Math.round(Number(min)||0)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
 const namaBulanYm = ym => { const [y,m]=String(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
 const toYmd = val => {
