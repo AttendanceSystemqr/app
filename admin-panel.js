@@ -83,8 +83,11 @@ function kembaliKeMenuAdmin() {
 }
 
 async function bukaMenuAdmin(menuKey) {
-  if (!bolehAksesMenuAdmin(menuKey)) {
-    alert("Akun ini hanya memiliki akses ke menu Jaringan & IP.");
+ if (!bolehAksesMenuAdmin(menuKey)) {
+    const pesan = isAdminJadwalSkj()
+      ? "Akun ini hanya memiliki akses ke menu Jadwal Kerja SKJ."
+      : "Akun ini hanya memiliki akses ke menu Jaringan & IP.";
+    alert(pesan);
     return;
   }
 
