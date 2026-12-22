@@ -622,7 +622,7 @@ function showScr(id) {
   const tampilTopbar = (id === "scrCabang" || id === "scrAdmin");
   $("globalTopbar").style.display = tampilTopbar ? "flex" : "none";
   $("btnBack").style.display = "none";
-  $("cutiLeftRow").style.display = id === "scrCabang" ? "flex" : "none";
+  if ($("cutiLeftRow")) $("cutiLeftRow").style.display = id === "scrCabang" ? "flex" : "none";
   $("navAdmin").style.display = id === "scrCabang" ? "inline-flex" : "none";
 }
 async function keBeranda() {
