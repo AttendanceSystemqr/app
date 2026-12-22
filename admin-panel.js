@@ -343,15 +343,14 @@ async function muatLogHariIniDiJadwal() {
       return cocokCabang(x, bCode);
     });
 
-    tb.innerHTML = rows.length
+tb.innerHTML = rows.length
       ? rows.map((x, i) => `<tr>
           <td class="sticky-no">${i + 1}</td>
           <td style="text-align:left;font-weight:700">${escAttr(x.nama_staf || x.full_name || "-")}</td>
           <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td>
           <td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
-          <td><span class="pill p-s">${escAttr(x.status_shift || x.status || "-")}</span></td>
+          <td><span class="pill p-s">${(() => { const st = bersihEmojiStatus(x.status_shift || x.status || "-"); return escAttr(/terlambat|telat|tlt/i.test(st) ? st + " ❌" : st); })()}</span></td>
           <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
-          <td><span class="pill p-s">${escAttr(bersihEmojiStatus(x.status_shift || x.status || "-"))}</span></td>
         </tr>`).join("")
       : `<tr><td colspan="6"><span class="pill p-s">Belum ada staf ${escAttr(bCode)} yang absen hari ini (${tgl}).</span></td></tr>`;
   } catch {
