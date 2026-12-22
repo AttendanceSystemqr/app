@@ -57,6 +57,7 @@
       background:var(--bg);
       color:var(--ink);
       -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
     }
     .card{
       background:var(--card);
@@ -376,7 +377,7 @@
       .staf-tabs-4{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
     @media (max-width: 640px){
-      body{margin:10px auto;padding:0 12px 36px}
+      body{margin:10px auto;padding:0 12px 36px;overflow-x:hidden}
       .card{padding:14px;border-radius:10px}
       .topbar{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px}
       .brand-left-col{width:100%;flex:1 1 100%;display:contents}
@@ -386,9 +387,11 @@
       .cuti-left-row{flex:1 1 0;min-width:0;display:flex;gap:8px;margin-top:2px}
       .topbar-actions{flex:1 1 0;min-width:0;margin-left:0;display:flex;gap:8px;margin-top:2px}
       .cuti-left-row .btn,.topbar-actions .btn{width:100%;min-height:36px;padding:8px 10px;font-size:12px;justify-content:center}
-      .grid-3,.admin-menu-grid,.staf-tabs-4{grid-template-columns:1fr}
+      .grid-3,.admin-menu-grid{grid-template-columns:1fr}
       .staf-right-meta{display:none!important}
-      .staf-header-card{padding:14px 12px}
+      .staf-header-card{padding:14px 12px;overflow:hidden}
+      #stafMenuSelector.staf-tabs-4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;width:100%}
+      #stafMenuSelector.staf-tabs-4 .btn{width:100%;min-width:0;white-space:normal;word-break:break-word;padding:10px 8px;font-size:12px}
       .staf-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
       .staf-bottom-actions .btn{width:100%;justify-content:center;padding:9px 10px;font-size:12px}
       .qr-toolbar-row{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;margin-left:0}
@@ -406,8 +409,6 @@
       .rekap-inline-controls select,.rekap-inline-controls input,.rekap-inline-controls .btn{width:100%!important;justify-content:center;padding:8px!important;font-size:12px!important}
       .btn-log-edit-kuas{margin-left:0}
     }
-
-    .btn-log-edit-kuas{margin-left:auto}
     .site-footer{margin-top:24px;padding:16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
     .staff-loc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;background:#f8fafc;border:1px solid var(--border)}
     .staff-loc-name{font-size:13.5px;font-weight:700;color:var(--ink)}
