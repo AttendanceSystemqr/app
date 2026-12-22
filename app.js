@@ -950,6 +950,7 @@ function filterLogHarianStaf() {
     <td><span class="pill">${escAttr(x.status_shift || x.status || "-")}</span></td>
     <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
     <td><span class="pill p-priv">Privat</span></td>
+    <td><span class="pill">${escAttr(bersihEmojiStatus(x.status_shift || x.status || "-"))}</span></td>
   </tr>`).join("") || `<tr><td colspan="8"><span class="pill">${q ? `Tidak ada log 1 bulan ini untuk "${escAttr(q)}"` : `Belum ada data log harian untuk ${escAttr(labelCabang || cabang)}`}</span></td></tr>`;
 }
 
