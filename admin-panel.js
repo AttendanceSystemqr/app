@@ -55,7 +55,9 @@ function terapkanHakAksesUiAdmin() {
     const uname = adminSession?.username || "admin";
     infoEl.textContent = penuh
       ? `Hak akses penuh (${uname})`
-      : `Hak akses terbatas: Jaringan & IP (${uname})`;
+      : isAdminJadwalSkj()
+        ? `Hak akses terbatas: Jadwal Kerja SKJ (${uname})`
+        : `Hak akses terbatas: Jaringan & IP (${uname})`;
   }
 
   ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage"].forEach(k => {
@@ -66,7 +68,6 @@ function terapkanHakAksesUiAdmin() {
     card.disabled = !boleh;
   });
 }
-
 function tampilkanPanelAdmin() {
   showScr("scrAdmin");
   terapkanHakAksesUiAdmin();
@@ -104,9 +105,19 @@ async function bukaMenuAdmin(menuKey) {
     await muatDaftarWifiCabang();
   } else if (menuKey === "Jadwal") {
     kuasAktif = "LOCK";
+    const selCab = $("gridCabang");
+    if (selCab) {
+      if (isAdminJadwalSkj()) {
+        selCab.value = "SKJ";
+        selCab.disabled = true;
+      } else {
+        selCab.disabled = false;
+      }
+    }
     isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN);
     renderKuasToolbar();
     await onFilterGridAdminChange();
+  }
   } else if (menuKey === "Rekap") {
     isiSelectBulan("fBulanSelect", $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN);
     await muatRekapAdmin();
@@ -390,7 +401,7 @@ function setKuasJadwal(code) {
 }
 
 async function onFilterGridAdminChange() {
-  const bCode = $("gridCabang")?.value || "MMBC-BGR";
+  const bCode = isAdminJadwalSkj() ? "SKJ" : ($("gridCabang")?.value || "MMBC-BGR");
   const ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
   if ($("gridAdminLogoBadge")) $("gridAdminLogoBadge").innerHTML = renderBranchLogoBadge(bCode);
   renderKuasToolbar();
