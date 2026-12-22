@@ -117,7 +117,7 @@ async function bukaMenuAdmin(menuKey) {
         selCab.disabled = false;
       }
     }
-    isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN);
+   isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN);
     renderKuasToolbar();
     await onFilterGridAdminChange();
   } else if (menuKey === "Rekap") {
