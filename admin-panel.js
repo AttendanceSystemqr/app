@@ -351,6 +351,7 @@ async function muatLogHariIniDiJadwal() {
           <td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
           <td><span class="pill p-s">${escAttr(x.status_shift || x.status || "-")}</span></td>
           <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
+          <td><span class="pill p-s">${escAttr(bersihEmojiStatus(x.status_shift || x.status || "-"))}</span></td>
         </tr>`).join("")
       : `<tr><td colspan="6"><span class="pill p-s">Belum ada staf ${escAttr(bCode)} yang absen hari ini (${tgl}).</span></td></tr>`;
   } catch {
