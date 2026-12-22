@@ -947,10 +947,10 @@ function filterLogHarianStaf() {
     <td><span class="pill p-ket">${escAttr(toYmd(x.tanggal || x.attendance_date) || tgl)}</span></td>
     <td class="sticky-n"><span class="pill p-ket sticky-n-text">${escAttr(x.nama_staf || x.full_name || "-")}</span></td>
     <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td><td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
-    <td><span class="pill">${escAttr(x.status_shift || x.status || "-")}</span></td>
+    <td><span class="pill">${(() => { const st = bersihEmojiStatus(x.status_shift || x.status || "-"); return escAttr(/terlambat|telat|tlt/i.test(st) ? st + " ❌" : st); })()}</span></td>
     <td><span class="pill p-ket">${escAttr(x.lokasi || x.location_note || "-")}</span></td>
     <td><span class="pill p-priv">Privat</span></td>
-      </tr>`).join("") || `<tr><td colspan="8"><span class="pill">${q ? `Tidak ada log 1 bulan ini untuk "${escAttr(q)}"` : `Belum ada data log harian untuk ${escAttr(labelCabang || cabang)}`}</span></td></tr>`;
+  </tr>`).join("") || `<tr><td colspan="8"><span class="pill">${q ? `Tidak ada log 1 bulan ini untuk "${escAttr(q)}"` : `Belum ada data log harian untuk ${escAttr(labelCabang || cabang)}`}</span></td></tr>`;
 }
 
 async function muatRekapStaf() {
