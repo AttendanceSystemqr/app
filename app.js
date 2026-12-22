@@ -10,7 +10,7 @@ const PREFIX_CABANG = { "MMBC-BGR": ["MMBC"], "MMBC-PDG": ["PDG"], "SKJ": ["SKJ"
 const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 const BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const FULL_ACCESS_ADMINS = ["rifai", "andri","esa"];
-const RESTRICTED_WIFI_ADMINS = ["admin"];
+const RESTRICTED_WIFI_ADMINS = ["admin", "adminbogor"];
 const hGet = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
 const hPost = { ...hGet, "Content-Type": "application/json" };
 
