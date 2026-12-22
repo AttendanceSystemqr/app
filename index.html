@@ -5,362 +5,394 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://oghwpbdwszzmzahubzdb.supabase.co; connect-src 'self' https://oghwpbdwszzmzahubzdb.supabase.co https://api.ipify.org; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QR Code Attendance System</title>
-  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Absensi QR" />
-  <link id="faviconQrAbsensi" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='55%25' stop-color='%23eab308'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3CradialGradient id='b' cx='30%25' cy='25%25' r='75%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='55%25' stop-color='%2360a5fa'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='31' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='26' fill='url(%23b)' stroke='%23ffffff' stroke-width='2'/%3E%3Ctext x='32' y='31' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='15' font-weight='900'%3EQR%3C/text%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23fef08a' font-family='Arial,sans-serif' font-size='8.5' font-weight='800'%3EABSENSI%3C/text%3E%3C/svg%3E" />
+  <link id="faviconQrAbsensi" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='32' y='31' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='16' font-weight='800'%3EQR%3C/text%3E%3Ctext x='32' y='44' text-anchor='middle' fill='%2394a3b8' font-family='Arial,sans-serif' font-size='8' font-weight='700'%3EABSENSI%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
   <style>
     :root{
-      --bg:linear-gradient(180deg,#dbeafe 0%,#eff6ff 38%,#f8fafc 100%);
-      --card:#ffffff;--ink:#0f172a;--muted:#64748b;--border:#cbd5e1;
-      --p:#1d4ed8;--d:#0f296b;--a:#475569;--soft:#eff6ff;
-      --header-bg:linear-gradient(180deg,#ffffff 0%,#eff6ff 62%,#dbeafe 100%);
-      --btn-grad:linear-gradient(180deg,#ffffff 0%,#f8fafc 55%,#e2e8f0 100%);
-      --btn-grad-hover:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);
-      --th-grad:linear-gradient(180deg,#ffffff 0%,#f1f5f9 60%,#e2e8f0 100%);
-      --pill-abu-grad:linear-gradient(180deg,#ffffff 0%,#f8fafc 60%,#e2e8f0 100%);
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --ink:#0f172a;
+      --muted:#64748b;
+      --border:#e2e8f0;
+      --border-strong:#cbd5e1;
+      --p:#0f172a;
+      --d:#1e293b;
+      --accent:#1e40af;
+      --a:#475569;
+      --soft:#f1f5f9;
+      --header-bg:#ffffff;
+      --btn-bg:#ffffff;
+      --btn-bg-hover:#f1f5f9;
+      --th-bg:#f8fafc;
+      --ok-ink:#15803d;
+      --ok-bg:#f0fdf4;
+      --ok-border:#bbf7d0;
+      --err-ink:#b91c1c;
+      --err-bg:#fef2f2;
+      --err-border:#fecaca;
     }
     body.theme-skj{
-      --bg:linear-gradient(180deg,#fef9c3 0%,#f8fafc 46%,#e2e8f0 100%);
-      --p:#334155;--d:#0f172a;--a:#475569;--soft:#fefce8;
-      --header-bg:linear-gradient(180deg,#ffffff 0%,#fef9c3 64%,#e2e8f0 100%);
+      --bg:#f8fafc;
+      --p:#1e293b;
+      --d:#0f172a;
+      --accent:#334155;
+      --soft:#f1f5f9;
+      --header-bg:#ffffff;
     }
     *{box-sizing:border-box}
-    body{font-family:"Segoe UI",Arial,sans-serif;max-width:1240px;margin:14px auto;padding:0 14px 40px;min-height:100vh;background:var(--bg);color:var(--ink)}
-    .card{background:var(--card);padding:14px 16px;border-radius:14px;box-shadow:0 4px 16px rgba(15,23,42,.05);margin-bottom:12px;border:1px solid var(--border)}
-    .card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e2e8f0}
+    body{
+      font-family:"Inter","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+      max-width:1200px;
+      margin:20px auto;
+      padding:0 20px 48px;
+      min-height:100vh;
+      background:var(--bg);
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+    }
+    .card{
+      background:var(--card);
+      padding:18px 20px;
+      border-radius:12px;
+      box-shadow:0 1px 3px rgba(15,23,42,.04);
+      margin-bottom:16px;
+      border:1px solid var(--border);
+    }
+    .card-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:12px;
+      padding-bottom:12px;
+      margin-bottom:12px;
+      border-bottom:1px solid var(--border);
+    }
     .card-head-nowrap{flex-wrap:nowrap;align-items:flex-start}
-    .card-title{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
-    .card-desc{font-size:12px;color:var(--muted);margin-top:2px}
-    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:4px solid var(--p);background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%);padding:12px 16px}
+    .card-title{margin:0;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-0.01em}
+    .card-desc{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+
+    /* TOPBAR */
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:14px;
+      border-top:3px solid var(--p);
+      background:var(--header-bg);
+      padding:16px 20px;
+    }
     .brand-left-col{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1 1 auto;min-width:0}
-    .brand-hero{display:flex;align-items:center;gap:11px;min-width:0}
-    .brand-title{margin:0;font-size:18px;font-weight:800;color:#0f296b;line-height:1.2}
-    .brand-sub{font-size:11.5px;color:#475569;margin-top:2px}
+    .brand-hero{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand-title{margin:0;font-size:18px;font-weight:700;color:var(--ink);line-height:1.25;letter-spacing:-0.015em}
+    .brand-sub{font-size:12px;color:var(--muted);margin-top:1px}
     .cuti-left-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .cuti-left-row .btn{min-height:30px;padding:6px 13px;font-size:12px;border-radius:8px;justify-content:center}
-    .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;align-self:flex-end}
-    .topbar-actions .btn{min-height:30px;padding:6px 13px;font-size:12px;border-radius:8px;justify-content:center}
+    .cuti-left-row .btn{min-height:32px;padding:6px 12px;font-size:12px;border-radius:8px;justify-content:center}
+    .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;align-self:center}
+    .topbar-actions .btn{min-height:32px;padding:6px 12px;font-size:12px;border-radius:8px;justify-content:center}
 
-    .logo-badge{width:46px;height:46px;border-radius:999px;padding:2.5px;background:linear-gradient(135deg,#fde047 0%,#eab308 45%,#ffffff 75%,#d97706 100%);box-shadow:0 4px 12px rgba(15,23,42,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .logo-badge.sm{width:34px;height:34px;padding:2px}.logo-badge.lg{width:44px;height:44px;padding:2px}
-    .logo-inner{width:100%;height:100%;border-radius:999px;background:radial-gradient(circle at 30% 25%,#ffffff 0%,#93c5fd 55%,#1e3a8a 100%);border:2px solid #ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#ffffff;font-weight:800;line-height:1.05;position:relative;overflow:hidden}
-    .logo-inner::after{content:"";position:absolute;inset:2.5px;border-radius:999px;border:1.2px dashed rgba(254,240,138,.9);pointer-events:none}
-    .logo-main-txt{font-size:10px;letter-spacing:.03em;text-shadow:0 1px 3px rgba(15,23,42,.55)}
-    .logo-sub-txt{font-size:5.8px;color:#fef08a;text-transform:uppercase;letter-spacing:.04em;margin-top:1px;text-shadow:0 1px 2px rgba(15,23,42,.6)}
-    .logo-badge.sm .logo-main-txt{font-size:8px}.logo-badge.sm .logo-sub-txt{font-size:4.8px}
-    .logo-badge.lg .logo-main-txt{font-size:9.5px}.logo-badge.lg .logo-sub-txt{font-size:5.5px}
+    /* LOGO BADGE (Minimalist Corporate) */
+    .logo-badge{
+      width:44px;height:44px;border-radius:10px;
+      background:#0f172a;
+      display:flex;align-items:center;justify-content:center;
+      flex-shrink:0;
+      border:1px solid #1e293b;
+    }
+    .logo-badge.sm{width:34px;height:34px;border-radius:8px}
+    .logo-badge.lg{width:46px;height:46px;border-radius:10px}
+    .logo-inner{
+      width:100%;height:100%;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;color:#ffffff;font-weight:800;line-height:1.05;
+    }
+    .logo-main-txt{font-size:11px;letter-spacing:.04em}
+    .logo-sub-txt{font-size:5.8px;color:#cbd5e1;text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
+    .logo-badge.sm .logo-main-txt{font-size:9px}.logo-badge.sm .logo-sub-txt{font-size:4.8px}
+    .logo-badge.lg .logo-main-txt{font-size:11.5px}.logo-badge.lg .logo-sub-txt{font-size:6px}
 
-    .skj-svg-wrap,.mmbc-svg-wrap{width:58px;height:58px;border-radius:999px;box-shadow:0 4px 12px rgba(15,23,42,.14);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
-    .skj-svg-wrap.xs,.mmbc-svg-wrap.xs{width:22px;height:22px;box-shadow:0 1px 4px rgba(15,23,42,.14)}
-    .skj-svg-wrap.sm,.mmbc-svg-wrap.sm{width:30px;height:30px;box-shadow:0 2px 6px rgba(15,23,42,.12)}
-    .skj-svg-wrap.lg,.mmbc-svg-wrap.lg{width:44px;height:44px;box-shadow:0 4px 10px rgba(15,23,42,.14)}
-    .mmbc-svg-wrap{border:2px solid #cbd5e1;background:#ffffff}
-    .mmbc-svg-wrap.xs,.mmbc-svg-wrap.sm,.mmbc-svg-wrap.lg{border-width:1.5px}
+    .skj-svg-wrap,.mmbc-svg-wrap{
+      width:56px;height:56px;border-radius:999px;
+      box-shadow:0 1px 4px rgba(15,23,42,.08);
+      flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
+    }
+    .skj-svg-wrap.xs,.mmbc-svg-wrap.xs{width:22px;height:22px;box-shadow:none}
+    .skj-svg-wrap.sm,.mmbc-svg-wrap.sm{width:30px;height:30px;box-shadow:none}
+    .skj-svg-wrap.lg,.mmbc-svg-wrap.lg{width:44px;height:44px}
+    .mmbc-svg-wrap{border:1px solid var(--border);background:#ffffff}
     .skj-svg-wrap svg,.mmbc-svg-wrap svg{width:100%;height:100%;display:block}
 
-    .admin-branch-logo{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;font-weight:700;font-size:12px;color:#0f172a;flex:1 1 220px;min-width:210px}
-    .admin-branch-title{font-weight:800;font-size:12.5px;color:#0f172a}
-    .admin-branch-sub{font-size:10.5px;color:#64748b;font-weight:500;margin-left:auto}
+    .admin-branch-logo{
+      display:flex;align-items:center;gap:10px;
+      padding:8px 14px 8px 10px;border-radius:10px;
+      background:#f8fafc;border:1px solid var(--border);
+      font-weight:700;font-size:12.5px;color:var(--ink);
+      flex:1 1 220px;min-width:210px;
+    }
+    .admin-branch-title{font-weight:700;font-size:13px;color:var(--ink)}
+    .admin-branch-sub{font-size:11px;color:var(--muted);font-weight:500;margin-left:auto}
 
-    .live-banner{display:flex;justify-content:center;align-items:center;text-align:center;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 65%,#dbeafe 100%)}
-    .live-prompt-sub{font-size:12px;color:var(--muted);margin-top:0}
+    .live-banner{
+      display:flex;justify-content:center;align-items:center;text-align:center;
+      flex-wrap:wrap;gap:12px;background:#ffffff;padding:12px 16px;
+    }
+    .live-prompt-sub{font-size:13px;color:var(--muted);margin-top:0}
 
     .flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .capsup{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px}
+    .capsup{
+      display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.04em;
+      text-transform:uppercase;padding:3px 9px;border-radius:999px;
+      background:var(--soft);color:var(--d);border:1px solid var(--border);margin-bottom:4px;
+    }
 
-    .btn,
-    .btn.active,
-    .btn-p,
-    .btn-g,
-    .btn-m,
-    .btn-soft,
-    .btn-a,
-    .btn-soft-danger,
-    .btn-warn{
-      padding:7px 12px;
+    /* BUTTONS */
+    .btn,.btn.active,.btn-p,.btn-g,.btn-m,.btn-soft,.btn-a,.btn-soft-danger,.btn-warn{
+      padding:7px 14px;
       border-radius:8px;
-      border:1px solid #cbd5e1;
-      background:var(--btn-grad);
+      border:1px solid var(--border-strong);
+      background:var(--btn-bg);
       color:#1e293b;
-      font-weight:700;
+      font-weight:600;
       cursor:pointer;
       font-size:12.5px;
       text-decoration:none;
       display:inline-flex;
       align-items:center;
       gap:6px;
-      transition:.15s;
+      transition:background .15s, border-color .15s, color .15s;
       line-height:1.25;
       white-space:nowrap;
-      box-shadow:0 1px 2px rgba(15,23,42,.05);
     }
-    .btn:hover,
-    .btn.active:hover,
-    .btn-p:hover,
-    .btn-g:hover,
-    .btn-m:hover,
-    .btn-soft:hover,
-    .btn-a:hover,
-    .btn-soft-danger:hover,
-    .btn-warn:hover{
-      background:var(--btn-grad-hover);
+    .btn:hover,.btn.active:hover,.btn-p:hover,.btn-g:hover,.btn-m:hover,.btn-soft:hover,.btn-a:hover,.btn-soft-danger:hover,.btn-warn:hover{
+      background:var(--btn-bg-hover);
       border-color:#94a3b8;
-      color:#0f172a;
+      color:var(--ink);
     }
-    .btn:active{transform:scale(0.98)}
+    .btn:active{transform:scale(0.985)}
     .btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
-    .btn-xs{padding:4px 8px;font-size:11px;border-radius:7px}
-    .full{width:100%;padding:10px;margin-top:8px;justify-content:center}
+    .btn-xs{padding:5px 10px;font-size:11.5px;border-radius:7px}
+    .full{width:100%;padding:10px 14px;margin-top:8px;justify-content:center}
 
-    .wifi-lock-banner{display:none;margin-top:10px}
+    /* ICON UTILITY */
+    .ui-icon{width:16px;height:16px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:inline-block}
+    .ui-icon-lg{width:20px;height:20px}
+
+    /* WIFI BANNER */
+    .wifi-lock-banner{display:none;margin-top:12px}
     .wifi-lock-top{
       display:flex;align-items:center;justify-content:space-between;gap:10px;
-      padding:10px 12px;border-radius:11px;
-      background:linear-gradient(135deg,#ffffff 0%,#f8fafc 55%,#e2e8f0 100%);
-      border:1px solid #cbd5e1;
+      padding:10px 14px;border-radius:10px;
+      background:#f8fafc;border:1px solid var(--border);
     }
-    .wifi-lock-status{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#1e293b;min-width:0}
-    .wifi-lock-status b{font-weight:800;color:#0f172a}
+    .wifi-lock-status{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:#334155;min-width:0}
+    .wifi-lock-status b{font-weight:700;color:var(--ink)}
     .wifi-refresh-btn{
-      flex-shrink:0;padding:6px 11px;font-size:11.5px;font-weight:700;border-radius:8px;
-      border:1px solid #cbd5e1;background:var(--btn-grad);color:#1e293b;cursor:pointer;
-      display:inline-flex;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(15,23,42,.05);
+      flex-shrink:0;padding:6px 11px;font-size:11.5px;font-weight:600;border-radius:7px;
+      border:1px solid var(--border-strong);background:#ffffff;color:#1e293b;cursor:pointer;
+      display:inline-flex;align-items:center;gap:5px;
     }
-    .wifi-refresh-btn:hover{background:var(--btn-grad-hover);color:#0f172a;border-color:#94a3b8}
-    .wifi-lock-hint{margin-top:8px;font-size:12px;font-weight:600;color:#334155;line-height:1.4;text-align:center}
-    .wifi-lock-subhint{margin-top:4px;font-size:11.5px;color:#64748b;text-align:center}
+    .wifi-refresh-btn:hover{background:#f1f5f9;color:var(--ink);border-color:#94a3b8}
+    .wifi-lock-hint{margin-top:8px;font-size:12px;font-weight:500;color:#475569;line-height:1.4;text-align:center}
+    .wifi-lock-subhint{margin-top:4px;font-size:11.5px;color:var(--muted);text-align:center}
 
-    @keyframes alertWiggle {
-      0%, 100% { transform: translateX(0) scale(1); }
-      20% { transform: translateX(-4px) scale(1.01); }
-      40% { transform: translateX(4px) scale(1.01); }
-      60% { transform: translateX(-3px) scale(1.01); }
-      80% { transform: translateX(3px) scale(1.01); }
-    }
-    @keyframes pulseBorderWarn {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
-      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.25); }
+    @keyframes pulseBorderWarn{
+      0%,100%{box-shadow:0 0 0 0 rgba(185,28,28,0.22)}
+      50%{box-shadow:0 0 0 5px rgba(185,28,28,0.08)}
     }
     .wifi-lock-banner.cellular-alert .wifi-lock-top{
-      background:linear-gradient(135deg,#fef2f2 0%,#fffbeb 55%,#fee2e2 100%);
+      background:var(--err-bg);
       border:1.5px solid #ef4444;
-      animation:pulseBorderWarn 1.4s ease-in-out infinite;
+      animation:pulseBorderWarn 1.6s ease-in-out infinite;
     }
     .wifi-lock-banner.cellular-alert .wifi-lock-hint{
-      background:linear-gradient(90deg,#fef2f2 0%,#fef3c7 50%,#fef2f2 100%);
-      border:1px solid #f59e0b;
-      color:#991b1b;
-      font-weight:800;
-      padding:8px 10px;
-      border-radius:9px;
-      animation:alertWiggle 1.1s ease-in-out infinite;
-    }
-    .wifi-lock-banner.cellular-alert .wifi-lock-subhint{
-      color:#b45309;
+      background:var(--err-bg);
+      border:1px solid var(--err-border);
+      color:var(--err-ink);
       font-weight:700;
+      padding:8px 12px;
+      border-radius:8px;
     }
+    .wifi-lock-banner.cellular-alert .wifi-lock-subhint{color:var(--err-ink);font-weight:600}
 
     .staf-bottom-actions{display:none}
 
-    @keyframes scanLaserMove{0%,100%{transform:translateY(-4px)}50%{transform:translateY(4px)}}
-    @keyframes barcodeSweep{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
-    @keyframes calHop{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-2px) rotate(-3deg)}}
-    @keyframes logPulseBar{0%,100%{opacity:.45;transform:scaleX(.75)}50%{opacity:1;transform:scaleX(1)}}
-    @keyframes cutiBadgeFloat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    /* ADMIN MENU GRID */
+    .admin-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .admin-menu-card{
+      background:#ffffff;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:16px;
+      text-align:left;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      transition:border-color .15s, box-shadow .15s, background .15s;
+    }
+    .admin-menu-card:hover:not(.locked-menu){
+      background:#f8fafc;
+      border-color:#94a3b8;
+      box-shadow:0 2px 8px rgba(15,23,42,.05);
+    }
+    .admin-menu-card.locked-menu{opacity:.5;cursor:not-allowed;background:#f8fafc;border-style:dashed}
+    .admin-menu-icon{
+      width:40px;height:40px;border-radius:9px;
+      background:#f1f5f9;border:1px solid var(--border);
+      color:#0f172a;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .admin-menu-title{font-size:13.5px;font-weight:700;color:var(--ink)}
+    .admin-menu-sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
 
-    .menu-anim-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-    .menu-anim-icon svg{width:20px;height:20px;display:block;overflow:visible}
-    .menu-anim-icon .scan-line{transform-box:fill-box;transform-origin:center;animation:scanLaserMove 1.4s ease-in-out infinite}
-    .menu-anim-icon .barcode-bars{transform-box:fill-box;transform-origin:center;animation:barcodeSweep 1.3s ease-in-out infinite}
-    .menu-anim-icon .cal-body{transform-box:fill-box;transform-origin:center;animation:calHop 1.7s ease-in-out infinite}
-    .menu-anim-icon .log-bar-1{transform-box:fill-box;transform-origin:left;animation:logPulseBar 1.5s ease-in-out infinite}
-    .menu-anim-icon .log-bar-2{transform-box:fill-box;transform-origin:left;animation:logPulseBar 1.5s ease-in-out .3s infinite}
-    .menu-anim-icon .cuti-check{transform-box:fill-box;transform-origin:center;animation:cutiBadgeFloat 1.8s ease-in-out infinite}
-
-    .admin-menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}
-    .admin-menu-card{background:linear-gradient(155deg,#ffffff 0%,#f8fafc 60%,#eff6ff 100%);border:1px solid var(--border);border-radius:12px;padding:12px 13px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:11px;transition:.15s;box-shadow:0 2px 8px rgba(15,23,42,.04)}
-    .admin-menu-card:hover:not(.locked-menu){transform:translateY(-1px);border-color:#1d4ed8;box-shadow:0 6px 14px rgba(15,23,42,.08)}
-    .admin-menu-card.locked-menu{opacity:.52;cursor:not-allowed;background:#f1f5f9;border-style:dashed}
-    .admin-menu-icon{width:40px;height:40px;border-radius:10px;background:#ffffff;border:1px solid #cbd5e1;color:#0f172a;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
-    .admin-menu-title{font-size:13px;font-weight:800;color:#0f172a}
-    .admin-menu-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3}
-
-    .admin-active-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:10px}
+    .admin-active-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:12px}
     .admin-active-info{flex:1 1 auto;min-width:0}
-    .admin-active-title{margin:0;font-size:14.5px;font-weight:800;color:#0f296b}
-    .admin-active-desc{margin:3px 0 0;font-size:12px;color:#334155;line-height:1.4}
-    .admin-top-back-btn{flex-shrink:0;padding:6px 11px;font-size:11.5px;font-weight:700;margin-left:auto}
+    .admin-active-title{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+    .admin-active-desc{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
+    .admin-top-back-btn{flex-shrink:0;padding:6px 12px;font-size:12px;font-weight:600;margin-left:auto}
 
-    .admin-bottom-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    .admin-bottom-nav .btn{justify-content:center;padding:9px 10px;font-size:12px}
+    .admin-bottom-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .admin-bottom-nav .btn{justify-content:center;padding:9px 12px;font-size:12.5px}
 
     .qr-toolbar-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
     .qr-toolbar-row select{width:auto;min-width:140px;margin:0;padding:7px 10px;font-size:12.5px}
 
     .rekap-search-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
-    .rekap-search-row input{flex:1 1 auto;min-width:0;max-width:260px;margin:0}
+    .rekap-search-row input{flex:1 1 auto;min-width:0;max-width:280px;margin:0}
     .rekap-search-row .btn{flex-shrink:0}
 
     .cuti-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-    .cuti-item{padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12.5px;line-height:1.5;color:#1e293b}
-    .cuti-note-box{margin-top:12px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12px;color:#1e3a8a}
+    .cuti-item{padding:10px 14px;border-radius:9px;background:#f8fafc;border:1px solid var(--border);font-size:12.5px;line-height:1.5;color:#334155}
+    .cuti-note-box{margin-top:12px;padding:10px 14px;border-radius:9px;background:#f1f5f9;border:1px solid var(--border-strong);font-size:12px;color:#1e293b}
 
-    .kuas-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1}
+    /* KUAS BAR */
+    .kuas-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;border-radius:9px;background:#f8fafc;border:1px solid var(--border)}
     .kuas-label{font-size:11.5px;font-weight:700;color:#334155;margin-right:2px}
-    .kuas-btn{padding:5px 11px;border-radius:999px;border:1px solid #cbd5e1;background:var(--btn-grad);color:#1e293b;font-size:11.5px;font-weight:700;cursor:pointer;transition:.12s;line-height:1.2}
-    .kuas-btn:hover{background:var(--btn-grad-hover);border-color:#94a3b8}
-    .kuas-btn.kuas-normal,.kuas-btn.kuas-normal.active{border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;background:var(--btn-grad);color:#1e293b;border-color:#cbd5e1;box-shadow:none;line-height:1.25}
-    .kuas-btn.kuas-normal:hover,.kuas-btn.kuas-normal.active:hover{background:var(--btn-grad-hover);border-color:#94a3b8;color:#0f172a}
-    .kuas-btn.active:not(.kuas-normal){background:linear-gradient(180deg,#dbeafe 0%,#bfdbfe 100%);color:#0f296b;border-color:#60a5fa;box-shadow:0 2px 6px rgba(29,78,216,.16)}
-    .kuas-btn.k-off.active{background:linear-gradient(180deg,#fee2e2 0%,#fecaca 100%);color:#991b1b;border-color:#f87171}
-    .kuas-btn.k-cuti.active{background:linear-gradient(180deg,#ffedd5 0%,#fed7aa 100%);color:#9a3412;border-color:#fb923c}
-    .kuas-btn.k-m.active{background:linear-gradient(180deg,#e0e7ff 0%,#c7d2fe 100%);color:#1e1b4b;border-color:#818cf8}
-    .kuas-btn.k-l.active{background:linear-gradient(180deg,#dcfce7 0%,#bbf7d0 100%);color:#166534;border-color:#4ade80}
+    .kuas-btn{padding:5px 11px;border-radius:999px;border:1px solid var(--border-strong);background:#ffffff;color:#334155;font-size:11.5px;font-weight:600;cursor:pointer;transition:.12s;line-height:1.2}
+    .kuas-btn:hover{background:#f1f5f9;border-color:#94a3b8;color:var(--ink)}
+    .kuas-btn.kuas-normal,.kuas-btn.kuas-normal.active{border-radius:7px;padding:6px 12px;font-size:12px;font-weight:600;background:#ffffff;color:#1e293b;border-color:var(--border-strong);box-shadow:none}
+    .kuas-btn.kuas-normal:hover,.kuas-btn.kuas-normal.active:hover{background:#f1f5f9;border-color:#94a3b8}
+    .kuas-btn.active:not(.kuas-normal){background:#e2e8f0;color:#0f172a;border-color:#64748b}
+    .kuas-btn.k-off.active{background:#fee2e2;color:#991b1b;border-color:#f87171}
+    .kuas-btn.k-cuti.active{background:#ffedd5;color:#9a3412;border-color:#fb923c}
+    .kuas-btn.k-m.active{background:#e0e7ff;color:#1e1b4b;border-color:#818cf8}
+    .kuas-btn.k-l.active{background:#dcfce7;color:#166534;border-color:#4ade80}
+    .kuas-btn.k-alfa.active{background:#fecaca;color:#7f1d1d;border-color:#ef4444}
     .grid-paint-mode td.grid-cell-td{cursor:crosshair;user-select:none}
-    .pill.paint-pending{outline:2px solid #2563eb;transform:scale(1.06)}
+    .pill.paint-pending{outline:2px solid var(--accent);transform:scale(1.04)}
 
     .jadwal-toolbar-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%}
     .jadwal-toolbar-row select{width:auto;min-width:130px;margin:0;padding:7px 10px;font-size:12.5px}
     .jadwal-toolbar-row .btn{padding:7px 12px;font-size:12.5px;justify-content:center}
 
-    input,select{width:100%;padding:8px 10px;margin-top:4px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;background:#fff;color:var(--ink)}
-    input:focus,select:focus{outline:none;border-color:#475569}
+    /* INPUTS */
+    input,select{width:100%;padding:8px 11px;margin-top:4px;border-radius:8px;border:1px solid var(--border-strong);font-size:13px;background:#fff;color:var(--ink);font-family:inherit}
+    input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(30,64,175,0.1)}
     label{display:block;margin-top:10px;font-weight:600;font-size:12px;color:#334155}
     .pass-wrap{position:relative;display:flex;align-items:center;margin-top:4px}
     .pass-wrap input{margin-top:0;padding-right:38px}
-    .pass-eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#64748b;cursor:pointer;padding:4px;border-radius:6px;font-size:14px}
+    .pass-eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#64748b;cursor:pointer;padding:4px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+    .pass-eye-btn:hover{color:var(--ink)}
 
+    /* BRANCH CARDS (GRID 3) */
     .screen,.panel{display:none}.screen.active,.panel.active{display:block}
-    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-    .b-card{padding:18px 16px;border-radius:16px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:178px;border:1px solid #cbd5e1;background:linear-gradient(155deg,#ffffff 0%,#eff6ff 55%,#bfdbfe 100%);border-top:4px solid #1d4ed8;border-bottom:3px solid #eab308;transition:.15s}
-    .b-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,23,42,.1)}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .b-card{
+      padding:24px 20px;
+      border-radius:12px;
+      cursor:pointer;
+      text-align:center;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      min-height:196px;
+      border:1px solid var(--border);
+      background:#ffffff;
+      border-top:3px solid var(--p);
+      transition:border-color .15s, box-shadow .15s, transform .15s;
+    }
+    .b-card:hover{
+      transform:translateY(-1px);
+      border-color:#94a3b8;
+      box-shadow:0 4px 12px rgba(15,23,42,.06);
+    }
     .b-card-top{display:flex;flex-direction:column;align-items:center}
-    .b-cta-btn{margin-top:4px;width:100%;justify-content:center;padding:8px 12px;font-size:12px;border-radius:9px}
-    .badge-lock{margin-top:6px;font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.08);color:#334155;font-weight:600}
-    .badge-open{background:#e2e8f0;color:#0f172a}
+    .b-card-title{font-size:15px;font-weight:700;color:var(--ink);margin-top:10px}
+    .b-cta-btn{margin-top:4px;width:100%;justify-content:center;padding:8px 12px;font-size:12.5px;border-radius:8px;background:#f8fafc}
+    .b-card:hover .b-cta-btn{background:#0f172a;color:#ffffff;border-color:#0f172a}
+    .badge-lock{margin-top:6px;font-size:10.5px;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-weight:600;border:1px solid var(--border)}
+    .badge-open{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-border)}
 
     .rekap-inline-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%}
     .rekap-inline-controls select,.rekap-inline-controls input{width:auto;margin-top:0;padding:7px 10px;font-size:12.5px}
-    .rekap-section-title{margin:14px 0 6px;font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
-    .ket-note{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+    .rekap-section-title{margin:16px 0 6px;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+    .ket-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
 
-    .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12px;font-weight:600;color:#1e293b}
-    .ip-dot{width:7px;height:7px;border-radius:999px;background:#475569}
+    .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid var(--border);font-size:11.5px;font-weight:600;color:#334155}
+    .ip-dot{width:7px;height:7px;border-radius:999px;background:#15803d}
 
     .wifi-quick-row{display:flex;align-items:flex-end;justify-content:flex-end;gap:10px;margin-top:6px;flex-wrap:wrap}
     .wifi-quick-field{flex:1 1 240px;min-width:0}
     .wifi-quick-action{display:flex;align-items:center;justify-content:flex-end;margin-left:auto}
 
     .wifi-list-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-    .wifi-list-actions{
-      display:flex;
-      flex-direction:column;
-      align-items:flex-end;
-      gap:6px;
-      margin-left:auto;
-    }
-    .wifi-list-actions .btn{min-width:128px;justify-content:center;padding:7px 12px;font-size:12px}
+    .wifi-list-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto}
+    .wifi-list-actions .btn{min-width:128px;justify-content:center;padding:6px 12px;font-size:12px}
 
     .wifi-add-box{margin-top:10px;padding:14px;border-radius:10px;background:#f8fafc;border:1px solid var(--border)}
     .wifi-add-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
     .wifi-add-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .wifi-ip-row{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-top:2px}
 
-    .staf-header-card{padding:16px;border-radius:16px;border:1px solid var(--border);border-top:4px solid var(--p);background:var(--header-bg);box-shadow:0 8px 22px rgba(15,23,42,.06)}
-    .staf-compact-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,.35)}
+    /* STAFF HEADER */
+    .staf-header-card{padding:20px;border-radius:12px;border:1px solid var(--border);border-top:3px solid var(--p);background:#ffffff}
+    .staf-compact-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--border)}
     .staf-brand-center{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
-    .staf-brand-center .mmbc-svg-wrap,.staf-brand-center .skj-svg-wrap{width:62px;height:62px}
-    .staf-sys-kicker{font-size:16.5px;font-weight:800;color:var(--d);letter-spacing:.01em;line-height:1.25}
-    .staf-sys-sub{font-size:13px;font-weight:700;color:#334155;line-height:1.25}
-    .staf-title-inline{margin:2px 0 0;font-size:15.5px;font-weight:800;color:#0f172a;line-height:1.25;letter-spacing:.01em}
+    .staf-brand-center .mmbc-svg-wrap,.staf-brand-center .skj-svg-wrap{width:58px;height:58px}
+    .staf-sys-kicker{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-0.01em;line-height:1.25}
+    .staf-sys-sub{font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.25}
+    .staf-title-inline{margin:2px 0 0;font-size:15px;font-weight:700;color:var(--ink);line-height:1.25}
     .staf-right-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%}
     .staf-nav-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
     .staf-nav-pair .btn{justify-content:center;padding:6px 11px;font-size:11.5px}
-    .staf-tabs-4{display:flex;flex-direction:column;gap:9px;margin-top:12px;width:100%}
-    .staf-tabs-4 .btn{width:100%;justify-content:center;align-items:center;gap:10px;padding:12px 14px;border-radius:11px;font-weight:700;font-size:13px;text-align:center}
+    .staf-tabs-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;width:100%}
+    .staf-tabs-4 .btn{width:100%;justify-content:center;align-items:center;gap:8px;padding:11px 14px;border-radius:9px;font-weight:600;font-size:13px;text-align:center}
     .staf-menu-logo{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
     #stafDetailStage,#kontenCabang,#kontenCabang .panel.active{width:100%}
 
+    /* RESPONSIVE */
+    @media (max-width: 900px){
+      .admin-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .staf-tabs-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
     @media (max-width: 640px){
-      body{margin:10px auto;padding:0 10px 36px}
-      .card{padding:12px 13px;border-radius:12px}
-
-      .topbar{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:12px}
+      body{margin:10px auto;padding:0 12px 36px}
+      .card{padding:14px;border-radius:10px}
+      .topbar{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px}
       .brand-left-col{width:100%;flex:1 1 100%;display:contents}
       .brand-hero{width:100%;flex:1 1 100%;gap:10px;align-items:center}
       .brand-title{font-size:16px}
-      .brand-sub{font-size:11px}
-
+      .brand-sub{font-size:11.5px}
       .cuti-left-row{flex:1 1 0;min-width:0;display:flex;gap:8px;margin-top:2px}
       .topbar-actions{flex:1 1 0;min-width:0;margin-left:0;display:flex;gap:8px;margin-top:2px}
-      .cuti-left-row .btn,
-      .topbar-actions .btn{
-        width:100%;
-        min-height:36px;
-        padding:8px 10px;
-        font-size:12px;
-        font-weight:700;
-        justify-content:center;
-        border-radius:9px;
-      }
-
-      #scrCabang .b-card .b-cta-btn{
-        width:100%;
-        min-height:36px;
-        padding:8px 10px;
-        font-size:12px;
-        font-weight:700;
-        justify-content:center;
-      }
-
-      .grid-3{grid-template-columns:1fr}
-
+      .cuti-left-row .btn,.topbar-actions .btn{width:100%;min-height:36px;padding:8px 10px;font-size:12px;justify-content:center}
+      .grid-3,.admin-menu-grid,.staf-tabs-4{grid-template-columns:1fr}
       .staf-right-meta{display:none!important}
-      .staf-header-card{padding:14px 12px;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
-      .staf-compact-top{gap:8px;padding-bottom:10px}
-      .staf-brand-center .mmbc-svg-wrap,.staf-brand-center .skj-svg-wrap{width:56px;height:56px}
-      .staf-sys-kicker{font-size:15px;line-height:1.25}
-      .staf-sys-sub{font-size:12.5px}
-      .staf-title-inline{font-size:14.5px;line-height:1.25}
-
-      .staf-tabs-4{gap:8px;margin-top:10px}
-      .staf-tabs-4 .btn{padding:11px 14px;font-size:13px;border-radius:10px}
-
-      .staf-bottom-actions{
-        display:grid;
-        grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:8px;
-        margin-top:12px;
-      }
-      .staf-bottom-actions .btn{
-        width:100%;
-        justify-content:center;
-        padding:9px 10px;
-        font-size:12px;
-        border-radius:9px;
-      }
-
-      .admin-active-head{align-items:flex-start;gap:8px}
-      .admin-active-title{font-size:14px}
-      .admin-active-desc{font-size:11.5px}
-      .admin-top-back-btn{padding:6px 10px;font-size:11.5px}
-      .card-head-nowrap{flex-wrap:nowrap;align-items:flex-start;gap:8px}
-      .card-head-nowrap > button{flex-shrink:0}
-
+      .staf-header-card{padding:14px 12px}
+      .staf-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+      .staf-bottom-actions .btn{width:100%;justify-content:center;padding:9px 10px;font-size:12px}
       .qr-toolbar-row{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;margin-left:0}
       .qr-toolbar-row select{width:100%!important;min-width:0}
-      .qr-toolbar-row .btn{justify-content:center;padding:7px 14px}
-
-      .rekap-search-row{flex-wrap:nowrap;gap:8px}
-      .rekap-search-row input{max-width:none;padding:7px 10px;font-size:12px}
-      .rekap-search-row .btn{padding:7px 10px;font-size:12px}
-
       .jadwal-toolbar-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
       .jadwal-toolbar-row select,.jadwal-toolbar-row .btn{width:100%!important;min-width:0}
       .jadwal-toolbar-row .btn-default-full{grid-column:1 / -1}
@@ -368,102 +400,86 @@
       .wifi-quick-row{flex-direction:column;align-items:stretch;gap:8px}
       .wifi-quick-field{flex:none;width:100%}
       .wifi-quick-action{width:100%;margin-left:0}
-      .wifi-quick-action .btn,.wifi-add-actions .btn{width:100%;justify-content:center}
+      .wifi-quick-action .btn,.wifi-add-actions .btn,.wifi-list-actions .btn{width:100%;justify-content:center}
       .wifi-list-actions{align-items:stretch;width:100%;margin-left:0}
-      .wifi-list-actions .btn{width:100%}
       .rekap-inline-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
-      .rekap-inline-controls select,.rekap-inline-controls input,.rekap-inline-controls .btn{width:100%!important;justify-content:center;padding:8px 8px!important;font-size:12px!important}
-      .rekap-section-title{flex-direction:column;align-items:flex-start;gap:2px}
+      .rekap-inline-controls select,.rekap-inline-controls input,.rekap-inline-controls .btn{width:100%!important;justify-content:center;padding:8px!important;font-size:12px!important}
+      .btn-log-edit-kuas{margin-left:0}
     }
 
-    .site-footer{margin-top:18px;padding:12px 16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
-    .staff-loc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border)}
+    .btn-log-edit-kuas{margin-left:auto}
+    .site-footer{margin-top:24px;padding:16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
+    .staff-loc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;background:#f8fafc;border:1px solid var(--border)}
     .staff-loc-name{font-size:13.5px;font-weight:700;color:var(--ink)}
     .staff-loc-select{width:auto;min-width:132px;margin-top:0;padding:6px 10px;font-size:12.5px;font-weight:600}
 
+    /* CAMERA & BOXES */
     #qrReader{width:100%;min-height:220px;background:#0f172a;border-radius:10px;overflow:hidden;margin-top:8px}
-    .live-selfie-wrap{margin-top:10px;padding:12px;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc}
+    .live-selfie-wrap{margin-top:10px;padding:12px;border:1px dashed var(--border-strong);border-radius:10px;background:#f8fafc}
     #selfieVideo,#canvasPreview{width:100%;max-height:320px;border-radius:8px;background:#0f172a;object-fit:cover}
     #selfieVideo{transform:scaleX(-1);display:block}
     #canvasPreview{margin-top:8px;object-fit:contain;display:none}
-    .box{margin-top:10px;padding:9px 12px;border-radius:8px;font-size:12.5px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b}
-    .ok{background:#f1f5f9;color:#0f172a;border-color:#94a3b8}
-    .err{background:#fef2f2;color:#991b1b;border-color:#fca5a5}
+    .box{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:12.5px;background:#f8fafc;border:1px solid var(--border);color:#334155}
+    .ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-border)}
+    .err{background:var(--err-bg);color:var(--err-ink);border-color:var(--err-border)}
 
-    .tbl-wrap{overflow-x:auto;overflow-y:auto;margin-top:6px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;-webkit-overflow-scrolling:touch;scrollbar-width:thick;scrollbar-color:#475569 #e2e8f0}
-    .tbl-wrap::-webkit-scrollbar{width:14px;height:14px}
-    .tbl-wrap::-webkit-scrollbar-track{background:#e2e8f0;border-radius:8px}
-    .tbl-wrap::-webkit-scrollbar-thumb{background:#475569;border-radius:8px;border:3px solid #e2e8f0;min-width:48px}
-    .tbl-wrap::-webkit-scrollbar-thumb:hover{background:#1d4ed8}
+    /* TABLES */
+    .tbl-wrap{overflow-x:auto;overflow-y:auto;margin-top:6px;border-radius:8px;border:1px solid var(--border);background:#ffffff;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#94a3b8 #f1f5f9}
+    .tbl-wrap::-webkit-scrollbar{width:10px;height:10px}
+    .tbl-wrap::-webkit-scrollbar-track{background:#f1f5f9;border-radius:8px}
+    .tbl-wrap::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:8px;border:2px solid #f1f5f9}
+    .tbl-wrap::-webkit-scrollbar-thumb:hover{background:#64748b}
     .tbl-scroll-y{max-height:430px}
-    .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;height:30px}
-    .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:30px;height:30px}
+    .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;height:32px}
+    .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:32px;height:30px}
     table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
-    th,td{border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;padding:6px 8px;text-align:center;white-space:nowrap;vertical-align:middle}
-    th:first-child,td:first-child{border-left:1px solid #cbd5e1}
+    th,td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:7px 9px;text-align:center;white-space:nowrap;vertical-align:middle}
+    th:first-child,td:first-child{border-left:1px solid var(--border)}
     tbody tr{background-color:#ffffff}
     tbody tr:nth-child(even){background-color:#f8fafc}
+    thead th{background:#f8fafc;color:var(--ink);font-weight:700;border-top:1px solid var(--border);z-index:10}
+    thead tr:nth-child(2) th{background:#f1f5f9;color:#334155;border-top:none;z-index:10}
+    .th-wknd{background:#f1f5f9!important;color:var(--ink)!important}
+    .th-today{background:#eff6ff!important;color:#1e40af!important;border-left:1.5px solid #93c5fd!important;border-right:1.5px solid #93c5fd!important}
+    th.wk-sep,td.wk-sep{border-left:1px solid var(--border-strong)!important}
+    tbody tr.grp-sep th,tbody tr.grp-sep td{border-bottom:1px solid var(--border-strong)!important}
 
-    thead th{
-      background:var(--th-grad);
-      color:#0f172a;
-      font-weight:700;
-      border-top:1px solid #cbd5e1;
-      z-index:10;
-    }
-    thead tr:nth-child(2) th{
-      background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);
-      color:#1e293b;
-      border-top:none;
-      z-index:10;
-    }
-    .th-wknd{background:linear-gradient(180deg,#f1f5f9 0%,#cbd5e1 100%)!important;color:#0f172a!important}
-    .th-today{background:linear-gradient(180deg,#dbeafe 0%,#93c5fd 100%)!important;color:#0f296b!important}
-    th.wk-sep,td.wk-sep{border-left:1px solid #94a3b8!important}
-
-    tbody tr.grp-sep th,
-    tbody tr.grp-sep td{
-      border-bottom:1px solid #94a3b8!important;
-      box-shadow:none!important;
-    }
-    .sticky-no{position:sticky;left:0;min-width:38px;max-width:38px;background-color:#ffffff;z-index:18;box-shadow:1px 0 0 #cbd5e1}
+    .sticky-no{position:sticky;left:0;min-width:38px;max-width:38px;background-color:#ffffff;z-index:18;box-shadow:1px 0 0 var(--border)}
     tbody tr:nth-child(even) .sticky-no{background-color:#f8fafc}
-    thead th.sticky-no{background:var(--th-grad);color:#0f172a;z-index:28}
-    thead tr:nth-child(2) th.sticky-no{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);color:#1e293b;z-index:28}
+    thead th.sticky-no{background:#f8fafc;color:var(--ink);z-index:28}
+    thead tr:nth-child(2) th.sticky-no{background:#f1f5f9;color:#334155;z-index:28}
 
-    .sticky-n{position:sticky;left:38px;background-color:#ffffff;z-index:20;text-align:left;font-weight:600;box-shadow:3px 0 6px rgba(15,23,42,.12);min-width:130px;max-width:155px}
+    .sticky-n{position:sticky;left:38px;background-color:#ffffff;z-index:20;text-align:left;font-weight:600;box-shadow:2px 0 4px rgba(15,23,42,.06);min-width:130px;max-width:155px}
     tbody tr:nth-child(even) .sticky-n{background-color:#f8fafc}
-    thead th.sticky-n{background:var(--th-grad);color:#0f172a;z-index:30}
-    thead tr:nth-child(2) th.sticky-n{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);color:#1e293b;z-index:30}
+    thead th.sticky-n{background:#f8fafc;color:var(--ink);z-index:30}
+    thead tr:nth-child(2) th.sticky-n{background:#f1f5f9;color:#334155;z-index:30}
     .sticky-n-text{display:inline-block;max-width:138px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 
-    /* ======================================================
-       WARNA KAPSUL DISAMAKAN (NETRAL SEPERTI S1 / S2)
-       ====================================================== */
+    /* PILLS */
     td.grid-cell-td{min-width:48px;padding:6px 5px}
-    .pill{padding:2px 7px;border-radius:999px;font-weight:600;font-size:11px;background:#f8fafc;color:#475569;border:1px solid #cbd5e1;display:inline-block;line-height:1.35}
-    .pill.p-stat-abu,
-    .pill.p-ket,
-    .p-s,.p-priv{
-      background:#f8fafc;
-      color:#475569;
-      border-color:#cbd5e1;
-      font-weight:600;
-      box-shadow:none;
-    }
-    .pill.p-ket-mono{background:#f8fafc;color:#475569;border-color:#cbd5e1;font-family:Consolas,Monaco,monospace;font-size:10.5px}
-    .p-on{background:#f8fafc;color:#475569;border-color:#cbd5e1}
-    .pill.p-m{background:#f8fafc;color:#475569;border-color:#cbd5e1}
-    .pill.p-l{background:#dcfce7;color:#166534;border-color:#86efac}
-    .pill.p-s2{background:#f8fafc;color:#475569;border-color:#cbd5e1}
-    .pill.p-off{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
-    .pill.p-cuti{background:#ffedd5;color:#9a3412;border-color:#fdba74}
+    .pill{padding:2px 7px;border-radius:999px;font-weight:600;font-size:11px;background:#f8fafc;color:#475569;border:1px solid var(--border-strong);display:inline-block;line-height:1.35}
+    .pill.p-stat-abu,.pill.p-ket,.p-s,.p-priv,.p-on,.pill.p-m,.pill.p-s2{background:#f8fafc;color:#475569;border-color:var(--border-strong);font-weight:600;box-shadow:none}
+    .pill.p-ket-mono{background:#f8fafc;color:#475569;border-color:var(--border-strong);font-family:Consolas,Monaco,monospace;font-size:10.5px}
+    .pill.p-l{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+    .pill.p-off{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+    .pill.p-cuti{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+    .pill.p-alfa{background:#fee2e2;color:#991b1b;border-color:#ef4444;font-weight:700}
 
-    .thumb-btn{padding:0;border:1px solid #94a3b8;border-radius:7px;overflow:hidden;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:#0f172a;cursor:pointer;transition:.15s}
-    .thumb-btn:hover{transform:scale(1.06);border-color:#1e293b}
+    /* COMPACT SCHEDULE TABLE */
+    #thGridAdmin th.col-compact,#tbGridAdmin td.col-compact,#thGridStaf th.col-compact,#tbGridStaf td.col-compact{min-width:38px;max-width:44px;padding:4px 3px;font-size:10.5px;line-height:1.15}
+    #thGridAdmin th.col-day,#tbGridAdmin td.col-day,#thGridStaf th.col-day,#tbGridStaf td.col-day{min-width:32px;width:32px;padding:4px 2px;font-size:10.5px;line-height:1.15}
+    #tbGridAdmin td.col-compact .pill,#tbGridStaf td.col-compact .pill,#tbGridAdmin td.col-day .pill,#tbGridStaf td.col-day .pill{padding:1px 4px;font-size:10px;min-width:22px;text-align:center;line-height:1.25}
+    #tbGridAdmin td.td-today,#tbGridStaf td.td-today{background-color:#f8fafc!important;border-left:1.5px solid #93c5fd!important;border-right:1.5px solid #93c5fd!important}
+
+    /* NO SCAN ALERT */
+    td.cell-no-scan{position:relative;outline:1.5px solid #ef4444!important;outline-offset:-2px;background-color:#fef2f2!important}
+    td.cell-no-scan::after{content:"!";position:absolute;top:1px;right:2px;font-size:9px;font-weight:800;color:#b91c1c;line-height:1}
+
+    .thumb-btn{padding:0;border:1px solid var(--border-strong);border-radius:7px;overflow:hidden;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;background:#0f172a;cursor:pointer}
+    .thumb-btn:hover{border-color:#0f172a}
     .thumb-btn img{width:100%;height:100%;object-fit:cover;display:block}
 
-    .branch-search-box{margin-top:8px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+    .branch-search-box{margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#f8fafc}
     .jadwal-filter-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
     .jadwal-search-input{max-width:260px;margin:0;padding:6px 10px;font-size:12.5px}
 
@@ -471,171 +487,34 @@
     .qr-item{border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
     .qr-item canvas,.qr-item img{margin:4px auto;display:block}
 
-    .modal,.foto-modal,.sukses-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:100;align-items:center;justify-content:center;padding:14px}
+    /* MODALS */
+    .modal,.foto-modal,.sukses-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;align-items:center;justify-content:center;padding:16px}
     .modal.open,.foto-modal.open,.sukses-modal.open{display:flex}
-    .modal-box{background:#fff;padding:18px;border-radius:12px;max-width:400px;width:100%;border:1px solid var(--border)}
+    .modal-box{background:#fff;padding:20px;border-radius:12px;max-width:420px;width:100%;border:1px solid var(--border);box-shadow:0 12px 32px rgba(15,23,42,.12)}
     .foto-box{position:relative;background:#0f172a;padding:14px;border-radius:12px;max-width:640px;width:100%}
     .foto-box img{width:100%;max-height:76vh;object-fit:contain;border-radius:8px;display:block;background:#1e293b}
-    .foto-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-    .foto-close:hover{background:#dc2626}
+    .foto-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#1e293b;color:#fff;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .foto-close:hover{background:#b91c1c}
     .foto-caption{color:#e2e8f0;font-size:12px;margin-top:10px;text-align:center}
 
-    @keyframes suksesPopIn{0%{opacity:0;transform:translateY(16px) scale(.94)}70%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
-    @keyframes semangatLoncat{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-11px) scale(1.04)}65%{transform:translateY(-4px) scale(1.01)}}
-    @keyframes tanganSemangatKiri{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-10deg)}}
-    @keyframes tanganSemangatKanan{0%,100%{transform:rotate(0deg)}50%{transform:rotate(10deg)}}
-    @keyframes rumahHangat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.02)}}
-    @keyframes cahayaJendela{0%,100%{opacity:.85}50%{opacity:1}}
-    @keyframes waveBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+    .sukses-card{background:#fff;border-radius:14px;padding:24px 20px;max-width:400px;width:100%;text-align:center;border:1px solid var(--border);box-shadow:0 16px 36px rgba(15,23,42,.16)}
+    .anim-stage{width:116px;height:116px;border-radius:18px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:#f8fafc}
+    .anim-stage.masuk-stage{background:#f8fafc;border-color:var(--border)}
+    .anim-stage.pulang-stage{background:#f0fdf4;border-color:#bbf7d0}
+    .anim-stage svg{width:96px;height:96px;display:block}
+    .pa-anim-strip{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:4px 12px;border-radius:999px;background:#f1f5f9;border:1px solid var(--border);font-size:11px;font-weight:600;color:#334155;margin-bottom:10px}
+    .pa-bars{display:inline-flex;align-items:center;gap:2px;height:12px}
+    .pa-bars span{display:block;width:2.5px;height:10px;border-radius:999px;background:#0f172a}
+    .sukses-meta{margin:12px 0;padding:12px;border-radius:9px;background:#f8fafc;border:1px solid var(--border);text-align:left;font-size:12.5px;line-height:1.6}
 
-    .sukses-card{background:#fff;border-radius:16px;padding:22px 20px;max-width:400px;width:100%;text-align:center;border:1px solid var(--border);box-shadow:0 20px 45px rgba(15,23,42,.25);animation:suksesPopIn .35s cubic-bezier(.22,1,.36,1)}
-    .anim-stage{width:126px;height:126px;border-radius:22px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px solid #cbd5e1;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%)}
-    .anim-stage.masuk-stage{background:linear-gradient(180deg,#fffbeb 0%,#eff6ff 100%);border-color:#fde68a}
-    .anim-stage.pulang-stage{background:linear-gradient(180deg,#e0f2fe 0%,#dcfce7 100%);border-color:#86efac}
-    .anim-stage svg{width:116px;height:116px;display:block}
-    .anim-semangat-wrap{transform-origin:center bottom;animation:semangatLoncat 1.25s ease-in-out infinite}
-    .arm-left-anim{transform-origin:42px 62px;animation:tanganSemangatKiri .75s ease-in-out infinite}
-    .arm-right-anim{transform-origin:84px 62px;animation:tanganSemangatKanan .75s ease-in-out infinite}
-    .rumah-indah-wrap{transform-origin:center bottom;animation:rumahHangat 2.2s ease-in-out infinite}
-    .jendela-glow{animation:cahayaJendela 1.6s ease-in-out infinite}
-    .pa-anim-strip{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:11px;font-weight:700;color:#334155;margin-bottom:8px}
-    .pa-bars{display:inline-flex;align-items:center;gap:2.5px;height:14px}
-    .pa-bars span{display:block;width:3px;height:12px;border-radius:999px;background:#1d4ed8;animation:waveBar .9s ease-in-out infinite}
-    .pa-bars span:nth-child(2){animation-delay:.15s}.pa-bars span:nth-child(3){animation-delay:.3s}.pa-bars span:nth-child(4){animation-delay:.45s}
-    .sukses-meta{margin:12px 0;padding:12px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);text-align:left;font-size:12.5px;line-height:1.6}
-    .audit-box{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:11.5px;color:#334155}
-    .audit-item{padding:4px 0;border-bottom:1px dashed #e2e8f0}
-    .audit-item:last-child{border-bottom:none}
+    /* INFO GAGAL */
+    #modalInfo .modal-box.info-gagal{background:#fef2f2;border:1.5px solid #ef4444;box-shadow:0 12px 28px rgba(185,28,28,0.16)}
+    #modalInfo .modal-box.info-gagal #infoModalBadge{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+    #modalInfo .modal-box.info-gagal #infoModalJudul{color:#b91c1c;font-size:18px;font-weight:700}
+    .status-gagal-tebal{font-weight:700;color:var(--ink);font-size:13px}
+    .status-gagal-nilai{display:block;margin-top:6px;font-size:24px;font-weight:800;color:#b91c1c;letter-spacing:0.03em;text-transform:uppercase}
+
     @media print{.no-print,.topbar,.subbar,.site-footer{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
-    /* ======================================================
-   RAMPINGKAN TABEL JADWAL (SISA CUTI, JML TELAT & S1/S2)
-   ====================================================== */
-#thGridAdmin th.col-compact,
-#tbGridAdmin td.col-compact,
-#thGridStaf th.col-compact,
-#tbGridStaf td.col-compact {
-  min-width: 38px;
-  max-width: 44px;
-  padding: 4px 3px;
-  font-size: 10.5px;
-  line-height: 1.15;
-}
-
-#thGridAdmin th.col-day,
-#tbGridAdmin td.col-day,
-#thGridStaf th.col-day,
-#tbGridStaf td.col-day {
-  min-width: 32px;
-  width: 32px;
-  padding: 4px 2px;
-  font-size: 10.5px;
-  line-height: 1.15;
-}
-
-#tbGridAdmin td.col-compact .pill,
-#tbGridStaf td.col-compact .pill,
-#tbGridAdmin td.col-day .pill,
-#tbGridStaf td.col-day .pill {
-  padding: 1px 4px;
-  font-size: 10px;
-  min-width: 22px;
-  text-align: center;
-  line-height: 1.25;
-}
-    /* Highlight kolom tanggal hari ini (transparan lembut) */
-#thGridAdmin th.th-today,
-#thGridStaf th.th-today {
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.25) 0%, rgba(147, 197, 253, 0.45) 100%) !important;
-  color: #0f296b !important;
-  border-left: 1.5px solid rgba(29, 78, 216, 0.5) !important;
-  border-right: 1.5px solid rgba(29, 78, 216, 0.5) !important;
-}
-
-#tbGridAdmin td.td-today,
-#tbGridStaf td.td-today {
-  background-color: rgba(59, 130, 246, 0.09) !important;
-  border-left: 1.5px solid rgba(29, 78, 216, 0.35) !important;
-  border-right: 1.5px solid rgba(29, 78, 216, 0.35) !important;
-}
-/* Tema khusus modal Info Gagal (merah muda gradasi oranye) */
-#modalInfo .modal-box.info-gagal {
-  background: linear-gradient(155deg, #ffe4e6 0%, #ffedd5 55%, #fed7aa 100%);
-  border: 2px solid #fb7185;
-  box-shadow: 0 18px 40px rgba(220, 38, 38, 0.25);
-}
-#modalInfo .modal-box.info-gagal #infoModalBadge {
-  background: #fee2e2;
-  color: #b91c1c;
-  border-color: #fca5a5;
-}
-#modalInfo .modal-box.info-gagal #infoModalJudul {
-  color: #b91c1c;
-  font-size: 20px;
-  font-weight: 800;
-}
-.status-gagal-tebal {
-  font-weight: 800;
-  color: #1e293b;
-  font-size: 13.5px;
-}
-.status-gagal-nilai {
-  display: block;
-  margin-top: 6px;
-  font-size: 28px;
-  font-weight: 900;
-  color: #dc2626;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-    /* Desktop: tombol Log Edit mepet kanan */
-.btn-log-edit-kuas {
-  margin-left: auto;
-}
-/* HP: tombol Log Edit langsung di sebelah kanan CN */
-@media (max-width: 640px) {
-  .btn-log-edit-kuas {
-    margin-left: 0;
-  }
-}
-/* Kolom info IP & Cek Ulang IP di bawah + Tambah Wi-Fi */
-.wifi-ip-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 2px;
-}
-    /* Warna kapsul A (Alfa / Mangkir) & tombol kuas A */
-.pill.p-alfa {
-  background: #fee2e2;
-  color: #991b1b;
-  border-color: #ef4444;
-  font-weight: 800;
-}
-.kuas-btn.k-alfa.active {
-  background: linear-gradient(180deg, #fecaca 0%, #fca5a5 100%);
-  color: #7f1d1d;
-  border-color: #ef4444;
-}
-
-/* Tanda peringatan (! merah) jika jadwal masuk tapi belum ada scan QR */
-td.cell-no-scan {
-  position: relative;
-  outline: 1.5px solid #ef4444 !important;
-  outline-offset: -2px;
-  background-color: rgba(239, 68, 68, 0.08) !important;
-}
-td.cell-no-scan::after {
-  content: "!";
-  position: absolute;
-  top: 1px;
-  right: 2px;
-  font-size: 9px;
-  font-weight: 900;
-  color: #dc2626;
-  line-height: 1;
-}
   </style>
 </head>
 <body>
@@ -649,48 +528,58 @@ td.cell-no-scan::after {
         </div>
       </div>
       <div id="cutiLeftRow" class="cuti-left-row">
-        <a id="btnBantuanWaBeranda" class="btn btn-xs" href="#" target="_blank" rel="noopener noreferrer">Pengajuan Cuti</a>
+        <a id="btnBantuanWaBeranda" class="btn btn-xs" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Pengajuan Cuti</span>
+        </a>
       </div>
     </div>
     <div class="topbar-actions">
-      <button id="navAdmin" class="btn btn-xs">Dashboard</button>
-      <button id="btnBack" class="btn btn-xs" style="display:none">← Beranda</button>
+      <button id="navAdmin" class="btn btn-xs">
+        <svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button id="btnBack" class="btn btn-xs" style="display:none">
+        <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        <span>Beranda</span>
+      </button>
     </div>
   </div>
 
   <div id="scrCabang" class="screen active">
     <div class="card live-banner">
       <div>
-        <div class="live-prompt-sub">Klik tombol Absensi di bawah untuk memulai scan QR &amp; Foto selfie</div>
+        <div class="live-prompt-sub">Pilih lokasi cabang di bawah untuk memulai scan QR &amp; verifikasi selfie</div>
       </div>
     </div>
     <div class="grid-3">
-  <div class="b-card" data-action="klik-cabang" data-code="MMBC-BGR" data-label="MMBC BOGOR">
-    <div class="b-card-top">
-      <div id="berandaBgrLogoWrap"></div>
-      <div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi MMBC BOGOR</div>
-      <span id="statusCache-MMBC-BGR" class="badge-lock">Perlu Login</span>
+      <div class="b-card" data-action="klik-cabang" data-code="MMBC-BGR" data-label="MMBC BOGOR">
+        <div class="b-card-top">
+          <div id="berandaBgrLogoWrap"></div>
+          <div class="b-card-title">Absensi MMBC BOGOR</div>
+          <span id="statusCache-MMBC-BGR" class="badge-lock">Perlu Login</span>
+        </div>
+        <button type="button" class="btn b-cta-btn">Buka Absensi QR</button>
+      </div>
+      <div class="b-card" data-action="klik-cabang" data-code="SKJ" data-label="KEDAI SKJ">
+        <div class="b-card-top">
+          <div id="berandaSkjLogoWrap"></div>
+          <div class="b-card-title">Absensi Kedai SKJ</div>
+          <span id="statusCache-SKJ" class="badge-lock">Perlu Login</span>
+        </div>
+        <button type="button" class="btn b-cta-btn">Buka Absensi QR</button>
+      </div>
+      <div class="b-card" data-action="klik-cabang" data-code="MMBC-PDG" data-label="MMBC PADANG">
+        <div class="b-card-top">
+          <div id="berandaPdgLogoWrap"></div>
+          <div class="b-card-title">Absensi MMBC PADANG</div>
+          <span id="statusCache-MMBC-PDG" class="badge-lock">Perlu Login</span>
+        </div>
+        <button type="button" class="btn b-cta-btn">Buka Absensi QR</button>
+      </div>
     </div>
-    <button type="button" class="btn b-cta-btn">Click untuk Absensi QR</button>
   </div>
-  <div class="b-card" data-action="klik-cabang" data-code="SKJ" data-label="KEDAI SKJ">
-    <div class="b-card-top">
-      <div id="berandaSkjLogoWrap"></div>
-      <div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi Kedai SKJ</div>
-      <span id="statusCache-SKJ" class="badge-lock">Perlu Login</span>
-    </div>
-    <button type="button" class="btn b-cta-btn">Click untuk Absensi QR</button>
-  </div>
-  <div class="b-card" data-action="klik-cabang" data-code="MMBC-PDG" data-label="MMBC PADANG">
-    <div class="b-card-top">
-      <div id="berandaPdgLogoWrap"></div>
-      <div style="font-size:15.5px;font-weight:800;margin-top:8px">Absensi MMBC PADANG</div>
-      <span id="statusCache-MMBC-PDG" class="badge-lock">Perlu Login</span>
-    </div>
-    <button type="button" class="btn b-cta-btn">Click untuk Absensi QR</button>
-  </div>
-  </div>
-</div>
+
   <div id="scrStaf" class="screen">
     <div class="card staf-header-card">
       <div class="staf-compact-top">
@@ -702,7 +591,10 @@ td.cell-no-scan::after {
         </div>
         <div class="staf-right-meta">
           <div class="staf-nav-pair">
-            <button id="btnCabangBeranda" type="button" class="btn btn-xs">← Beranda</button>
+            <button id="btnCabangBeranda" type="button" class="btn btn-xs">
+              <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              <span>Beranda</span>
+            </button>
             <button id="btnStafBack" type="button" class="btn btn-xs" style="display:none">Kembali</button>
             <button type="button" class="btn btn-xs" data-action="kunci-cabang">Keluar</button>
           </div>
@@ -712,10 +604,13 @@ td.cell-no-scan::after {
       <div id="wifiLockBanner" class="wifi-lock-banner" style="display:none">
         <div class="wifi-lock-top">
           <div class="wifi-lock-status">
-            <span>📡</span>
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
             <span>Jaringan: <b id="lblJaringanCabang">Mengecek Wi-Fi...</b></span>
           </div>
-          <button type="button" class="wifi-refresh-btn" data-action="refresh-wifi-cabang">↻ Refresh</button>
+          <button type="button" class="wifi-refresh-btn" data-action="refresh-wifi-cabang">
+            <svg class="ui-icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Refresh</span>
+          </button>
         </div>
         <div id="lblPanduanWifiCabang" class="wifi-lock-hint">Pastikan Jaringan Wi-Fi di Aplikasi Absensi sudah terhubung ke Wi-Fi Megavision atau Basecamp MMBC.</div>
         <div id="lblIpCabangDetail" class="wifi-lock-subhint"></div>
@@ -763,10 +658,10 @@ td.cell-no-scan::after {
         <div id="p-Rekap" class="panel">
           <div class="card">
             <div class="card-head">
-              <h3 class="card-title">Absensi Hari ini</h3>
+              <h3 class="card-title">Absensi Hari Ini</h3>
             </div>
             <div class="jadwal-filter-row">
-              <input id="cariLogStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf ..." />
+              <input id="cariLogStafInput" type="text" class="jadwal-search-input" placeholder="Cari nama staf..." />
               <span id="infoFilterLogStaf" class="card-desc" style="margin:0"></span>
             </div>
             <div class="tbl-wrap tbl-scroll-y"><table><thead><tr id="thLogStaf"></tr></thead><tbody id="tbRekapStaf"></tbody></table></div>
@@ -813,8 +708,8 @@ td.cell-no-scan::after {
     </div>
 
     <div class="staf-bottom-actions">
-      <button id="btnCabangBerandaBawah" type="button" class="btn">← Beranda</button>
-      <button id="btnStafBackBawah" type="button" class="btn" style="display:none">← Menu Cabang</button>
+      <button id="btnCabangBerandaBawah" type="button" class="btn">Beranda</button>
+      <button id="btnStafBackBawah" type="button" class="btn" style="display:none">Menu Cabang</button>
       <button type="button" class="btn" data-action="kunci-cabang">Keluar</button>
     </div>
   </div>
@@ -824,10 +719,13 @@ td.cell-no-scan::after {
       <div class="capsup" id="suksesCabangLabel">Absensi Berhasil</div>
       <div class="pa-anim-strip"><span class="pa-bars"><span></span><span></span><span></span><span></span></span><span id="suksesAnnouncementText">Selamat bekerja &amp; semangat</span></div>
       <div id="suksesAnimStage" class="anim-stage masuk-stage"></div>
-      <h2 id="suksesJudul" style="margin:0 0 6px;font-size:19px">Absensi Masuk Berhasil!</h2>
+      <h2 id="suksesJudul" style="margin:0 0 6px;font-size:18px">Absensi Masuk Berhasil</h2>
       <div id="suksesPesan" style="font-size:13px;color:var(--muted)">Selamat bekerja dan semangat menjalankan tugas hari ini.</div>
       <div id="suksesMeta" class="sukses-meta"></div>
-      <button type="button" class="btn full" data-action="putar-ulang-suara">🔊 Putar Ulang Suara</button>
+      <button type="button" class="btn full" data-action="putar-ulang-suara">
+        <svg class="ui-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span>Putar Ulang Suara</span>
+      </button>
       <button type="button" class="btn full" data-action="ke-log-harian">Cek di Log Harian</button>
       <button type="button" class="btn full" data-action="tutup-notif-sukses">Selesai</button>
     </div>
@@ -837,68 +735,62 @@ td.cell-no-scan::after {
     <div id="adminMenuHub" class="card">
       <div class="card-head card-head-nowrap">
         <div>
-          <h2 class="card-title" style="font-size:15px">Dashboard</h2>
+          <h2 class="card-title">Dashboard Admin</h2>
           <div class="card-desc" id="infoHakAksesAdmin">Hak akses aktif</div>
         </div>
         <div class="flex-row" style="margin-left:auto;flex-shrink:0">
-          <button type="button" class="btn btn-xs" data-action="ke-beranda">← Beranda</button>
+          <button type="button" class="btn btn-xs" data-action="ke-beranda">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>Beranda</span>
+          </button>
         </div>
       </div>
       <div class="admin-menu-grid">
-        <button id="admCard-Jaringan" type="button" class="admin-menu-card"><div class="admin-menu-icon">🌐</div><div><div class="admin-menu-title">Jaringan &amp; IP</div><div class="admin-menu-sub">Mode Public, Kunci IP kantor &amp; Update Wi-Fi</div></div></button>
-        <button id="admCard-Jadwal" type="button" class="admin-menu-card"><div class="admin-menu-icon">📅</div><div><div class="admin-menu-title">Jadwal Kerja</div><div class="admin-menu-sub">Atur shift</div></div></button>
-        <button id="admCard-Rekap" type="button" class="admin-menu-card"><div class="admin-menu-icon">📊</div><div><div class="admin-menu-title">Rekapitulasi Staff</div><div class="admin-menu-sub">Rekap absensi Staff &amp; export Excel</div></div></button>
-        <button id="admCard-Akses" type="button" class="admin-menu-card"><div class="admin-menu-icon">🔑</div><div><div class="admin-menu-title">Reset Password</div><div class="admin-menu-sub">Akun login aktif</div></div></button>
+        <button id="admCard-Jaringan" type="button" class="admin-menu-card">
+          <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+          <div><div class="admin-menu-title">Jaringan &amp; IP</div><div class="admin-menu-sub">Mode Public, Kunci IP kantor &amp; Update Wi-Fi</div></div>
+        </button>
+        <button id="admCard-Jadwal" type="button" class="admin-menu-card">
+          <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div><div class="admin-menu-title">Jadwal Kerja</div><div class="admin-menu-sub">Atur shift bulanan staf</div></div>
+        </button>
+        <button id="admCard-Rekap" type="button" class="admin-menu-card">
+          <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <div><div class="admin-menu-title">Rekapitulasi Staff</div><div class="admin-menu-sub">Rekap absensi Staff &amp; export Excel</div></div>
+        </button>
+        <button id="admCard-Akses" type="button" class="admin-menu-card">
+          <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+          <div><div class="admin-menu-title">Reset Password</div><div class="admin-menu-sub">Akun login cabang aktif</div></div>
+        </button>
         <button id="admCard-Qr" type="button" class="admin-menu-card">
-          <div class="admin-menu-icon">
-            <span class="menu-anim-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none">
-                <rect x="2.5" y="4" width="8.5" height="8.5" rx="1.2" stroke="#0f172a" stroke-width="1.6"/>
-                <rect x="4.5" y="6" width="4.5" height="4.5" fill="#0f172a"/>
-                <g class="barcode-bars" fill="#0f172a">
-                  <rect x="13" y="4" width="1.4" height="8.5"/>
-                  <rect x="15.4" y="4" width="0.8" height="8.5"/>
-                  <rect x="17.2" y="4" width="1.8" height="8.5"/>
-                  <rect x="20" y="4" width="1.1" height="8.5"/>
-                  <rect x="3" y="15" width="1.5" height="5"/>
-                  <rect x="5.5" y="15" width="0.9" height="5"/>
-                  <rect x="7.5" y="15" width="2" height="5"/>
-                  <rect x="10.5" y="15" width="1.2" height="5"/>
-                  <rect x="13" y="15" width="1.8" height="5"/>
-                  <rect x="16" y="15" width="1" height="5"/>
-                  <rect x="18" y="15" width="2.2" height="5"/>
-                </g>
-                <line class="scan-line" x1="2" y1="13.5" x2="22" y2="13.5" stroke="#dc2626" stroke-width="1.7" stroke-linecap="round"/>
-              </svg>
-            </span>
-          </div>
+          <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M19 14h2v2h-2z"/><path d="M14 19h2v2h-2z"/><path d="M18 18h3v3h-3z"/></svg></div>
           <div><div class="admin-menu-title">QR Code</div><div class="admin-menu-sub">Daftar QR staf aktif</div></div>
         </button>
         <button id="admCard-Storage" type="button" class="admin-menu-card">
-          <div class="admin-menu-icon">💾</div>
-          <div>
-            <div class="admin-menu-title">Alarm Storage</div>
-            <div class="admin-menu-sub">Pantau Storage database</div>
-          </div>
+          <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+          <div><div class="admin-menu-title">Alarm Storage</div><div class="admin-menu-sub">Pantau kuota Storage database</div></div>
         </button>
       </div>
-      <div class="flex-row" style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;justify-content:flex-end">
-  <button type="button" class="btn" data-action="keluar-admin">Keluar Admin</button>
-</div>
+      <div class="flex-row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);justify-content:flex-end">
+        <button type="button" class="btn" data-action="keluar-admin">Keluar Admin</button>
+      </div>
     </div>
 
     <div id="adminDetailStage" style="display:none">
-      <div class="card" style="padding:11px 16px">
+      <div class="card" style="padding:14px 18px">
         <div class="admin-active-head">
           <div class="admin-active-info"><h2 id="adminMenuBannerTitle" class="admin-active-title">Jaringan &amp; IP</h2><p id="adminMenuBannerDesc" class="admin-active-desc"></p></div>
-          <button type="button" class="btn admin-top-back-btn" data-action="ke-menu-admin">← Menu Admin</button>
+          <button type="button" class="btn admin-top-back-btn" data-action="ke-menu-admin">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>Menu Admin</span>
+          </button>
         </div>
       </div>
 
       <div id="a-Jaringan" class="panel">
         <div class="card">
           <div class="card-head card-head-nowrap">
-            <div><h3 class="card-title">Mode</h3><div class="card-desc">Atur Mode.</div></div>
+            <div><h3 class="card-title">Mode</h3><div class="card-desc">Atur mode verifikasi jaringan cabang.</div></div>
             <button class="btn btn-xs" style="margin-left:auto" data-action="refresh-jaringan-admin">Refresh</button>
           </div>
           <div id="modeMsg" class="box" style="display:none"></div>
@@ -978,6 +870,7 @@ td.cell-no-scan::after {
           </div>
         </div>
       </div>
+
       <div id="a-Rekap" class="panel">
         <div class="card">
           <div class="card-head">
@@ -1008,7 +901,7 @@ td.cell-no-scan::after {
           <select id="aksesCabangSelect"><option value="MMBC-BGR">MMBC Bogor (MMBC-BGR)</option><option value="SKJ">SKJ-Malaysia (SKJ)</option><option value="MMBC-PDG">MMBC Padang (MMBC-PDG)</option></select>
           <label>Username</label><input id="aksesUserInput" placeholder="Contoh: bgr" />
           <label>Password Baru</label>
-          <div class="pass-wrap"><input id="aksesPassInput" type="password" placeholder="••••••••" /><button type="button" class="pass-eye-btn" data-action="toggle-pass" data-target="aksesPassInput">👁️</button></div>
+          <div class="pass-wrap"><input id="aksesPassInput" type="password" placeholder="••••••••" /><button type="button" class="pass-eye-btn" data-action="toggle-pass" data-target="aksesPassInput" aria-label="Tampilkan password"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           <button class="btn full" data-action="simpan-reset-password">Simpan</button>
           <div id="aksesMsg" class="box" style="display:none"></div>
         </div>
@@ -1042,9 +935,9 @@ td.cell-no-scan::after {
         </div>
       </div>
 
-      <div class="card" style="padding:11px 14px">
+      <div class="card" style="padding:12px 16px">
         <div class="admin-bottom-nav">
-          <button type="button" class="btn" data-action="ke-beranda">← Beranda</button>
+          <button type="button" class="btn" data-action="ke-beranda">Beranda</button>
           <button type="button" class="btn" data-action="keluar-admin">Keluar Admin</button>
         </div>
       </div>
@@ -1077,7 +970,7 @@ td.cell-no-scan::after {
       <h3 id="judulLoginCabang" style="margin:2px 0 6px">Login</h3>
       <label>Username</label><input id="cabUser" autocomplete="username" />
       <label>Password</label>
-      <div class="pass-wrap"><input id="cabPass" type="password" autocomplete="current-password" /><button type="button" class="pass-eye-btn" data-action="toggle-pass" data-target="cabPass">👁️</button></div>
+      <div class="pass-wrap"><input id="cabPass" type="password" autocomplete="current-password" /><button type="button" class="pass-eye-btn" data-action="toggle-pass" data-target="cabPass" aria-label="Tampilkan password"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div id="cabLoginErr" class="box err" style="display:none"></div>
       <div class="flex-row" style="margin-top:12px;justify-content:flex-end"><button class="btn" style="flex:1;justify-content:center" data-action="submit-login-cabang">Login</button><button class="btn" style="flex:1;justify-content:center" data-action="tutup-modal-cabang">Batal</button></div>
     </div>
@@ -1089,7 +982,7 @@ td.cell-no-scan::after {
       <h3 style="margin:2px 0 8px">Login Panel Admin</h3>
       <label>Username</label><input id="inUser" autocomplete="username" />
       <label>Password</label>
-      <div class="pass-wrap"><input id="inPass" type="password" autocomplete="current-password" /><button type="button" class="pass-eye-btn" data-action="toggle-pass" data-target="inPass">👁️</button></div>
+      <div class="pass-wrap"><input id="inPass" type="password" autocomplete="current-password" /><button type="button" class="pass-eye-btn" data-action="toggle-pass" data-target="inPass" aria-label="Tampilkan password"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div id="loginErr" class="box err" style="display:none"></div>
       <div class="flex-row" style="margin-top:12px;justify-content:flex-end"><button class="btn" style="flex:1;justify-content:center" data-action="submit-login-admin">Masuk</button><button class="btn" style="flex:1;justify-content:center" data-action="tutup-modal-login">Batal</button></div>
     </div>
@@ -1102,19 +995,21 @@ td.cell-no-scan::after {
       <div id="fotoCaption" class="foto-caption"></div>
     </div>
   </div>
+
   <div id="modalInfo" class="modal">
-  <div class="modal-box" style="text-align:center">
-    <div id="infoModalBadge" class="capsup">Informasi</div>
-    <h3 id="infoModalJudul" style="margin:6px 0 8px">Pemberitahuan</h3>
-    <div id="infoModalPesan" style="font-size:13px;color:#334155;line-height:1.55;white-space:pre-line;margin-bottom:14px"></div>
-    <button type="button" class="btn full" data-action="tutup-modal-info">Oke</button>
+    <div class="modal-box" style="text-align:center">
+      <div id="infoModalBadge" class="capsup">Informasi</div>
+      <h3 id="infoModalJudul" style="margin:6px 0 8px">Pemberitahuan</h3>
+      <div id="infoModalPesan" style="font-size:13px;color:#334155;line-height:1.55;white-space:pre-line;margin-bottom:14px"></div>
+      <button type="button" class="btn full" data-action="tutup-modal-info">Oke</button>
+    </div>
   </div>
-</div>
+
   <div id="modalLogEditJadwal" class="modal">
     <div class="modal-box" style="max-width:480px">
       <div class="capsup">Riwayat Sesi</div>
       <h3 style="margin:2px 0 8px">Log Perubahan Jadwal</h3>
-      <div id="isiModalLogEdit" style="max-height:320px;overflow-y:auto;font-size:12px;color:#334155;line-height:1.5;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#f8fafc">
+      <div id="isiModalLogEdit" style="max-height:320px;overflow-y:auto;font-size:12px;color:#334155;line-height:1.5;border:1px solid var(--border);border-radius:8px;padding:10px;background:#f8fafc">
         Belum ada perubahan tercatat pada sesi ini.
       </div>
       <div class="flex-row" style="margin-top:12px;justify-content:flex-end">
@@ -1122,7 +1017,8 @@ td.cell-no-scan::after {
       </div>
     </div>
   </div>
-<script src="./app.js"></script>
+
+  <script src="./app.js"></script>
   <script src="./admin-panel.js"></script>
 </body>
 </html>
