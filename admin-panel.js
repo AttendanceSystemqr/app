@@ -582,7 +582,7 @@ async function muatRekapAdmin() {
       const jp = fmtJamMenit(x.jam_pulang);
       const rehat = Number(x.rehat_menit ?? x.break_minutes ?? 0);
       const durasiMenit = hitungMenitKerja(jm === "-" ? "" : jm, jp === "-" ? "" : jp, rehat);
-      const rawStatus = x.status_shift || x.status || "-";
+      const rawStatus = bersihEmojiStatus(x.status_shift || x.status || "-");
       const statusMode = x.status_mode || "asli";
       const statusTampil = statusMode === "tidak_terlambat" ? "Tidak Terlambat" : (statusMode === "hadir" ? "Hadir" : rawStatus);
       return {
