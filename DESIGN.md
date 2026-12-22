@@ -69,3 +69,20 @@ Dokumen ini berisi arsitektur, konfigurasi utama, aturan bisnis, serta panduan U
 - `manifest.json` — Konfigurasi instalasi PWA
 - `sw.js` — Service Worker untuk caching & performa offline
 - `DESIGN.md` — Dokumentasi desain dan aturan sistem (file ini)
+  
+- ## 7. Standar Visual & Anti-AI Look (UI Guidelines)
+- **Palet Warna (Clean Corporate):**
+  - Background utama: Abu-abu sangat muda (`#F8FAFC`), **jangan** pakai background gradien.
+  - Card / Panel: Putih bersih (`#FFFFFF`) dengan garis tepi tipis (`1px solid #E2E8F0`) dan shadow sangat halus.
+  - Warna Aksen Utama: Biru navy/corporate profesional (`#0F172A` atau `#1E40AF`).
+  - Warna Status: Hijau kalem (`#15803D`) untuk hadir, Merah tegas (`#B91C1C`) untuk belum scan/error.
+- **Ikonografi:**
+  - **Dilarang menggunakan emoji** di tombol, header, atau label menu.
+  - Gunakan ikon SVG tipis satu warna (seperti **Lucide Icons** / **Heroicons** outline) ukuran `16px–20px`.
+- **Tipografi:**
+  - Gunakan font bersih seperti `Inter` atau `Plus Jakarta Sans` (Google Fonts) dengan hierarki jelas (judul tebal, label kecil warna abu-abu `#64748B`).
+- **Layout Laptop / Desktop (`min-width: 1024px`):**
+  - Batasi lebar konten utama maksimal `1200px` (`max-width: 1200px; margin: 0 auto;`) supaya rapi di tengah layar.
+  - Gunakan *padding* dan jarak (*gap*) yang lega (kelipatan `8px`: `16px`, `24px`, `32px`).
+  - Kartu cabang `grid-3` harus memiliki tinggi yang sama rata (*equal height*).
+  - Tabel rekap absensi harus punya *sticky header*, perataan angka/tanggal yang lurus, dan tombol aksi yang sejajar rapi.
