@@ -890,9 +890,9 @@ async function muatStatusStorage() {
     }
 
     const renderBarCard = (judul, usedMb, limitMb, sisaMb, pct, extraText) => {
-      const barCol = pct >= 85 ? "#dc2626" : (pct >= 65 ? "#f59e0b" : "#1d4ed8");
+      const barCol = pct >= 85 ? "#b91c1c" : (pct >= 65 ? "#d97706" : "#1e40af");
       return `
-        <div style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;background:#f8fafc">
+       <div style="border:1px solid #e2e8f0;border-radius:10px;padding:16px;background:#ffffff">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <strong style="font-size:13.5px;color:#0f172a">${escAttr(judul)}</strong>
             <span class="pill p-s">${pct}%</span>
