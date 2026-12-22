@@ -329,15 +329,18 @@ function isiSelectBulan(selectId, targetYm = "") {
 const siapkanSemuaDropdownBulan = (targetYm = BULAN_MULAI_DROPDOWN) =>
   ["fBulanSelect", "blnAdminSelect", "blnStafSelect"].forEach(id => isiSelectBulan(id, targetYm));
 
+const ICON_EYE_SVG = `<svg class="ui-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const ICON_EYE_OFF_SVG = `<svg class="ui-icon" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
 function togglePassVisibility(inputId, btnEl) {
   const inp = $(inputId); if (!inp) return;
   const hidden = inp.type === "password";
   inp.type = hidden ? "text" : "password";
-  if (btnEl) btnEl.textContent = hidden ? "🙈" : "👁️";
+  if (btnEl) btnEl.innerHTML = hidden ? ICON_EYE_OFF_SVG : ICON_EYE_SVG;
 }
 function resetPassInputs() {
   ["aksesPassInput","cabPass","inPass"].forEach(id => { const el=$(id); if(el) el.type="password"; });
-  document.querySelectorAll(".pass-eye-btn").forEach(b => { b.textContent="👁️"; });
+  document.querySelectorAll(".pass-eye-btn").forEach(b => { b.innerHTML = ICON_EYE_SVG; });
 }
 
 function renderMmbcBadgeSvg(sizeClass = "") {
@@ -690,12 +693,12 @@ async function muatInfoWifiCabang(code) {
   if (matchedWifi) {
     banner.classList.remove("cellular-alert");
     if (lblNet) lblNet.textContent = matchedWifi.wifi_name || "Wi-Fi Kantor";
-    if (lblHint) lblHint.textContent = "Kamu Sudah terhubung ke Wifi Kantor ✅.";
+    if (lblHint) lblHint.textContent = "Terhubung ke Wi-Fi kantor.";
     if (lblIpSub) lblIpSub.textContent = `IP terdeteksi: ${ipPublik}`;
   } else {
     banner.classList.add("cellular-alert");
     if (lblNet) lblNet.textContent = "Belum terhubung ke Wi-Fi kantor";
-    if (lblHint) lblHint.textContent = "⚠️ Ganti ke wifi kantor di Hp kamu, lalu klik Refresh Wi-Fi.";
+    if (lblHint) lblHint.textContent = "Ganti ke Wi-Fi kantor di HP Anda, lalu klik Refresh.";
     if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP terdeteksi: ${ipPublik} (berbeda dengan daftar Wi-Fi kantor)` : "IP tidak terdeteksi — ganti ke Wi-Fi kantor lalu klik Refresh Wi-Fi.";
   }
 }
