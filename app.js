@@ -134,18 +134,31 @@ function isUserBypassAktif(bCode = cabang) {
   const role = String(auth?.role || "").trim().toLowerCase();
   return role === "bypass" || u === "bypass";
 }
+function isAdminJadwalSkj() {
+  const role = String(adminSession?.role || "").trim().toLowerCase();
+  return role === "admin_jadwal_skj";
+}
+
 function punyaAksesPenuhAdmin() {
   const u = String(adminSession?.username || "").trim().toLowerCase();
   const role = String(adminSession?.role || "").trim().toLowerCase();
-  if (role === "admin_jaringan" || role === "network_only" || role === "terbatas" || RESTRICTED_WIFI_ADMINS.includes(u)) {
+  if (
+    role === "admin_jaringan" ||
+    role === "network_only" ||
+    role === "terbatas" ||
+    role === "admin_jadwal_skj" ||
+    RESTRICTED_WIFI_ADMINS.includes(u)
+  ) {
     return false;
   }
   if (FULL_ACCESS_ADMINS.includes(u)) return true;
   return role === "superadmin";
 }
+
 function bolehAksesMenuAdmin(menuKey) {
   if (!isAdmin) return false;
   if (punyaAksesPenuhAdmin()) return true;
+  if (isAdminJadwalSkj()) return menuKey === "Jadwal";
   return menuKey === "Jaringan";
 }
 
