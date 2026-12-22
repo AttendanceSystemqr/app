@@ -135,8 +135,14 @@ function isUserBypassAktif(bCode = cabang) {
   return role === "bypass" || u === "bypass";
 }
 function isAdminJadwalSkj() {
+  const u = String(adminSession?.username || "").trim().toLowerCase();
   const role = String(adminSession?.role || "").trim().toLowerCase();
-  return role === "admin_jadwal_skj";
+  return role === "admin_jadwal_skj" || u === "adminskj";
+}
+
+function isAdminBogor() {
+  const u = String(adminSession?.username || "").trim().toLowerCase();
+  return u === "adminbogor";
 }
 
 function punyaAksesPenuhAdmin() {
@@ -551,7 +557,16 @@ const perbaruiLinkWa = () => {
   const pesanWa = ["Halo Admin Absensi QR,", "", "Pengajuan Cuti berikut detailnya:", "", "• Nama Staff : ", "• Cabang : ", "• Tanggal Cuti : ", "• Keperluan : (opsional)", "", "Mohon dibantu update jadwalnya. Terima kasih."].join("\n");
   if ($("btnBantuanWaBeranda")) $("btnBantuanWaBeranda").href = `https://wa.me/${CS_WA_NUMBER}?text=${encodeURIComponent(pesanWa)}`;
 };
-const punyaAksesCabang = bCode => isAdmin || Boolean(getAuthCabangObj(bCode));
+const punyaAksesCabang = bCode => {
+  const code = normCode(bCode);
+  if (isAdmin) {
+    if (punyaAksesPenuhAdmin()) return true;
+    if (isAdminJadwalSkj()) return code === "SKJ";
+    if (isAdminBogor()) return code === "MMBC-BGR";
+    return false;
+  }
+  return Boolean(getAuthCabangObj(code));
+};
 async function kunciCabangAktif() {
   if (!cabang) return; await hentikanKameraSelfie();
   try { sessionStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`abs_cache_${cabang}`); } catch {}
@@ -566,6 +581,15 @@ function perbaruiBadgeCabang() {
   });
 }
 function klikCabang(code, label) {
+  const norm = normCode(code);
+  if (isAdmin && !punyaAksesPenuhAdmin()) {
+    if (isAdminJadwalSkj() && norm !== "SKJ") {
+      return tampilkanInfo("Akun adminskj hanya memiliki akses ke cabang Kedai SKJ.");
+    }
+    if (isAdminBogor() && norm !== "MMBC-BGR") {
+      return tampilkanInfo("Akun adminbogor hanya memiliki akses ke cabang MMBC Bogor.");
+    }
+  }
   if (punyaAksesCabang(code)) return bukaHalamanCabang(code, label);
   pendingCabang = { code, label };
   if ($("cabLoginLogoWrap")) $("cabLoginLogoWrap").innerHTML = renderLogoMark(code, "sm");
@@ -573,7 +597,6 @@ function klikCabang(code, label) {
   $("cabUser").value=""; $("cabPass").value=""; $("cabLoginErr").style.display="none";
   resetPassInputs(); $("modalCabangLogin").classList.add("open"); setTimeout(() => $("cabUser").focus(), 50);
 }
-const tutupLoginCabang = () => { pendingCabang = null; resetPassInputs(); $("modalCabangLogin").classList.remove("open"); };
 async function submitLoginCabang() {
   if (!pendingCabang) return;
   const { code, label } = pendingCabang, u = $("cabUser").value.trim(), p = $("cabPass").value, e = $("cabLoginErr");
