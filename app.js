@@ -597,6 +597,7 @@ function klikCabang(code, label) {
   $("cabUser").value=""; $("cabPass").value=""; $("cabLoginErr").style.display="none";
   resetPassInputs(); $("modalCabangLogin").classList.add("open"); setTimeout(() => $("cabUser").focus(), 50);
 }
+const tutupLoginCabang = () => { pendingCabang = null; resetPassInputs(); $("modalCabangLogin").classList.remove("open"); };
 async function submitLoginCabang() {
   if (!pendingCabang) return;
   const { code, label } = pendingCabang, u = $("cabUser").value.trim(), p = $("cabPass").value, e = $("cabLoginErr");
