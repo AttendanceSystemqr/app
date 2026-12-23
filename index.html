@@ -48,6 +48,7 @@
       --header-bg:#ffffff;
     }
     *{box-sizing:border-box}
+    .hidden{display:none!important}
     body{
       font-family:"Inter","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
       max-width:1200px;
@@ -390,7 +391,8 @@
       .grid-3,.admin-menu-grid{grid-template-columns:1fr}
       .staf-right-meta{display:none!important}
       .staf-header-card{padding:14px 12px;overflow:hidden}
-      #stafMenuSelector.staf-tabs-4{display:grid!important;grid-template-columns:1fr!important;gap:8px;width:100%}
+      #stafMenuSelector.staf-tabs-4{display:grid;grid-template-columns:1fr!important;gap:8px;width:100%}
+      #stafMenuSelector[style*="none"]{display:none!important}
       #stafMenuSelector.staf-tabs-4 .btn{width:100%;min-width:0;white-space:normal;word-break:break-word;padding:10px 8px;font-size:12px}
       .staf-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
       .staf-bottom-actions .btn{width:100%;justify-content:center;padding:9px 10px;font-size:12px}
