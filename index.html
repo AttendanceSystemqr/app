@@ -578,17 +578,26 @@
       display:block;
       animation:avatarPopIn .45s cubic-bezier(.22,1,.36,1) both, avatarFloat 2.8s ease-in-out .5s infinite;
     }
-  /* Perlebar proporsi & perkuat tombol utama di halaman cabang */
+  /* Tampilan PC: 4 tombol menu melebar penuh sejajar banner Wi-Fi, Beranda & Keluar lebih ringkas */
 @media (min-width: 641px){
   #stafMenuSelector.staf-tabs-4{
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 560px;
+    max-width: 100%;
+    gap: 12px;
+  }
+  #stafMenuSelector.staf-tabs-4 .btn{
+    padding: 15px 18px;
+    font-size: 14px;
   }
   .staf-bottom-actions{
-    max-width: 560px;
+    max-width: 320px;
+    gap: 10px;
+  }
+  .staf-bottom-actions .btn{
+    padding: 8px 14px;
+    font-size: 12.5px;
   }
 }
-
 /* Tombol utama Scanner jadi biru solid biar seimbang sama header */
 #st-Scan{
   background: #0b80d4;
