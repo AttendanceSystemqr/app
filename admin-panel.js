@@ -645,6 +645,7 @@ async function muatRekapAdmin() {
 function renderRekapBulanan() {
   const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
   const { staffSummary, absenRows, isSkj, tarif, labelBln } = rekapBulanCache;
+  const bolehEdit = typeof bolehEditRekapAbsen === "function" ? bolehEditRekapAbsen() : false;
 
   const filtSum = q ? staffSummary.filter(s => s.nama.toLowerCase().includes(q)) : staffSummary;
   const filtAbs = q ? absenRows.filter(a => a.nama.toLowerCase().includes(q)) : absenRows;
@@ -671,7 +672,17 @@ function renderRekapBulanan() {
       : `<tr><td colspan="${isSkj ? 6 : 5}"><span class="pill p-s">Tidak ada data staf.</span></td></tr>`;
   }
 
+  // Sembunyikan/tampilkan header kolom "Edit" di tabel Rekap Staf 1 Bulan
+  const tblAbsen = $("tbSemuaAbsenBulan")?.closest("table");
+  const thList = tblAbsen ? tblAbsen.querySelectorAll("thead th") : [];
+  thList.forEach(th => {
+    if (th.textContent.trim().toLowerCase() === "edit") {
+      th.style.display = bolehEdit ? "" : "none";
+    }
+  });
+
   if ($("tbSemuaAbsenBulan")) {
+    const colSpan = bolehEdit ? 11 : 10;
     $("tbSemuaAbsenBulan").innerHTML = filtAbs.length
       ? filtAbs.map((a, idx) => `<tr>
           <td class="sticky-no">${idx + 1}</td>
@@ -684,9 +695,9 @@ function renderRekapBulanan() {
           <td>${escAttr(a.keterangan)}</td>
           <td>${escAttr(a.diubahOleh)}</td>
           <td>${renderFotoAdminCell(a.foto, a.nama, a.tanggal)}</td>
-          <td><button type="button" class="btn btn-xs" data-edit-absen="1" data-kode="${escAttr(a.kode)}" data-tgl="${escAttr(a.tanggal)}" data-nama="${escAttr(a.nama)}">Edit</button></td>
+          ${bolehEdit ? `<td><button type="button" class="btn btn-xs" data-edit-absen="1" data-kode="${escAttr(a.kode)}" data-tgl="${escAttr(a.tanggal)}" data-nama="${escAttr(a.nama)}">Edit</button></td>` : ""}
         </tr>`).join("")
-      : `<tr><td colspan="11"><span class="pill p-s">Belum ada data absensi pada bulan ini.</span></td></tr>`;
+      : `<tr><td colspan="${colSpan}"><span class="pill p-s">Belum ada data absensi pada bulan ini.</span></td></tr>`;
 
     document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]").forEach(async img => {
       const raw = img.getAttribute("data-foto-raw");
@@ -695,8 +706,10 @@ function renderRekapBulanan() {
     });
   }
 }
-
 function bukaEditAbsen(kode, tanggal, nama) {
+  if (typeof bolehEditRekapAbsen === "function" && !bolehEditRekapAbsen()) {
+    return tampilkanInfo("Akses ditolak: Hanya user rifai yang dapat mengedit Rekap Staf 1 Bulan.");
+  }
   editTarget = { kode, tanggal, nama };
   const row = (rekapBulanCache.absenRows || []).find(
     a => normCode(a.kode) === normCode(kode) && a.tanggal === tanggal
@@ -716,8 +729,10 @@ function tutupEditAbsen() {
 }
 
 async function simpanEditAbsenAdmin() {
+  if (typeof bolehEditRekapAbsen === "function" && !bolehEditRekapAbsen()) {
+    return setBox("rekapAdminMsg", "Akses ditolak: Hanya user rifai yang dapat menyimpan edit Rekap Staf 1 Bulan.", "err");
+  }
   if (!editTarget) return;
-
   const statusMode = $("editStatusPilihan")?.value || "tidak_terlambat";
   const keterangan = ($("editKeterangan")?.value || "").trim() || "";
   const rehatMenit = Number($("editRehatMenit")?.value || 0);
@@ -740,8 +755,10 @@ async function simpanEditAbsenAdmin() {
 }
 
 async function hapusEditAbsenAdmin() {
+  if (typeof bolehEditRekapAbsen === "function" && !bolehEditRekapAbsen()) {
+    return setBox("rekapAdminMsg", "Akses ditolak: Hanya user rifai yang dapat mereset edit Rekap Staf 1 Bulan.", "err");
+  }
   if (!editTarget) return;
-
   const res = await rpcAdmin("admin_edit_absen", {
     p_staff_code: editTarget.kode,
     p_attendance_date: editTarget.tanggal,
@@ -753,7 +770,6 @@ async function hapusEditAbsenAdmin() {
   if (res?.ok === false) {
     return setBox("rekapAdminMsg", res.pesan || "Gagal mereset edit di database.", "err");
   }
-
   setBox("rekapAdminMsg", `Koreksi absensi ${editTarget.nama} (${editTarget.tanggal}) dikembalikan ke data asli.`, "ok");
   tutupEditAbsen();
   await muatRekapAdmin();
@@ -776,9 +792,6 @@ function exportExcelRekapBulanan() {
   a.click();
 }
 
-/* =========================================================
-4. RESET PASSWORD (AKSES CABANG)
-   ========================================================= */
 async function isiFormKredensialCabang() {
   const bCode = $("aksesCabangSelect")?.value || "MMBC-BGR";
   if ($("aksesPassInput")) $("aksesPassInput").value = "";
