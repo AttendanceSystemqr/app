@@ -391,8 +391,9 @@
       .grid-3,.admin-menu-grid{grid-template-columns:1fr}
       .staf-right-meta{display:none!important}
       .staf-header-card{padding:14px 12px;overflow:hidden}
-      #stafMenuSelector.staf-tabs-4{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;width:100%!important}
-      #stafMenuSelector[style*="none"]{display:none!important}
+      #stafMenuSelector.staf-tabs-4:not(.hidden){display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+      #stafMenuSelector.staf-tabs-4[style*="none"],
+      #stafMenuSelector.staf-tabs-4.hidden{display:none!important}
       #stafMenuSelector.staf-tabs-4 .btn{width:100%!important;min-width:0;white-space:normal;padding:12px 14px;font-size:13px}
       .staf-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
       .staf-bottom-actions .btn{width:100%;justify-content:center;padding:9px 10px;font-size:12px}
@@ -518,6 +519,44 @@
     .status-gagal-nilai{display:block;margin-top:6px;font-size:24px;font-weight:800;color:#b91c1c;letter-spacing:0.03em;text-transform:uppercase}
 
     @media print{.no-print,.topbar,.subbar,.site-footer{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
+    /* TOMBOL KAPSUL GRADASI PUTIH ABU-ABU TIPIS */
+    .btn-capsule-grad{
+      border-radius:999px!important;
+      background:linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%)!important;
+      border:1px solid #cbd5e1!important;
+      color:#0f172a!important;
+      font-weight:700;
+      box-shadow:0 1px 2px rgba(15,23,42,.05);
+    }
+    .btn-capsule-grad:hover{
+      background:linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%)!important;
+      border-color:#94a3b8!important;
+    }
+
+    /* ANIMASI AVATAR SUKSES ABSEN */
+    @keyframes avatarPopIn{
+      0%{transform:scale(0.55) translateY(10px);opacity:0}
+      65%{transform:scale(1.06) translateY(-2px);opacity:1}
+      100%{transform:scale(1) translateY(0);opacity:1}
+    }
+    @keyframes avatarFloat{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-4px)}
+    }
+    .anim-stage{
+      width:132px;
+      height:132px;
+      border-radius:20px;
+      overflow:hidden;
+      padding:0;
+    }
+    .sukses-avatar-img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      animation:avatarPopIn .45s cubic-bezier(.22,1,.36,1) both, avatarFloat 2.8s ease-in-out .5s infinite;
+    }
   </style>
 </head>
 <body>
@@ -611,7 +650,10 @@
               <span>Beranda</span>
             </button>
             <button id="btnStafBack" type="button" class="btn btn-xs" style="display:none">Kembali</button>
-            <button type="button" class="btn btn-xs" data-action="kunci-cabang">Keluar</button>
+            <button type="button" class="btn btn-xs" data-action="kunci-cabang">
+  <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  <span>Keluar</span>
+</button>
           </div>
         </div>
       </div>
@@ -725,7 +767,10 @@
     <div class="staf-bottom-actions">
       <button id="btnCabangBerandaBawah" type="button" class="btn">Beranda</button>
       <button id="btnStafBackBawah" type="button" class="btn" style="display:none">Menu Cabang</button>
-      <button type="button" class="btn" data-action="kunci-cabang">Keluar</button>
+      <button type="button" class="btn" data-action="kunci-cabang">
+  <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  <span>Keluar</span>
+</button>
     </div>
   </div>
 
@@ -787,7 +832,10 @@
         </button>
       </div>
       <div class="flex-row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);justify-content:flex-end">
-        <button type="button" class="btn" data-action="keluar-admin">Keluar Admin</button>
+        <button type="button" class="btn" data-action="keluar-admin">
+  <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  <span>Keluar Admin</span>
+</button>
       </div>
     </div>
 
@@ -866,7 +914,11 @@
               <h3 class="card-title">Log Absensi Hari Ini</h3>
               <div class="card-desc" id="lblTglLogGrid">-</div>
             </div>
-            <button type="button" class="btn btn-xs" style="margin-left:auto" data-action="refresh-log-grid-admin">Refresh</button>
+            <!-- Contoh untuk Mode & Daftar Wi-Fi -->
+<button type="button" class="btn btn-xs" style="margin-left:auto" data-action="refresh-jaringan-admin">
+  <svg class="ui-icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+  <span>Refresh</span>
+</button>
           </div>
           <div class="tbl-wrap tbl-scroll-y" style="max-height:320px">
             <table>
@@ -943,7 +995,11 @@
               <h3 class="card-title">Status &amp; Alarm Storage Supabase</h3>
               <div class="card-desc">Pantau sisa kuota penyimpanan foto selfie (1 GB) dan database (500 MB).</div>
             </div>
-            <button type="button" class="btn btn-xs" style="margin-left:auto" data-action="refresh-storage">Refresh</button>
+            <!-- Contoh untuk Mode & Daftar Wi-Fi -->
+<button type="button" class="btn btn-xs" style="margin-left:auto" data-action="refresh-jaringan-admin">
+  <svg class="ui-icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+  <span>Refresh</span>
+</button>
           </div>
           <div id="storageAlarmBanner" class="box" style="display:none"></div>
           <div id="storageCardsWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px"></div>
@@ -953,7 +1009,10 @@
       <div class="card" style="padding:12px 16px">
         <div class="admin-bottom-nav">
           <button type="button" class="btn" data-action="ke-beranda">Beranda</button>
-          <button type="button" class="btn" data-action="keluar-admin">Keluar Admin</button>
+          <button type="button" class="btn" data-action="keluar-admin">
+  <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  <span>Keluar Admin</span>
+</button>
         </div>
       </div>
     </div>
