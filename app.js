@@ -57,7 +57,7 @@ function ucapkanSuaraGagal() {
   } catch {}
 }
 
-function tampilkanInfo(pesan, judul = "Pemberitahuan", badge = "Informasi") {
+function tampilkanInfo(pesan, judul = "", badge = "Informasi") {
   let teks = String(pesan || "Terjadi kesalahan.").trim();
   const box = document.querySelector("#modalInfo .modal-box");
   const isJadwalGagal = /status jadwal kamu di Absensi hari ini:\s*(cuti|off|libur)/i.test(teks);
