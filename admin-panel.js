@@ -421,11 +421,15 @@ async function simpanSelJadwal(staffId, workDate, shiftCode) {
   const r = await api("schedules?on_conflict=staff_id,work_date", {
     method: "POST",
     headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify([{ staff_id: staffId, work_date: workDate, shift_code: shiftCode }])
+    body: JSON.stringify([{
+      staff_id: staffId,
+      work_date: workDate,
+      shift_code: shiftCode,
+      updated_by: getPelakuEdit()
+    }])
   });
   return r.ok;
 }
-
 function getNamaStafById(staffId) {
   const sid = normStaffId(staffId);
   const st = (gridAdminCache.staff || []).find(x => normStaffId(x.id) === sid);
@@ -464,13 +468,17 @@ function masukDragSel(staffId, workDate, pillEl) {
 
 function tandaiPaintSel(staffId, workDate, pillEl) {
   const key = `${staffId}|${workDate}`;
-  pendingPaintMap[key] = { staff_id: staffId, work_date: workDate, shift_code: kuasAktif };
+  pendingPaintMap[key] = {
+    staff_id: staffId,
+    work_date: workDate,
+    shift_code: kuasAktif,
+    updated_by: getPelakuEdit()
+  };
   if (pillEl) {
     pillEl.textContent = kuasAktif;
     pillEl.className = `pill ${getShiftPillClass(kuasAktif)} paint-pending`;
   }
 }
-
 document.addEventListener("mouseup", async () => {
   if (!isDraggingKuas) return;
   isDraggingKuas = false;
