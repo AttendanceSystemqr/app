@@ -691,6 +691,35 @@ body.theme-skj #st-Cuti .ui-icon{
   color: #475569;
   font-weight: 500;
 }
+  /* Aksen biru lembut di bagian judul semua kartu menu cabang */
+#kontenCabang .card-head{
+  margin: -18px -20px 14px -20px;
+  padding: 14px 20px;
+  background: #eff6ff;
+  border-bottom: 1px solid #bfdbfe;
+  border-top: 3px solid #0b80d4;
+  border-radius: 11px 11px 0 0;
+}
+#kontenCabang .card-head .card-title{
+  color: #0369a1;
+}
+
+/* Otomatis menyesuaikan kalau sedang di Kedai SKJ */
+body.theme-skj #kontenCabang .card-head{
+  background: #fef9c3;
+  border-bottom-color: #fde047;
+  border-top-color: #1e293b;
+}
+body.theme-skj #kontenCabang .card-head .card-title{
+  color: #1e293b;
+}
+
+@media (max-width: 640px){
+  #kontenCabang .card-head{
+    margin: -14px -14px 12px -14px;
+    padding: 12px 14px;
+  }
+}
   </style>
 </head>
 <body>
