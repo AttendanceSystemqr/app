@@ -23,7 +23,7 @@ const ADMIN_MENU_META = {
   Storage: { title: "Alarm Storage", desc: "Pantau persentase sisa penyimpanan (bucket selfie-absensi) dan database Supabase." }
 };
 
-let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
+let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", genderStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
 let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
 let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{},hadirSet:new Set()}, editTarget=null;
 let backupJadwalBulan=null, isSavingGrid=false, kuasAktif="LOCK", isDraggingKuas=false, pendingPaintMap={};
@@ -938,6 +938,7 @@ async function verifikasiQrCabang(code) {
   const d = await panggilRpcPublik("cek_status_absensi", { p_branch_code: cabang, p_staff_code: cleanCode, p_client_ip: ipKirim });
   if (!d?.status) { alert(d?.pesan || "QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
   qrKode = cleanCode; namaStafAktif = String(d.nama || "Staf").slice(0, 80);
+  genderStafAktif = String(d.gender || "").toUpperCase();
   siapkanOpsiLokasiCabang(cabang); $("namaStafSaja").textContent = namaStafAktif; setTahapScanner("selfie");
   if (d.tipe === "pulang") { $("selfieBox").style.display = "none"; await prosesAbsenPulangLangsung(); }
   else { $("selfieBox").style.display = "block"; await mulaiKameraSelfie(); }
