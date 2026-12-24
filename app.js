@@ -764,7 +764,7 @@ async function muatInfoWifiCabang(code) {
     banner.classList.add("cellular-alert");
     if (lblNet) lblNet.textContent = "Belum terhubung ke Wi-Fi kantor";
     if (lblHint) lblHint.textContent = "Ganti ke Wi-Fi kantor di HP Anda, lalu klik Refresh.";
-    if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP terdeteksi: ${ipPublik} (berbeda dengan daftar Wi-Fi kantor)` : "IP tidak terdeteksi — ganti ke Wi-Fi kantor lalu klik Refresh Wi-Fi.";
+    if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP terdeteksi: ${ipPublik} ` : "IP tidak terdeteksi — ganti ke Wi-Fi kantor lalu klik Refresh Wi-Fi.";
   }
 }
 
