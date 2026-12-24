@@ -758,7 +758,7 @@ async function muatInfoWifiCabang(code) {
   if (matchedWifi) {
     banner.classList.remove("cellular-alert");
     if (lblNet) lblNet.textContent = matchedWifi.wifi_name || "Wi-Fi Kantor";
-    if (lblHint) lblHint.textContent = "Terhubung ke Wi-Fi kantor. ✅";
+    if (lblHint) lblHint.textContent = "Terhubung ke Wi-Fi kantor ✅";
     if (lblIpSub) lblIpSub.textContent = `IP terdeteksi: ${ipPublik}`;
   } else {
     banner.classList.add("cellular-alert");
