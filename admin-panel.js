@@ -704,6 +704,7 @@ function renderRekapBulanan() {
       if (url && isSafeUrl(url)) img.src = url;
     });
   }
+  }
 function bukaEditAbsen(kode, tanggal, nama) {
   if (typeof bolehEditRekapAbsen === "function" && !bolehEditRekapAbsen()) {
     return tampilkanInfo("Akses ditolak: Hanya user rifai yang dapat mengedit Rekap Staf 1 Bulan.");
