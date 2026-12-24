@@ -166,6 +166,7 @@ async function muatDaftarWifiCabang() {
                 <div class="flex-row" style="justify-content:center">
                   <button type="button" class="btn btn-xs" data-set-wifi-ip="${escAttr(w.id)}">Set IP Ini</button>
                   <button type="button" class="btn btn-xs" data-del-wifi="${escAttr(w.id)}" data-wifi-name="${escAttr(w.wifi_name || "")}">Hapus</button>
+                  <button type="button" class="btn btn-xs btn-capsule-grad" data-set-wifi-ip="${escAttr(w.id)}">Set IP Ini</button>
                 </div>
               </td>
             </tr>`;
