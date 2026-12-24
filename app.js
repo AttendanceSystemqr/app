@@ -57,7 +57,7 @@ function ucapkanSuaraGagal() {
   } catch {}
 }
 
-function tampilkanInfo(pesan, judul = "", badge = "Informasi") {
+function tampilkanInfo(pesan, badge = "Informasi") {
   let teks = String(pesan || "Terjadi kesalahan.").trim();
   const box = document.querySelector("#modalInfo .modal-box");
   const isJadwalGagal = /status jadwal kamu di Absensi hari ini:\s*(cuti|off|libur)/i.test(teks);
@@ -1425,7 +1425,7 @@ function bindAllEvents() {
   const editBtn = e.target.closest("[data-edit-absen]");
     if (editBtn) {
       if (!bolehEditRekapAbsen()) {
-        return tampilkanInfo("Akses ditolak.");
+        return tampilkanInfo("kamu tidak akses.");
       }
       return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
     }
