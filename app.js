@@ -519,10 +519,23 @@ if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListene
 }
 const putarUlangPengumumanBandara = () => ucapkanPengumumanBandara(lastAnnouncementJenis);
 
+const AVATAR_PRIA_SRC = "./avatar-pria.png";
+const AVATAR_WANITA_SRC = "./avatar-wanita.png";
+
+function renderAnimasiAvatarSukses() {
+  const isWanita = genderStafAktif === "P";
+  const src = isWanita ? AVATAR_WANITA_SRC : AVATAR_PRIA_SRC;
+  const alt = isWanita ? "Avatar Sukses Perempuan" : "Avatar Sukses Laki-laki";
+  return `<img src="${src}" alt="${alt}" class="sukses-avatar-img" />`;
+}
+
 function tampilkanNotifSukses(jenis, pesanServer) {
   lastAnnouncementJenis = jenis === "pulang" ? "pulang" : "masuk";
   const isPulang = lastAnnouncementJenis === "pulang", stage = $("suksesAnimStage");
-  if (stage) { stage.className = `anim-stage ${isPulang ? "pulang-stage" : "masuk-stage"}`; stage.innerHTML = isPulang ? renderAnimasiRumahIndahSvg() : renderAnimasiMasukSvg(); }
+  if (stage) {
+    stage.className = `anim-stage ${isPulang ? "pulang-stage" : "masuk-stage"}`;
+    stage.innerHTML = renderAnimasiAvatarSukses(namaStafAktif);
+  }
   if ($("suksesAnnouncementText")) $("suksesAnnouncementText").textContent = isPulang ? "Rumah Indah · Selamat Pulang" : "Selamat Bekerja & Semangat";
   $("suksesCabangLabel").textContent = CAPSUP_CABANG[cabang] || labelCabang || cabang;
   $("suksesJudul").textContent = isPulang ? "Absen Pulang Berhasil!" : "Absensi Masuk Berhasil!";
