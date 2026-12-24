@@ -225,7 +225,8 @@
     }
     .wifi-lock-banner.cellular-alert .wifi-lock-subhint{color:var(--err-ink);font-weight:600}
 
-    .staf-bottom-actions{display:none}
+    .staf-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;margin:14px auto 0 auto}
+    .staf-bottom-actions .btn{width:100%;justify-content:center;padding:10px 12px;font-size:12.5px}
 
     /* ADMIN MENU GRID */
     .admin-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -364,18 +365,17 @@
     .staf-sys-kicker{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-0.01em;line-height:1.25}
     .staf-sys-sub{font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.25}
     .staf-title-inline{margin:2px 0 0;font-size:15px;font-weight:700;color:var(--ink);line-height:1.25}
-    .staf-right-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%}
+    .staf-right-meta{display:none!important}
     .staf-nav-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
     .staf-nav-pair .btn{justify-content:center;padding:6px 11px;font-size:11.5px}
-    .staf-tabs-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;width:100%}
-    .staf-tabs-4 .btn{width:100%;justify-content:center;align-items:center;gap:8px;padding:11px 14px;border-radius:9px;font-weight:600;font-size:13px;text-align:center}
+    .staf-tabs-4{display:grid;grid-template-columns:1fr;gap:10px;margin:16px auto 0 auto;width:100%;max-width:420px}
+    .staf-tabs-4 .btn{width:100%;justify-content:center;align-items:center;gap:8px;padding:12px 14px;border-radius:9px;font-weight:600;font-size:13px;text-align:center}
     .staf-menu-logo{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
     #stafDetailStage,#kontenCabang,#kontenCabang .panel.active{width:100%}
 
     /* RESPONSIVE */
     @media (max-width: 900px){
       .admin-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .staf-tabs-4{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
     @media (max-width: 640px){
       body{margin:10px auto;padding:0 12px 36px;overflow-x:hidden}
