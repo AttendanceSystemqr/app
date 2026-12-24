@@ -671,18 +671,17 @@ function renderRekapBulanan() {
         }).join("")
       : `<tr><td colspan="${isSkj ? 6 : 5}"><span class="pill p-s">Tidak ada data staf.</span></td></tr>`;
   }
-
-  // Sembunyikan/tampilkan header kolom "Edit" di tabel Rekap Staf 1 Bulan
   const tblAbsen = $("tbSemuaAbsenBulan")?.closest("table");
   const thList = tblAbsen ? tblAbsen.querySelectorAll("thead th") : [];
   thList.forEach(th => {
-    if (th.textContent.trim().toLowerCase() === "edit") {
+    const label = th.textContent.trim().toLowerCase();
+    if (label === "edit" || label === "diubah oleh") {
       th.style.display = bolehEdit ? "" : "none";
     }
   });
 
   if ($("tbSemuaAbsenBulan")) {
-    const colSpan = bolehEdit ? 11 : 10;
+    const colSpan = bolehEdit ? 11 : 9;
     $("tbSemuaAbsenBulan").innerHTML = filtAbs.length
       ? filtAbs.map((a, idx) => `<tr>
           <td class="sticky-no">${idx + 1}</td>
@@ -693,7 +692,7 @@ function renderRekapBulanan() {
           <td><span class="pill p-s">${fmtDurasi(a.durasiMenit)}</span></td>
           <td><span class="pill p-s">${escAttr(a.status)}</span></td>
           <td>${escAttr(a.keterangan)}</td>
-          <td>${escAttr(a.diubahOleh)}</td>
+          ${bolehEdit ? `<td>${escAttr(a.diubahOleh)}</td>` : ""}
           <td>${renderFotoAdminCell(a.foto, a.nama, a.tanggal)}</td>
           ${bolehEdit ? `<td><button type="button" class="btn btn-xs" data-edit-absen="1" data-kode="${escAttr(a.kode)}" data-tgl="${escAttr(a.tanggal)}" data-nama="${escAttr(a.nama)}">Edit</button></td>` : ""}
         </tr>`).join("")
@@ -705,7 +704,6 @@ function renderRekapBulanan() {
       if (url && isSafeUrl(url)) img.src = url;
     });
   }
-}
 function bukaEditAbsen(kode, tanggal, nama) {
   if (typeof bolehEditRekapAbsen === "function" && !bolehEditRekapAbsen()) {
     return tampilkanInfo("Akses ditolak: Hanya user rifai yang dapat mengedit Rekap Staf 1 Bulan.");
