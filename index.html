@@ -578,6 +578,35 @@
       display:block;
       animation:avatarPopIn .45s cubic-bezier(.22,1,.36,1) both, avatarFloat 2.8s ease-in-out .5s infinite;
     }
+  /* Perlebar proporsi & perkuat tombol utama di halaman cabang */
+@media (min-width: 641px){
+  #stafMenuSelector.staf-tabs-4{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 560px;
+  }
+  .staf-bottom-actions{
+    max-width: 560px;
+  }
+}
+
+/* Tombol utama Scanner jadi biru solid biar seimbang sama header */
+#st-Scan{
+  background: #0b80d4;
+  color: #ffffff;
+  border-color: #0b80d4;
+}
+#st-Scan:hover{
+  background: #0369a1;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+/* Aksen biru tipis buat ikon di 3 tombol lainnya */
+#st-Rekap .ui-icon,
+#st-Jadwal .ui-icon,
+#st-Cuti .ui-icon{
+  color: #0b80d4;
+}
   </style>
 </head>
 <body>
