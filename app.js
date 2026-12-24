@@ -411,10 +411,16 @@ const renderBranchLogoBadge = code => {
 };
 
 function renderMenuAnimatedIcon(menuKey) {
-  if (menuKey === "Scan") return `<span class="menu-anim-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/><rect x="7.5" y="7.5" width="3.5" height="3.5" rx="0.7" fill="#0f296b"/><rect x="13" y="7.5" width="3.5" height="3.5" rx="0.7" fill="#0f296b"/><rect x="7.5" y="13" width="3.5" height="3.5" rx="0.7" fill="#0f296b"/><line class="scan-line" x1="3.5" y1="12" x2="20.5" y2="12" stroke="#eab308" stroke-width="2" stroke-linecap="round"/></svg></span>`;
-  if (menuKey === "Rekap") return `<span class="menu-anim-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3.5" width="16" height="17" rx="2.5" stroke="#1d4ed8" stroke-width="1.9" fill="#eff6ff"/><line class="log-bar-1" x1="8" y1="8.5" x2="16" y2="8.5" stroke="#0f296b" stroke-width="2" stroke-linecap="round"/><line class="log-bar-2" x1="8" y1="12.5" x2="15" y2="12.5" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="16.5" x2="13" y2="16.5" stroke="#64748b" stroke-width="2" stroke-linecap="round"/></svg></span>`;
-  if (menuKey === "Jadwal") return `<span class="menu-anim-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><g class="cal-body"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.9"/><path d="M3.5 9.5H20.5" stroke="#1d4ed8" stroke-width="1.8"/><path d="M8 3v3.5M16 3v3.5" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/><rect x="7" y="12" width="3" height="2.5" rx="0.6" fill="#2563eb"/><rect x="11" y="12" width="3" height="2.5" rx="0.6" fill="#16a34a"/><rect x="15" y="12" width="2.5" height="2.5" rx="0.6" fill="#f59e0b"/><rect x="7" y="16" width="3" height="2.2" rx="0.6" fill="#64748b"/><rect x="11" y="16" width="3" height="2.2" rx="0.6" fill="#2563eb"/></g></svg></span>`;
-  return `<span class="menu-anim-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.9"/><line x1="8" y1="8" x2="16" y2="8" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/><line x1="8" y1="11.5" x2="14" y2="11.5" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/><circle class="cuti-check" cx="15.5" cy="16.5" r="4" fill="#ea580c"/><path class="cuti-check" d="M13.8 16.5l1.2 1.2 2.2-2.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  if (menuKey === "Scan") {
+    return `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`;
+  }
+  if (menuKey === "Rekap") {
+    return `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>`;
+  }
+  if (menuKey === "Jadwal") {
+    return `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+  }
+  return `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`;
 }
 
 const syncMenuCabangIcons = () => document.querySelectorAll("#scrStaf .staf-tabs-4 [data-menu-icon]").forEach(el => { el.innerHTML = renderMenuAnimatedIcon(el.getAttribute("data-menu-icon") || "Scan"); });
@@ -766,7 +772,7 @@ async function muatCabang() {
       $("tbCabang").innerHTML = rows.map((b, idx) => `<tr>
         <td class="sticky-no">${idx + 1}</td><td>${renderBranchLogoBadge(b.code)}</td>
         <td><span class="pill ${b.allow_public_ip?"p-on":"p-ket"}">${b.allow_public_ip?"Mode Publik":"Kunci IP Kantor"}</span></td>
-        <td><button type="button" class="btn btn-xs" data-toggle-publik="${escAttr(b.code)}" data-next="${!b.allow_public_ip}">${b.allow_public_ip?"Matikan":"Aktifkan"}</button></td>
+        <td><button type="button" class="btn btn-xs btn-capsule-grad" data-toggle-publik="${escAttr(b.code)}" data-next="${!b.allow_public_ip}">${b.allow_public_ip?"Matikan":"Aktifkan"}</button></td>
       </tr>`).join("");
     }
   } catch {}
@@ -819,7 +825,10 @@ async function kembaliKeMenuCabang() {
   await tutupKamera(); await hentikanKameraSelfie();
   ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k)?.classList.remove("active"); $("p-"+k)?.classList.remove("active"); });
   if ($("stafDetailStage")) $("stafDetailStage").style.display = "none";
-  if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "flex";
+  if ($("stafMenuSelector")) {
+    $("stafMenuSelector").classList.remove("hidden");
+    $("stafMenuSelector").style.display = "";
+  }
   if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "inline-flex";
   if ($("btnStafBack")) $("btnStafBack").style.display = "none";
   sinkronkanTombolBawahCabang(false);
@@ -845,7 +854,10 @@ async function bukaHalamanCabang(code, label) {
 async function tabStaf(t) {
   if (!cabang) return;
   syncMenuCabangIcons();
-  if ($("stafMenuSelector")) $("stafMenuSelector").style.display = "none";
+  if ($("stafMenuSelector")) {
+    $("stafMenuSelector").classList.add("hidden");
+    $("stafMenuSelector").style.display = "none";
+  }
   if ($("stafDetailStage")) $("stafDetailStage").style.display = "block";
   if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "none";
   if ($("btnStafBack")) $("btnStafBack").style.display = "inline-flex";
