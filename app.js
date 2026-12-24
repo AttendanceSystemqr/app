@@ -11,6 +11,7 @@ const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 const BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const FULL_ACCESS_ADMINS = ["rifai", "andri","esa"];
 const RESTRICTED_WIFI_ADMINS = ["admin", "adminbogor"];
+const REKAP_EDIT_ADMINS = ["rifai"];
 const hGet = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
 const hPost = { ...hGet, "Content-Type": "application/json" };
 
@@ -167,7 +168,11 @@ function bolehAksesMenuAdmin(menuKey) {
   if (isAdminJadwalSkj()) return menuKey === "Jadwal";
   return menuKey === "Jaringan";
 }
-
+function bolehEditRekapAbsen() {
+  if (!isAdmin) return false;
+  const u = String(adminSession?.username || "").trim().toLowerCase();
+  return REKAP_EDIT_ADMINS.includes(u);
+}
 function ekstrakPathStorage(rawVal) {
   const s = String(rawVal || "").trim();
   if (!s || s === "-" || /^(null|undefined)$/i.test(s)) return "";
@@ -1417,9 +1422,14 @@ function bindAllEvents() {
     const kuasBtn = e.target.closest("[data-kuas]");
     if (kuasBtn) return setKuasJadwal(kuasBtn.dataset.kuas);
 
-    const editBtn = e.target.closest("[data-edit-absen]");
-    if (editBtn) return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
-
+  const editBtn = e.target.closest("[data-edit-absen]");
+    if (editBtn) {
+      if (!bolehEditRekapAbsen()) {
+        return tampilkanInfo("Akses ditolak.");
+      }
+      return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
+    }
+    
     const cellTd = e.target.closest("td[data-grid-cell]");
     if (cellTd) return klikSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.dataset.code);
   });
