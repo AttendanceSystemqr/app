@@ -80,6 +80,38 @@ function tampilkanInfo(pesan, badge = "Informasi") {
   if ($("infoModalJudul")) $("infoModalJudul").textContent = judul;
   $("modalInfo")?.classList.add("open");
 }
+const tutupModalInfo = () => {
+  try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
+  $("modalInfo")?.classList.remove("open");
+};
+
+const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+const escAttr = s => String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
+const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
+const getLokasiAktif = () => ($("lokasiSelect")?.value || (isSkjCode(cabang) ? "Kedai" : "Kantor")).trim();
+const normCode = v => String(v || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
+const normStaffId = v => String(v || "").trim().toLowerCase();
+const normDate = v => String(v || "").slice(0, 10);
+const normNamaStaf = n => String(n || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const fmtJamMenit = val => { if(!val)return"-"; const m=String(val).trim().match(/^(\d{1,2}):(\d{2})/); return m?`${m[1].padStart(2,"0")}:${m[2]}`:String(val); };
+const bersihEmojiStatus = s => String(s ?? "")
+  .replace(/[✅❌☑️✔️✖️⚠️🚨]/g, "")
+  .replace(/\s+/g, " ")
+  .trim();
+const fmtDurasi = min => { const m=Math.max(0,Math.round(Number(min)||0)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
+const namaBulanYm = ym => { const [y,m]=String(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
+const toYmd = val => {
+  if (!val) return "";
+  const s = String(val).trim(), m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (m) return m[1];
+  const dt = new Date(s);
+  return !isNaN(dt.getTime()) ? dt.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : s.slice(0, 10);
+};
+const isSafeUrl = url => {
+  try { const p = new URL(String(url || ""), window.location.origin); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; }
+};
 function urutkanStafCabang(staffList) {
   return [...(Array.isArray(staffList) ? staffList : [])].sort((a, b) => {
     const ra = Number(a?.sort_order ?? 999);
