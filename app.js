@@ -631,6 +631,16 @@ async function submitLoginCabang() {
   if (!u || !p) { e.style.display = "block"; e.textContent = "Username dan password wajib diisi."; return; }
   const data = await panggilRpcPublik("verifikasi_login_app", { p_username:u, p_password:p, p_scope:"branch", p_branch_code:code });
   if (data?.ok) {
+    const userBranch = String(data.branch_code || "").toUpperCase();
+    const targetBranch = String(code || "").toUpperCase();
+    const isMaster = ["rifai", "andri", "esa"].includes(String(data.username || u).toLowerCase());
+
+    if (!isMaster && userBranch && targetBranch && userBranch !== targetBranch) {
+      e.style.display = "block";
+      e.textContent = `Akun ${data.username || u} hanya bisa login di cabang ${userBranch}.`;
+      return;
+    }
+
     localStorage.setItem(`cab_auth_${code}`, JSON.stringify({ ok: true, branchCode: code, user: data.username || u, role: data.role || "branch", loginAt: Date.now() }));
     perbaruiBadgeCabang(); tutupLoginCabang(); bukaHalamanCabang(code, label);
   } else { e.style.display = "block"; e.textContent = data?.pesan || `Username/password ${label} salah.`; }
