@@ -418,17 +418,15 @@ async function onFilterGridAdminChange() {
 }
 
 async function simpanSelJadwal(staffId, workDate, shiftCode) {
-  const r = await api("schedules?on_conflict=staff_id,work_date", {
-    method: "POST",
-    headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify([{
+  const res = await rpcAdmin("admin_upsert_schedules", {
+    p_items: [{
       staff_id: staffId,
       work_date: workDate,
       shift_code: shiftCode,
       updated_by: getPelakuEdit()
-    }])
+    }]
   });
-  return r.ok;
+  return res?.ok !== false;
 }
 function getNamaStafById(staffId) {
   const sid = normStaffId(staffId);
@@ -488,13 +486,11 @@ document.addEventListener("mouseup", async () => {
 
   isSavingGrid = true;
   try {
-    const r = await api("schedules?on_conflict=staff_id,work_date", {
-      method: "POST",
-      headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: JSON.stringify(items)
+    const res = await rpcAdmin("admin_upsert_schedules", {
+      p_items: items
     });
-    if (!r.ok) {
-      alert("Gagal menyimpan perubahan kuas ke database.");
+    if (res?.ok === false) {
+      alert(res.pesan || "Gagal menyimpan perubahan kuas ke database.");
     } else {
       for (const it of items) {
         const sid = normStaffId(it.staff_id);
@@ -536,13 +532,11 @@ async function isiDefaultBulan() {
     }
   });
 
-  const r = await api("schedules?on_conflict=staff_id,work_date", {
-    method: "POST",
-    headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify(payload)
+const res = await rpcAdmin("admin_upsert_schedules", {
+    p_items: payload
   });
 
-  if (!r.ok) return alert("Gagal mengisi jadwal default.");
+  if (res?.ok === false) return alert(res.pesan || "Gagal mengisi jadwal default.");
   if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "inline-flex";
   catatAuditJadwal(`Isi default ${namaBulanYm(ym)} (${bCode})`);
   await onFilterGridAdminChange();
@@ -552,12 +546,10 @@ async function kembalikanJadwalSebelumnya() {
   if (!backupJadwalBulan?.rows?.length) {
     return alert("Tidak ada data backup sebelumnya untuk dikembalikan.");
   }
-  const r = await api("schedules?on_conflict=staff_id,work_date", {
-    method: "POST",
-    headers: { ...hPost, Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify(backupJadwalBulan.rows)
+const res = await rpcAdmin("admin_upsert_schedules", {
+    p_items: backupJadwalBulan.rows
   });
-  if (!r.ok) return alert("Gagal mengembalikan jadwal sebelumnya.");
+  if (res?.ok === false) return alert(res.pesan || "Gagal mengembalikan jadwal sebelumnya.");
   if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "none";
   backupJadwalBulan = null;
   await onFilterGridAdminChange();
