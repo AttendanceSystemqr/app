@@ -588,7 +588,7 @@ async function muatRekapAdmin() {
         }),
         cache: "no-store"
       })
-
+    ]);
     if (!rkRes.ok) {
       const errTxt = await rkRes.text();
       console.error("RPC rekap error:", errTxt);
