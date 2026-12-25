@@ -38,7 +38,7 @@ async function loginAdmin() {
 
   if (data?.ok) {
     isAdmin = true;
-    simpanSesiAdminMemori(data.username || u, p, data.role || "");
+    simpanSesiAdminMemori(data.username || u, p, data.role || "", data.branch_code || "");
     tutupLogin();
     perbaruiBadgeCabang();
     tampilkanPanelAdmin();
