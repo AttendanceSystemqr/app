@@ -132,43 +132,32 @@ function isUserBypassAktif(bCode = cabang) {
   const role = String(auth?.role || "").trim().toLowerCase();
   return role === "bypass" || u === "bypass";
 }
-function isAdminJadwalSkj() {
-  const u = String(adminSession?.username || "").trim().toLowerCase();
-  const role = String(adminSession?.role || "").trim().toLowerCase();
-  return role === "admin_jadwal_skj" || u === "adminskj";
+function getRoleAdmin() {
+  return String(adminSession?.role || "").toLowerCase();
 }
 
-function isAdminBogor() {
-  const u = String(adminSession?.username || "").trim().toLowerCase();
-  return u === "adminbogor";
+function getBranchAdmin() {
+  return String(adminSession?.branchCode || adminSession?.branch_code || "").toUpperCase();
 }
 
 function punyaAksesPenuhAdmin() {
-  const u = String(adminSession?.username || "").trim().toLowerCase();
-  const role = String(adminSession?.role || "").trim().toLowerCase();
-  if (
-    role === "admin_jaringan" ||
-    role === "network_only" ||
-    role === "terbatas" ||
-    role === "admin_jadwal_skj" ||
-    RESTRICTED_WIFI_ADMINS.includes(u)
-  ) {
-    return false;
-  }
-  if (FULL_ACCESS_ADMINS.includes(u)) return true;
-  return role === "superadmin";
+  return ["supermaster", "master"].includes(getRoleAdmin());
+}
+
+function isAdminJadwalSkj() {
+  return getRoleAdmin() === "admin" && getBranchAdmin() === "SKJ";
 }
 
 function bolehAksesMenuAdmin(menuKey) {
-  if (!isAdmin) return false;
-  if (punyaAksesPenuhAdmin()) return true;
+  const role = getRoleAdmin();
+  if (["supermaster", "master"].includes(role)) return true;
   if (isAdminJadwalSkj()) return menuKey === "Jadwal";
-  return menuKey === "Jaringan";
+  if (role === "admin") return menuKey === "Jaringan";
+  return false;
 }
+
 function bolehEditRekapAbsen() {
-  if (!isAdmin) return false;
-  const u = String(adminSession?.username || "").trim().toLowerCase();
-  return REKAP_EDIT_ADMINS.includes(u);
+  return getRoleAdmin() === "supermaster";
 }
 function ekstrakPathStorage(rawVal) {
   const s = String(rawVal || "").trim();
@@ -302,10 +291,10 @@ async function panggilRpcPublik(fnName, payload = {}) {
 function muatSesiAdminMemori() {
   try { const o = JSON.parse(sessionStorage.getItem(ADMIN_SESS_KEY) || "null"); return (o?.username && o?.password) ? o : null; } catch { return null; }
 }
-function simpanSesiAdminMemori(username, password, role = "") {
-  adminSession = { username, password, role };
-    try {
-    sessionStorage.setItem(ADMIN_SESS_KEY, JSON.stringify({ username, role }));
+function simpanSesiAdminMemori(username, password, role = "", branchCode = "") {
+  adminSession = { username, password, role, branchCode };
+  try {
+    sessionStorage.setItem(ADMIN_SESS_KEY, JSON.stringify({ username, role, branchCode }));
   } catch {}
 }
 function hapusSesiAdminMemori() {
