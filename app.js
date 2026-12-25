@@ -9,9 +9,6 @@ const CAPSUP_CABANG = { "MMBC-BGR": "MMBC BOGOR", "MMBC-PDG": "MMBC PADANG", "SK
 const PREFIX_CABANG = { "MMBC-BGR": ["MMBC"], "MMBC-PDG": ["PDG"], "SKJ": ["SKJ"] };
 const HARI_ID = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 const BULAN_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const FULL_ACCESS_ADMINS = ["rifai", "andri","esa"];
-const RESTRICTED_WIFI_ADMINS = ["admin", "adminbogor"];
-const REKAP_EDIT_ADMINS = ["rifai"];
 const hGet = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
 const hPost = { ...hGet, "Content-Type": "application/json" };
 
@@ -629,23 +626,21 @@ async function submitLoginCabang() {
   const { code, label } = pendingCabang, u = $("cabUser").value.trim(), p = $("cabPass").value, e = $("cabLoginErr");
   e.style.display = "none";
   if (!u || !p) { e.style.display = "block"; e.textContent = "Username dan password wajib diisi."; return; }
-  const data = await panggilRpcPublik("verifikasi_login_app", { p_username:u, p_password:p, p_scope:"branch", p_branch_code:code });
+  const data = await panggilRpcPublik("verifikasi_login_app", { p_username: u, p_password: p, p_scope: "branch", p_branch_code: code });
   if (data?.ok) {
-    const userBranch = String(data.branch_code || "").toUpperCase();
-    const targetBranch = String(code || "").toUpperCase();
-    const isMaster = ["rifai", "andri", "esa"].includes(String(data.username || u).toLowerCase());
-
-    if (!isMaster && userBranch && targetBranch && userBranch !== targetBranch) {
-      e.style.display = "block";
-      e.textContent = `Akun ${data.username || u} hanya bisa login di cabang ${userBranch}.`;
-      return;
-    }
-
-    localStorage.setItem(`cab_auth_${code}`, JSON.stringify({ ok: true, branchCode: code, user: data.username || u, role: data.role || "branch", loginAt: Date.now() }));
+    localStorage.setItem(`cab_auth_${code}`, JSON.stringify({
+      ok: true,
+      branchCode: data.branch_code || code,
+      user: data.username || u,
+      role: data.role || "staff",
+      loginAt: Date.now()
+    }));
     perbaruiBadgeCabang(); tutupLoginCabang(); bukaHalamanCabang(code, label);
-  } else { e.style.display = "block"; e.textContent = data?.pesan || `Username/password ${label} salah.`; }
+  } else {
+    e.style.display = "block";
+    e.textContent = data?.pesan || `Username/password ${label} salah.`;
+  }
 }
-
 async function bukaFoto(rawUrlOrPath, caption = "") {
   const path = ekstrakPathStorage(rawUrlOrPath);
   $("fotoCaption").textContent = `${caption || "Foto Selfie"} · Memuat foto...`;
