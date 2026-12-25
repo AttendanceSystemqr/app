@@ -562,10 +562,6 @@ async function kembalikanJadwalSebelumnya() {
   backupJadwalBulan = null;
   await onFilterGridAdminChange();
 }
-
-/* =========================================================
-3. REKAP & JAM KERJA + EXPORT EXCEL (EDIT AMAN VIA RPC, TANPA HAPUS)
-   ========================================================= */
 async function muatRekapAdmin() {
   const bCode = $("fCabang")?.value || "MMBC-BGR";
   const ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
@@ -574,10 +570,6 @@ async function muatRekapAdmin() {
   const tarif = Number($("tarifPerJam")?.value || 0);
 
   if (!mapCabang[bCode]?.id) await muatCabang();
-  const [y, m] = ym.split("-").map(Number);
-  const days = new Date(y, m, 0).getDate();
-  const d1 = `${y}-${String(m).padStart(2, "0")}-01`;
-  const d2 = `${y}-${String(m).padStart(2, "0")}-${String(days).padStart(2, "0")}`;
   const bId = mapCabang[bCode]?.id || "";
 
   if ($("tbRekapPerStaf")) $("tbRekapPerStaf").innerHTML = `<tr><td colspan="6"><span class="pill p-s">Memuat rekap...</span></td></tr>`;
@@ -586,10 +578,28 @@ async function muatRekapAdmin() {
   try {
     const [stRes, rkRes] = await Promise.all([
       api(`staff?select=id,staff_code,full_name,branch_id&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`),
-      api(`v_rekap_absensi?tanggal=gte.${d1}&tanggal=lte.${d2}&order=tanggal.desc&limit=2000`, { cache: "no-store" })
+      api(`rpc/rpc_get_rekap_absensi`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          p_username: adminSession?.username || "",
+          p_password: adminSession?.password || "",
+          p_branch_code: bCode,
+          p_bulan: ym
+        }),
+        cache: "no-store"
+      })
     ]);
+
+    if (!rkRes.ok) {
+      const errTxt = await rkRes.text();
+      console.error("RPC rekap error:", errTxt);
+      setBox("rekapAdminMsg", "Gagal memuat rekap: akses ditolak atau sesi admin tidak valid.", "err");
+      return;
+    }
+
     const stList = urutkanStafCabang(stRes.ok ? await stRes.json() : [], bCode);
-    const rkAll = rkRes.ok ? await rkRes.json() : [];
+    const rkAll = await rkRes.json();
 
     const validCodes = new Set(stList.map(s => normCode(s.staff_code)).filter(Boolean));
     const absenRows = (Array.isArray(rkAll) ? rkAll : []).filter(x => {
@@ -649,7 +659,6 @@ async function muatRekapAdmin() {
     setBox("rekapAdminMsg", "Gagal memuat rekap bulanan.", "err");
   }
 }
-
 function renderRekapBulanan() {
   const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
   const { staffSummary, absenRows, isSkj, tarif, labelBln } = rekapBulanCache;
