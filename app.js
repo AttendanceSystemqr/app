@@ -307,7 +307,9 @@ function muatSesiAdminMemori() {
 }
 function simpanSesiAdminMemori(username, password, role = "") {
   adminSession = { username, password, role };
-  try { sessionStorage.setItem(ADMIN_SESS_KEY, JSON.stringify(adminSession)); } catch {}
+    try {
+    sessionStorage.setItem(ADMIN_SESS_KEY, JSON.stringify({ username, role }));
+  } catch {}
 }
 function hapusSesiAdminMemori() {
   adminSession = null;
