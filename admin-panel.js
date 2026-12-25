@@ -624,7 +624,7 @@ async function muatRekapAdmin() {
         status: statusTampil,
         statusMode,
         keterangan: x.keterangan || x.admin_note || "-",
-        diubahOleh: statusMode !== "asli" ? "Admin" : "-",
+        diubahOleh: statusMode !== "asli" ? (x.updated_by || x.diubah_oleh || adminSession?.username || "Admin") : "-",
         foto: ambilFotoRow(x)
       };
     });
