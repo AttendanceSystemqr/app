@@ -53,9 +53,9 @@ function ucapkanSuaraGagal() {
     }, 150);
   } catch {}
 }
-
 function tampilkanInfo(pesan, badge = "Informasi") {
   let teks = String(pesan || "Terjadi kesalahan.").trim();
+  let judul = "";
   const box = document.querySelector("#modalInfo .modal-box");
   const isJadwalGagal = /status jadwal kamu di Absensi hari ini:\s*(cuti|off|libur)/i.test(teks);
 
@@ -80,40 +80,6 @@ function tampilkanInfo(pesan, badge = "Informasi") {
   if ($("infoModalJudul")) $("infoModalJudul").textContent = judul;
   $("modalInfo")?.classList.add("open");
 }
-
-const tutupModalInfo = () => {
-  try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
-  $("modalInfo")?.classList.remove("open");
-};
-
-const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
-const escAttr = s => String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const escExcel = v => String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const api = (path, opt={}) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: opt.body ? hPost : hGet, ...opt });
-const isSkjCode = code => String(code || cabang || "").toUpperCase() === "SKJ";
-const getLokasiAktif = () => ($("lokasiSelect")?.value || (isSkjCode(cabang) ? "Kedai" : "Kantor")).trim();
-const normCode = v => String(v || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
-const normStaffId = v => String(v || "").trim().toLowerCase();
-const normDate = v => String(v || "").slice(0, 10);
-const normNamaStaf = n => String(n || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const fmtJamMenit = val => { if(!val)return"-"; const m=String(val).trim().match(/^(\d{1,2}):(\d{2})/); return m?`${m[1].padStart(2,"0")}:${m[2]}`:String(val); };
-const bersihEmojiStatus = s => String(s ?? "")
-  .replace(/[✅❌☑️✔️✖️⚠️🚨]/g, "")
-  .replace(/\s+/g, " ")
-  .trim();
-const fmtDurasi = min => { const m=Math.max(0,Math.round(Number(min)||0)); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
-const namaBulanYm = ym => { const [y,m]=String(ym||BULAN_MULAI_DROPDOWN).split("-").map(Number); return (!y||!m||!BULAN_ID[m-1])?(ym||"-"):`${BULAN_ID[m-1]} ${y}`; };
-const toYmd = val => {
-  if (!val) return "";
-  const s = String(val).trim(), m = s.match(/^(\d{4}-\d{2}-\d{2})/);
-  if (m) return m[1];
-  const dt = new Date(s);
-  return !isNaN(dt.getTime()) ? dt.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) : s.slice(0, 10);
-};
-const isSafeUrl = url => {
-  try { const p = new URL(String(url || ""), window.location.origin); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; }
-};
-
 function urutkanStafCabang(staffList) {
   return [...(Array.isArray(staffList) ? staffList : [])].sort((a, b) => {
     const ra = Number(a?.sort_order ?? 999);
@@ -694,9 +660,36 @@ const tutupLogin = () => { resetPassInputs(); $("modalLogin").classList.remove("
 function logoutAdmin() { isAdmin = false; hapusSesiAdminMemori(); keBeranda(); }
 
 const tampilkanIpKeUi = () => { if($("lblIpTerdeteksi")) $("lblIpTerdeteksi").textContent = ipPublik || "Tidak terdeteksi"; };
+async function fetchDenganTimeout(url, ms = 3500) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 async function ambilIp() {
-  try { const d = await (await fetch("https://api.ipify.org?format=json")).json(); ipPublik = (d.ip || "").trim(); } catch { ipPublik = ""; }
-  tampilkanIpKeUi(); return ipPublik;
+  const sumberIp = [
+    async () => (await (await fetchDenganTimeout("https://api.ipify.org?format=json")).json())?.ip,
+    async () => (await (await fetchDenganTimeout("https://api64.ipify.org?format=json")).json())?.ip,
+    async () => (await (await fetchDenganTimeout("https://ipv4.icanhazip.com/")).text())?.trim()
+  ];
+
+  ipPublik = "";
+  for (const ambil of sumberIp) {
+    try {
+      const hasil = String((await ambil()) || "").trim();
+      if (hasil && /^[0-9a-f.:]+$/i.test(hasil)) {
+        ipPublik = hasil;
+        break;
+      }
+    } catch {}
+  }
+
+  tampilkanIpKeUi();
+  return ipPublik;
 }
 async function refreshIpTerdeteksi() { if($("lblIpTerdeteksi")) $("lblIpTerdeteksi").textContent = "Mengecek..."; await ambilIp(); }
 
@@ -960,14 +953,21 @@ async function verifikasiQrCabang(code) {
   if (d.tipe === "pulang") { $("selfieBox").style.display = "none"; await prosesAbsenPulangLangsung(); }
   else { $("selfieBox").style.display = "block"; await mulaiKameraSelfie(); }
 }
+let isProcessingPulang = false;
+
 async function prosesAbsenPulangLangsung() {
-  if (!qrKode || !qrMilikCabang(qrKode, cabang)) return;
-  const bypassAktif = isUserBypassAktif(cabang);
-  if (!bypassAktif && !ipPublik) await ambilIp();
-  const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
-  const pj = await panggilRpcPublik("proses_absen_pulang", { p_branch_code: cabang, p_staff_code: qrKode, p_client_ip: ipKirim });
-  if (pj?.status) { await muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
-  else tampilkanInfo(pj?.pesan || "Gagal memproses absen pulang.");
+  if (isProcessingPulang || !qrKode || !qrMilikCabang(qrKode, cabang)) return;
+  isProcessingPulang = true;
+  try {
+    const bypassAktif = isUserBypassAktif(cabang);
+    if (!bypassAktif && !ipPublik) await ambilIp();
+    const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
+    const pj = await panggilRpcPublik("proses_absen_pulang", { p_branch_code: cabang, p_staff_code: qrKode, p_client_ip: ipKirim });
+    if (pj?.status) { await muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
+    else tampilkanInfo(pj?.pesan || "Gagal memproses absen pulang.");
+  } finally {
+    isProcessingPulang = false;
+  }
 }
 async function kirimMasuk() {
   if (!qrKode || !qrMilikCabang(qrKode, cabang)) return alert("Scan QR staf cabang yang sesuai dulu.");
