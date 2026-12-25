@@ -1060,8 +1060,10 @@ async function muatRekapStaf() {
     if (!mapCabang[cabang]?.id) await muatCabang();
     const bId = mapCabang[cabang]?.id || "";
     const ymNow = tgl.slice(0, 7);
-    let rkRes = await api(`v_rekap_absensi?tanggal=gte.${ymNow}-01&order=tanggal.desc&limit=2000`, { cache: "no-store" });
-    if (!rkRes.ok) rkRes = await api(`v_rekap_absensi?limit=2000`, { cache: "no-store" });
+    const rkRes = await api(`rpc/get_log_harian_publik`, {
+      method: "POST",
+      body: JSON.stringify({ p_branch_code: cabang, p_ym: ymNow })
+    });
     const stRes = await api(`staff?select=id,staff_code,full_name,branch_id${bId ? `&branch_id=eq.${bId}` : ""}`);
     if (!rkRes.ok) {
       const errJson = await rkRes.json().catch(() => ({}));
