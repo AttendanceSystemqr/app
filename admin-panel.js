@@ -707,17 +707,19 @@ function renderRekapBulanan() {
       : `<tr><td colspan="${colSpan}"><span class="pill p-s">Belum ada data absensi pada bulan ini.</span></td></tr>`;
 
     document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]").forEach(async img => {
-  const raw = img.getAttribute("data-foto-raw");
-  const url = await ambilSignedUrlFoto(raw, 3600);
-  if (!url) return;
+      const raw = img.getAttribute("data-foto-raw");
+      const url = await ambilSignedUrlFoto(raw, 3600);
+      if (!url) return;
 
-  try {
-    const parsed = new URL(url, window.location.origin);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      img.src = parsed.href;
-    }
-  } catch {}
-});
+      try {
+        const parsed = new URL(url, window.location.origin);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          img.src = parsed.href;
+        }
+      } catch {}
+    });
+  }
+}
 function bukaEditAbsen(kode, tanggal, nama) {
   if (typeof bolehEditRekapAbsen === "function" && !bolehEditRekapAbsen()) {
     return tampilkanInfo("Akses ditolak: Hanya user rifai yang dapat mengedit Rekap Staf 1 Bulan.");
