@@ -655,10 +655,23 @@ function renderRekapBulanan() {
   const bolehEdit = typeof bolehEditRekapAbsen === "function" ? bolehEditRekapAbsen() : false;
 
   const filtSum = q ? staffSummary.filter(s => s.nama.toLowerCase().includes(q)) : staffSummary;
-  const filtAbs = q ? absenRows.filter(a => a.nama.toLowerCase().includes(q)) : absenRows;
+
+  let filtAbs;
+  let infoLabelAbsen;
+  if (q) {
+    // Saat mencari nama staf: tampilkan seluruh 1 bulan penuh (30 hari)
+    filtAbs = absenRows.filter(a => a.nama.toLowerCase().includes(q));
+    infoLabelAbsen = `${filtAbs.length} data absen (1 bulan penuh)`;
+  } else {
+    // Saat tidak mencari: tampilkan 3 tanggal terakhir saja agar ringan
+    const tglUnik = [...new Set(absenRows.map(a => a.tanggal).filter(Boolean))].sort().reverse();
+    const tigaTglTerakhir = new Set(tglUnik.slice(0, 3));
+    filtAbs = absenRows.filter(a => tigaTglTerakhir.has(a.tanggal));
+    infoLabelAbsen = `Menampilkan ${filtAbs.length} data (3 hari terakhir dari total ${absenRows.length} data 1 bulan)`;
+  }
 
   if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${labelBln} · ${filtSum.length} staf`;
-  if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${filtAbs.length} data absen`;
+  if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = infoLabelAbsen;
 
   if ($("thRekapPerStaf")) {
     $("thRekapPerStaf").innerHTML = `<tr><th class="sticky-no">No</th><th class="sticky-n">Nama Staf</th><th>Hadir</th><th>Terlambat</th><th>Total Jam Kerja</th>${isSkj ? `<th>Estimasi Gaji</th>` : ""}</tr>`;
