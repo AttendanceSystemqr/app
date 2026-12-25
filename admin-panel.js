@@ -580,7 +580,6 @@ async function muatRekapAdmin() {
       api(`staff?select=id,staff_code,full_name,branch_id&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=staff_code.asc`),
       api(`rpc/rpc_get_rekap_absensi`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           p_username: adminSession?.username || "",
           p_password: adminSession?.password || "",
@@ -589,7 +588,6 @@ async function muatRekapAdmin() {
         }),
         cache: "no-store"
       })
-    ]);
 
     if (!rkRes.ok) {
       const errTxt = await rkRes.text();
