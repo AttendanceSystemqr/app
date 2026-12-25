@@ -1032,12 +1032,12 @@ function filterLogHarianStaf() {
   if (q) {
     rowsTampil = stafRekapCache.filter(x => {
       const nm = String(x.nama_staf || x.full_name || "").toLowerCase();
-      const tg = toYmd(x.tanggal || x.attendance_date) || "";
+      const tg = String(x.tanggal || x.attendance_date || "").slice(0, 10);
       return nm.includes(q) && tg.startsWith(ymNow);
     });
     if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = `Menampilkan ${rowsTampil.length} log (1 bulan penuh)`;
   } else {
-    const rowsHariIni = stafRekapCache.filter(x => (toYmd(x.tanggal || x.attendance_date) || "") === tgl);
+    const rowsHariIni = stafRekapCache.filter(x => String(x.tanggal || x.attendance_date || "").slice(0, 10) === tgl);
     rowsTampil = rowsHariIni;
     if ($("infoFilterLogStaf")) $("infoFilterLogStaf").textContent = `Hari ini (${tgl}) · ${rowsHariIni.length} log`;
   }
@@ -1059,8 +1059,9 @@ async function muatRekapStaf() {
     const tgl = tglWib();
     if (!mapCabang[cabang]?.id) await muatCabang();
     const bId = mapCabang[cabang]?.id || "";
-    let rkRes = await api(`v_rekap_absensi?order=tanggal.desc&limit=1000`, { cache: "no-store" });
-    if (!rkRes.ok) rkRes = await api(`v_rekap_absensi?limit=1000`, { cache: "no-store" });
+    const ymNow = tgl.slice(0, 7);
+    let rkRes = await api(`v_rekap_absensi?tanggal=gte.${ymNow}-01&order=tanggal.desc&limit=2000`, { cache: "no-store" });
+    if (!rkRes.ok) rkRes = await api(`v_rekap_absensi?limit=2000`, { cache: "no-store" });
     const stRes = await api(`staff?select=id,staff_code,full_name,branch_id${bId ? `&branch_id=eq.${bId}` : ""}`);
     if (!rkRes.ok) {
       const errJson = await rkRes.json().catch(() => ({}));
