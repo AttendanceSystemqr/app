@@ -579,6 +579,9 @@ const punyaAksesCabang = bCode => {
   }
   return Boolean(getAuthCabangObj(code));
 };
+function isAdminBogor() {
+  return getRoleAdmin() === "admin" && getBranchAdmin() === "MMBC-BGR";
+}
 async function kunciCabangAktif() {
   if (!cabang) return; await hentikanKameraSelfie();
   try { sessionStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`abs_cache_${cabang}`); } catch {}
