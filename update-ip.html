@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Update IP Cepat - MMBC</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f0f6fc;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(11, 128, 212, 0.12);
+    }
+    h2 { margin: 0 0 6px; color: #0b80d4; font-size: 20px; }
+    .sub { color: #555; font-size: 13px; margin-bottom: 16px; }
+    .ip-box {
+      background: #e8f4fd;
+      border: 1px solid #b8ddf8;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .ip-val { font-size: 20px; font-weight: 700; color: #064e82; }
+    .wifi-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .wifi-name { font-weight: 700; font-size: 15px; color: #1e293b; }
+    .wifi-ip { font-size: 12px; color: #64748b; }
+    button {
+      background: #0b80d4;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    #status {
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 20px;
+    }
+    .ok { color: #15803d; }
+    .err { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Update IP Cepat</h2>
+    <div class="sub">Pastikan HP/PC sedang konek ke Wi-Fi kantor yang mau di-update.</div>
+
+    <div class="ip-box">
+      <div style="font-size:12px;color:#0b80d4;">IP Publik Saat Ini:</div>
+      <div class="ip-val" id="myIp">Mendeteksi...</div>
+    </div>
+
+    <div id="wifiList">Memuat daftar Wi-Fi...</div>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    // === GANTI 2 BARIS INI SESUAI PUNYAMU (salin dari app.js) ===
+    const SUPABASE_URL = "https://oghwpbdwszzmzahubzdb.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_n-ZSZIV0X583sTuy7zDqkw_hwCCaRev";
+    // ============================================================
+
+    const params = new URLSearchParams(window.location.search);
+    const TOKEN = params.get("key") || "";
+    let currentIp = "";
+
+    async function callRpc(fnName, body) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error("Akses ditolak / token salah");
+      return res.json();
+    }
+
+    async function detectIp() {
+      try {
+        const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+        const data = await res.json();
+        currentIp = data.ip || "";
+        document.getElementById("myIp").textContent = currentIp || "Gagal deteksi";
+      } catch {
+        document.getElementById("myIp").textContent = "Gagal deteksi IP";
+      }
+    }
+
+    async function loadWifi() {
+      const box = document.getElementById("wifiList");
+      const status = document.getElementById("status");
+      if (!TOKEN) {
+        box.innerHTML = `<div class="err">Link tidak valid! Tambahkan ?key=KODE_RAHASIA di ujung URL.</div>`;
+        return;
+      }
+      try {
+        const rows = await callRpc("quick_list_wifi", { p_token: TOKEN });
+        if (!rows.length) {
+          box.innerHTML = "Belum ada Wi-Fi aktif.";
+          return;
+        }
+        box.innerHTML = rows.map(w => `
+          <div class="wifi-item">
+            <div>
+              <div class="wifi-name">${w.wifi_name}</div>
+              <div class="wifi-ip">IP di DB: ${w.public_ip || "-"}</div>
+            </div>
+            <button onclick="updateIp('${w.id}', '${w.wifi_name}', this)">Set IP Ini</button>
+          </div>
+        `).join("");
+      } catch (e) {
+        box.innerHTML = "";
+        status.className = "err";
+        status.textContent = e.message;
+      }
+    }
+
+    async function updateIp(id, name, btn) {
+      const status = document.getElementById("status");
+      if (!currentIp) {
+        status.className = "err";
+        status.textContent = "IP belum terdeteksi, refresh halaman dulu.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      status.textContent = "";
+      try {
+        const res = await callRpc("quick_update_wifi_ip", {
+          p_token: TOKEN,
+          p_wifi_id: id,
+          p_new_ip: currentIp,
+        });
+        if (res.ok) {
+          status.className = "ok";
+          status.textContent = `Berhasil! ${name} sekarang pakai IP ${res.new_ip}`;
+          loadWifi();
+        } else {
+          status.className = "err";
+          status.textContent = res.error || "Gagal update IP";
+        }
+      } catch (e) {
+        status.className = "err";
+        status.textContent = "Error: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Set IP Ini";
+      }
+    }
+
+    detectIp().then(loadWifi);
+  </script>
+</body>
+</html>
