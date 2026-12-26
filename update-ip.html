@@ -99,7 +99,10 @@
         },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error("Akses ditolak / token salah");
+     if (!res.ok) {
+  const errText = await res.text();
+  throw new Error(`HTTP ${res.status}: ${errText}`);
+}
       return res.json();
     }
 
