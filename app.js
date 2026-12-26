@@ -512,8 +512,12 @@ const putarUlangPengumumanBandara = () => ucapkanPengumumanBandara(lastAnnouncem
 
 const AVATAR_PRIA_SRC = "./avatar-pria.png";
 const AVATAR_WANITA_SRC = "./avatar-wanita.png";
+const ANIMASI_PULANG_SRC = "./animasi-pulang.gif";
 
-function renderAnimasiAvatarSukses() {
+function renderAnimasiAvatarSukses(isPulang = false) {
+  if (isPulang) {
+    return `<img src="${ANIMASI_PULANG_SRC}" alt="Animasi Absen Pulang" class="sukses-avatar-img" style="animation:none" />`;
+  }
   const isWanita = genderStafAktif === "P";
   const src = isWanita ? AVATAR_WANITA_SRC : AVATAR_PRIA_SRC;
   const alt = isWanita ? "Avatar Sukses Perempuan" : "Avatar Sukses Laki-laki";
@@ -525,7 +529,7 @@ function tampilkanNotifSukses(jenis, pesanServer) {
   const isPulang = lastAnnouncementJenis === "pulang", stage = $("suksesAnimStage");
   if (stage) {
     stage.className = `anim-stage ${isPulang ? "pulang-stage" : "masuk-stage"}`;
-    stage.innerHTML = renderAnimasiAvatarSukses(namaStafAktif);
+    stage.innerHTML = renderAnimasiAvatarSukses(isPulang);
   }
   if ($("suksesAnnouncementText")) $("suksesAnnouncementText").textContent = isPulang ? "Rumah Indah · Selamat Pulang" : "Selamat Bekerja & Semangat";
   $("suksesCabangLabel").textContent = CAPSUP_CABANG[cabang] || labelCabang || cabang;
@@ -1456,7 +1460,7 @@ function bindAllEvents() {
     const kuasBtn = e.target.closest("[data-kuas]");
     if (kuasBtn) return setKuasJadwal(kuasBtn.dataset.kuas);
 
-  const editBtn = e.target.closest("[data-edit-absen]");
+    const editBtn = e.target.closest("[data-edit-absen]");
     if (editBtn) {
       if (!bolehEditRekapAbsen()) {
         return tampilkanInfo("kamu tidak akses.");
