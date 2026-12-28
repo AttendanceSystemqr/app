@@ -60,7 +60,7 @@ function terapkanHakAksesUiAdmin() {
       (typeof adminUser !== "undefined" && adminUser) ||
       localStorage.getItem("adminUsername") ||
       "Admin";
-    infoEl.textContent = `Aktif: ${namaAktif}`;
+    infoEl.textContent = `hallo: ${namaAktif}`;
   }
 
   ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage", "LogError"].forEach(menuKey => {
