@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Absensi QR" />
-  <link id="faviconQrAbsensi" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='%23ffffff'/%3E%3Crect x='11' y='11' width='16' height='16' rx='3' fill='none' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='16' y='16' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='37' y='11' width='16' height='16' rx='3' fill='none' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='42' y='16' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='11' y='37' width='16' height='16' rx='3' fill='none' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='16' y='42' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='37' y='37' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='47' y='47' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='47' y='37' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='37' y='47' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%2315803d' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M27 32.5l3.5 3.5 7-7' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="faviconQrAbsensi" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='6' y='6' width='52' height='52' rx='9' fill='%23ffffff'/%3E%3Crect x='11' y='11' width='16' height='16' rx='3' fill='none' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='16' y='16' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='37' y='11' width='16' height='16' rx='3' fill='none' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='42' y='16' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='11' y='37' width='16' height='16' rx='3' fill='none' stroke='%230f172a' stroke-width='3.5'/%3E%3Crect x='16' y='42' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='37' y='37' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='47' y='47' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='47' y='37' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='37' y='47' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%2315803d' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M27 32.5l3.5 3.5 7-7' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
@@ -252,16 +252,16 @@
     .err{background:var(--err-bg);color:var(--err-ink);border-color:var(--err-border)}
 
     .tbl-wrap{
-  overflow-x:auto;overflow-y:auto;margin-top:6px;border-radius:8px;
-  border:1px solid var(--border);background:#fff;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:auto;
-  scrollbar-color:#64748b #e2e8f0;
-}
-.tbl-wrap::-webkit-scrollbar{width:14px;height:14px}
-.tbl-wrap::-webkit-scrollbar-track{background:#e2e8f0;border-radius:8px}
-.tbl-wrap::-webkit-scrollbar-thumb{background:#64748b;border-radius:8px;border:2px solid #e2e8f0}
-.tbl-wrap::-webkit-scrollbar-thumb:hover{background:#475569}
+      overflow-x:auto;overflow-y:auto;margin-top:6px;border-radius:8px;
+      border:1px solid var(--border);background:#fff;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:auto;
+      scrollbar-color:#64748b #e2e8f0;
+    }
+    .tbl-wrap::-webkit-scrollbar{width:14px;height:14px}
+    .tbl-wrap::-webkit-scrollbar-track{background:#e2e8f0;border-radius:8px}
+    .tbl-wrap::-webkit-scrollbar-thumb{background:#64748b;border-radius:8px;border:2px solid #e2e8f0}
+    .tbl-wrap::-webkit-scrollbar-thumb:hover{background:#475569}
     .tbl-scroll-y{max-height:430px}
     .tbl-scroll-y thead tr:nth-child(1) th{position:sticky;top:0;height:32px}
     .tbl-scroll-y thead tr:nth-child(2) th{position:sticky;top:32px;height:30px}
@@ -656,9 +656,9 @@
           <div><div class="admin-menu-title">Alarm Storage</div><div class="admin-menu-sub">Pantau kuota Storage database</div></div>
         </button>
         <button id="admCard-LogError" type="button" class="admin-menu-card">
-  <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-  <div><div class="admin-menu-title">Log Error &amp; Alert</div><div class="admin-menu-sub">Gagal login, gagal absen, akses ilegal &amp; edit jadwal</div></div>
-</button>
+          <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div><div class="admin-menu-title">Log Error &amp; Alert</div><div class="admin-menu-sub">Gagal login, gagal absen, akses ilegal &amp; edit jadwal</div></div>
+        </button>
       </div>
       <div class="flex-row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);justify-content:flex-end">
         <button type="button" class="btn" data-action="keluar-admin">
@@ -687,7 +687,7 @@
               <div class="card-desc">Menampilkan Wi-Fi yang sedang digunakan (aktif) per cabang. Klik <b>Set IP Ini</b> pada baris Wi-Fi untuk memperbarui IP.</div>
             </div>
             <div class="wifi-list-actions">
-              <button type="button" class="btn btn-xs" data-action="refresh-wifi-admin">
+              <button type="button" class="btn btn-xs" data-action="refresh-jaringan-admin">
                 <svg class="ui-icon" viewBox="0 0 24 24" style="width:14px;height:14px;margin-right:4px"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
                 <span>Refresh</span>
               </button>
