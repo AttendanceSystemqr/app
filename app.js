@@ -1502,6 +1502,7 @@ function bindAllEvents() {
 
   on("gridCabang", "change", () => onFilterGridAdminChange());
   on("blnAdminSelect", "change", () => onFilterGridAdminChange());
+  on("cariJadwalAdminInput", "input", () => filterBarisJadwalAdmin());
   on("fCabang", "change", () => muatRekapAdmin());
   on("fBulanSelect", "change", () => muatRekapAdmin());
   on("tarifPerJam", "input", () => muatRekapAdmin());
