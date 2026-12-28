@@ -608,7 +608,6 @@ if ($("tbSemuaAbsenBulan")) {
       if (url) img.src = url;
     });
   }
-}
 function bukaEditAbsen(kode, tgl, nama) {
   editTarget = { kode, tgl, nama };
   if ($("judulEditAbsen")) $("judulEditAbsen").textContent = `Edit Absensi · ${nama}`;
