@@ -1086,3 +1086,25 @@ async function muatLogErrorAdmin() {
     tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Gagal memuat log error.</span></td></tr>`;
   }
 }
+function bindLogErrorEvents() {
+  const card = $("admCard-LogError");
+  if (card && !card.dataset.bound) {
+    card.dataset.bound = "1";
+    card.addEventListener("click", () => bukaMenuAdmin("LogError"));
+  }
+  const filter = $("filterTipeLogError");
+  if (filter && !filter.dataset.bound) {
+    filter.dataset.bound = "1";
+    filter.addEventListener("change", () => muatLogErrorAdmin());
+  }
+  const btn = $("btnRefreshLogError");
+  if (btn && !btn.dataset.bound) {
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => muatLogErrorAdmin());
+  }
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bindLogErrorEvents);
+} else {
+  bindLogErrorEvents();
+}
