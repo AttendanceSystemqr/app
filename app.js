@@ -625,26 +625,10 @@ function klikCabang(code, label) {
   const norm = normCode(code);
   if (isAdmin && !punyaAksesPenuhAdmin()) {
     if (isAdminJadwalSkj() && norm !== "SKJ") {
-      kirimSystemAlert({
-        event_type: "illegal_access",
-        severity: "urgent",
-        branch_code: norm,
-        staff_name: adminSession?.username || "adminskj",
-        title: "Akses Ilegal Cabang",
-        message: `Akun ${adminSession?.username || "adminskj"} mencoba mengakses cabang ${CAPSUP_CABANG[norm] || label || norm} tanpa izin.`
-      });
-      return tampilkanInfo("Akun adminskj hanya memiliki akses ke cabang Kedai SKJ.");
+    return tampilkanInfo("Akun adminskj hanya memiliki akses ke cabang Kedai SKJ.");
     }
     if (isAdminBogor() && norm !== "MMBC-BGR") {
-      kirimSystemAlert({
-        event_type: "illegal_access",
-        severity: "urgent",
-        branch_code: norm,
-        staff_name: adminSession?.username || "adminbogor",
-        title: "Akses Ilegal Cabang",
-        message: `Akun ${adminSession?.username || "adminbogor"} mencoba mengakses cabang ${CAPSUP_CABANG[norm] || label || norm} tanpa izin.`
-      });
-      return tampilkanInfo("Akun adminbogor hanya memiliki akses ke cabang MMBC Bogor.");
+    return tampilkanInfo("Akun adminbogor hanya memiliki akses ke cabang MMBC Bogor.");
     }
   }
   if (punyaAksesCabang(code)) return bukaHalamanCabang(code, label);
@@ -1582,19 +1566,8 @@ function bindAllEvents() {
     const editBtn = e.target.closest("[data-edit-absen]");
     if (editBtn) {
       if (!bolehEditRekapAbsen()) {
-        kirimSystemAlert({
-          event_type: "illegal_access",
-          severity: "urgent",
-          branch_code: cabang || getBranchAdmin() || null,
-          staff_name: adminSession?.username || getPelakuEdit(),
-          title: "Akses Ilegal Edit Rekap",
-          message: `User "${adminSession?.username || getPelakuEdit()}" mencoba mengedit rekap absen ${editBtn.dataset.nama || "-"} (${editBtn.dataset.tgl || "-"}) tanpa akses supermaster.`
-        });
-        return tampilkanInfo("kamu tidak akses.");
-      }
       return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
     }
-
     const cellTd = e.target.closest("td[data-grid-cell]");
     if (cellTd) return klikSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.dataset.code);
   });
