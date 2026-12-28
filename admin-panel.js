@@ -1,7 +1,5 @@
-// =====================================================
 // ADMIN PANEL LOGIC (admin-panel.js)
 // Terhubung dengan app.js, index.html & Supabase RPC
-// =====================================================
 
 function renderAuditLogJadwal() {
   const el = $("isiModalLogEdit");
@@ -874,7 +872,6 @@ async function muatLogErrorAdmin() {
     tb.innerHTML = `<tr><td colspan="7"><span class="pill p-off">Kesalahan jaringan saat memuat log.</span></td></tr>`;
   }
 }
-
 function bindLogErrorEvents() {
   const card = $("admCard-LogError");
   if (card && !card.dataset.boundLogError) {
@@ -891,24 +888,37 @@ function bindLogErrorEvents() {
     sel.dataset.boundLogError = "1";
     sel.addEventListener("change", () => muatLogErrorAdmin());
   }
-
-  // Biar browser (Firefox/Chrome) mendeteksi form login & munculin popup Save Password
-  const formLoginAdmin = $("formLoginAdmin");
+   const formLoginAdmin = $("formLoginAdmin");
   if (formLoginAdmin && !formLoginAdmin.dataset.boundSubmit) {
     formLoginAdmin.dataset.boundSubmit = "1";
-    formLoginAdmin.addEventListener("submit", e => {
+    let isSubmitting = false;
+    formLoginAdmin.addEventListener("submit", async e => {
       e.preventDefault();
-      if (typeof loginAdmin === "function") loginAdmin();
+      // Jika submit dipicu dari klik tombol, biarkan handler click app.js yang jalan
+      if (e.submitter && e.submitter.dataset.action === "submit-login-admin") return;
+      if (isSubmitting) return;
+      isSubmitting = true;
+      try {
+        if (typeof loginAdmin === "function") await loginAdmin();
+      } finally {
+        isSubmitting = false;
+      }
     });
   }
 
   const formLoginCabang = $("formLoginCabang");
   if (formLoginCabang && !formLoginCabang.dataset.boundSubmit) {
     formLoginCabang.dataset.boundSubmit = "1";
+    let isSubmittingCab = false;
     formLoginCabang.addEventListener("submit", e => {
       e.preventDefault();
+      // Jika submit dipicu dari klik tombol, biarkan handler click app.js yang jalan
+      if (e.submitter && e.submitter.dataset.action === "submit-login-cabang") return;
+      if (isSubmittingCab) return;
+      isSubmittingCab = true;
       const btn = formLoginCabang.querySelector('[data-action="submit-login-cabang"]');
       if (btn) btn.click();
+      setTimeout(() => { isSubmittingCab = false; }, 1000);
     });
   }
 }
