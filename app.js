@@ -1566,13 +1566,21 @@ function bindAllEvents() {
     const editBtn = e.target.closest("[data-edit-absen]");
     if (editBtn) {
       if (!bolehEditRekapAbsen()) {
+        return tampilkanInfo("kamu tidak akses.");
+      }
       return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
     }
+if (editBtn) {
+      if (!bolehEditRekapAbsen()) {
+        return tampilkanInfo("kamu tidak akses.");
+      }
+      return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
+    }
+
     const cellTd = e.target.closest("td[data-grid-cell]");
     if (cellTd) return klikSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.dataset.code);
   });
-
-  document.addEventListener("mousedown", e => {
+    document.addEventListener("mousedown", e => {
     const cellTd = e.target.closest("td[data-grid-cell]");
     if (cellTd) mulaiDragSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.firstElementChild, e);
   });
