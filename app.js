@@ -894,21 +894,36 @@ async function muatInfoWifiCabang(code) {
     if (lblHint) lblHint.textContent = "Ganti ke Wi-Fi kantor di HP Anda, lalu klik Refresh.";
     if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP terdeteksi: ${ipPublik} ` : "IP tidak terdeteksi — ganti ke Wi-Fi kantor lalu klik Refresh Wi-Fi.";
 
-    // Anti-spam: kirim notif IP tidak sesuai max 1x per 10 menit per cabang+IP
     try {
-      const cdKey = `ntfy_ip_cd_${code}_${ipPublik || "none"}`;
-      const lastSent = Number(sessionStorage.getItem(cdKey) || 0);
-      if (Date.now() - lastSent > 10 * 60 * 1000) {
-        sessionStorage.setItem(cdKey, String(Date.now()));
-        const namaCabang = CAPSUP_CABANG[normCode(code)] || code;
-        kirimSystemAlert({
-          event_type: "ip_mismatch",
-          severity: "warning",
-          branch_code: code,
-          client_ip: ipPublik || "Tidak terdeteksi",
-          title: `IP Tidak Sesuai (${namaCabang})`,
-          message: `Kemungkinan mati lampu / IP Wi-Fi berubah di ${namaCabang}. IP terdeteksi: ${ipPublik || "Tidak terdeteksi"}. Silakan cek & update IP di dashboard admin.`
-        });
+      const jamMenitWib = new Date().toLocaleTimeString("en-GB", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }); 
+      const [hh, mm] = jamMenitWib.split(":").map(Number);
+      const totalMenit = hh * 60 + mm;
+
+      // Jendela 05:30 - 09:10 (330 - 550) dan 17:30 - 18:40 (1050 - 1120)
+      const isJamCek =
+        (totalMenit >= 5 * 60 + 30 && totalMenit <= 9 * 60 + 10) ||
+        (totalMenit >= 17 * 60 + 30 && totalMenit <= 18 * 60 + 40);
+
+      if (isJamCek) {
+        const slot = hh < 12 ? "pagi_0530_0910" : "sore_1730_1840";
+        const cdKey = `ntfy_ip_slot_${code}_${tglWib()}_${slot}_${ipPublik || "none"}`;
+        if (!sessionStorage.getItem(cdKey)) {
+          sessionStorage.setItem(cdKey, "1");
+          const namaCabang = CAPSUP_CABANG[normCode(code)] || code;
+          kirimSystemAlert({
+            event_type: "ip_mismatch",
+            severity: "warning",
+            branch_code: code,
+            client_ip: ipPublik || "Tidak terdeteksi",
+            title: `IP Tidak Sesuai (${namaCabang})`,
+            message: `Cek ${jamMenitWib} WIB: IP Wi-Fi berubah / tidak sesuai di ${namaCabang}. IP terdeteksi: ${ipPublik || "Tidak terdeteksi"}. Silakan cek & update IP di dashboard admin.`
+          });
+        }
       }
     } catch {}
   }
