@@ -380,14 +380,13 @@ function mulaiDragSel(staffId, workDate, pillEl, e) {
   masukDragSel(staffId, workDate, pillEl);
 }
 
-function masukDragSel(staffId, workDate, pillEl) {
-  if (!isDraggingKuas || kuasAktif === "LOCK") return;
-  const key = `${staffId}|${workDate}`;
-  pendingPaintMap[key] = { staff_id: staffId, work_date: workDate, shift_code: kuasAktif };
-  if (pillEl) {
-    pillEl.textContent = kuasAktif;
-    pillEl.className = `pill ${getShiftPillClass(kuasAktif)} paint-pending`;
-  }
+function formatTglLogSingkat(ymd) {
+  const [y, m, d] = String(ymd || "").split("-").map(Number);
+  if (!y || !m || !d) return ymd || "-";
+  const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const bln = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const dt = new Date(y, m - 1, d);
+  return `${hari[dt.getDay()]} ${String(d).padStart(2, "0")} ${bln[m - 1]} ${y}`;
 }
 
 document.addEventListener("mouseup", async () => {
@@ -396,7 +395,17 @@ document.addEventListener("mouseup", async () => {
   const items = Object.values(pendingPaintMap);
   pendingPaintMap = {};
   if (items.length > 0) {
-    await simpanBatchJadwal(items, `Drag kuas ${kuasAktif} (${items.length} sel).`);
+    const daftarDetail = items.map(it => {
+      const stObj = (gridAdminCache.staff || []).find(s => String(s.id) === String(it.staff_id));
+      const nama = stObj?.full_name || it.staff_id;
+      const tglStr = formatTglLogSingkat(it.work_date);
+      return `Edit ${it.shift_code} ${nama} ${tglStr}`;
+    });
+    const detailLog = daftarDetail.length <= 3
+      ? daftarDetail.join(" | ")
+      : `${daftarDetail.slice(0, 3).join(" | ")} (+${daftarDetail.length - 3} sel lainnya)`;
+
+    await simpanBatchJadwal(items, detailLog);
   }
 });
 
@@ -443,30 +452,49 @@ async function muatLogHariIniDiJadwal() {
   const tb = $("tbLogHariIniGrid");
   if (!tb) return;
   tb.innerHTML = `<tr><td colspan="6"><span class="pill">Memuat log hari ini...</span></td></tr>`;
+
   try {
-    const r = await api(`v_rekap_absensi?select=id_staf,nama_staf,jam_masuk,jam_pulang,status_shift,lokasi&tanggal=eq.${tgl}`, { cache: "no-store" });
+    const r = await api(
+      `v_rekap_absensi?select=id_staf,nama_staf,jam_masuk,jam_pulang,status_shift,lokasi,cabang&tanggal=eq.${tgl}`,
+      { cache: "no-store" }
+    );
     if (!r.ok) {
-      tb.innerHTML = `<tr><td colspan="6"><span class="pill">Gagal memuat log.</span></td></tr>`;
+      tb.innerHTML = `<tr><td colspan="6"><span class="pill p-off">Gagal memuat log (HTTP ${r.status}).</span></td></tr>`;
       return;
     }
-    const rows = (await r.json()).filter(x => cocokCabang(x, bCode));
+
+    const raw = await r.json();
+    const validCodes = new Set(
+      (gridAdminCache?.staff || []).map(s => normCode(s.staff_code)).filter(Boolean)
+    );
+
+    const rows = (Array.isArray(raw) ? raw : []).filter(x => {
+      const kd = normCode(x.id_staf || x.staff_code);
+      if (validCodes.size > 0 && kd) return validCodes.has(kd);
+      return cocokCabang(x, bCode);
+    });
+
     if (!rows.length) {
       tb.innerHTML = `<tr><td colspan="6"><span class="pill">Belum ada absensi hari ini.</span></td></tr>`;
       return;
     }
-    tb.innerHTML = rows.map((x, idx) => `<tr>
-      <td class="sticky-no">${idx + 1}</td>
-      <td style="text-align:left;font-weight:600">${escAttr(x.nama_staf || "-")}</td>
-      <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td>
-      <td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
-      <td><span class="pill">${escAttr(bersihEmojiStatus(x.status_shift || "-"))}</span></td>
-      <td><span class="pill p-ket">${escAttr(x.lokasi || "-")}</span></td>
-    </tr>`).join("");
+
+    tb.innerHTML = rows.map((x, idx) => {
+      const stRaw = bersihEmojiStatus(x.status_shift || "-");
+      const stCls = /terlambat|telat|tlt/i.test(stRaw) ? "p-off" : "p-l";
+      return `<tr>
+        <td class="sticky-no">${idx + 1}</td>
+        <td style="text-align:left;font-weight:600">${escAttr(x.nama_staf || "-")}</td>
+        <td>${escAttr(fmtJamMenit(x.jam_masuk))}</td>
+        <td>${escAttr(fmtJamMenit(x.jam_pulang))}</td>
+        <td><span class="pill ${stCls}">${escAttr(stRaw)}</span></td>
+        <td><span class="pill p-ket">${escAttr(x.lokasi || "-")}</span></td>
+      </tr>`;
+    }).join("");
   } catch {
-    tb.innerHTML = `<tr><td colspan="6"><span class="pill">Kesalahan jaringan.</span></td></tr>`;
+    tb.innerHTML = `<tr><td colspan="6"><span class="pill p-off">Kesalahan jaringan saat memuat log.</span></td></tr>`;
   }
 }
-
 // ---------- MENU: REKAP & EXPORT EXCEL ----------
 async function muatRekapAdmin() {
   const bCode = $("fCabang")?.value || "MMBC-BGR";
