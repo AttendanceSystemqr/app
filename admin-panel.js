@@ -726,7 +726,6 @@ async function buatQrCabang() {
     grid.innerHTML = `<span class="pill">Gagal memuat QR staf.</span>`;
   }
 }
-
 // ---------- MENU: ALARM STORAGE ----------
 async function muatStatusStorage() {
   const wrap = $("storageCardsWrap");
@@ -736,36 +735,74 @@ async function muatStatusStorage() {
 
   const res = await rpcAdmin("cek_kapasitas_supabase", {});
   if (!res || res.ok === false) {
-    if (wrap) wrap.innerHTML = `<span class="pill">${escAttr(res?.pesan || "Gagal membaca kapasitas storage.")}</span>`;
+    if (wrap) wrap.innerHTML = `<span class="pill p-off">${escAttr(res?.pesan || "Gagal membaca kapasitas storage.")}</span>`;
     return;
   }
 
-  const dbUsedMb = Number(res.db_size_mb ?? res.database_mb ?? 0);
-  const dbLimitMb = 500;
-  const dbPct = Math.min(100, Math.round((dbUsedMb / dbLimitMb) * 100));
+  // Ambil nilai dengan dukungan berbagai format nama field dari RPC
+  const dbBytes = Number(res.db_bytes ?? res.database_bytes ?? 0);
+  const dbUsedMb = Number(res.db_size_mb ?? res.db_mb ?? res.database_mb ?? res.db_used_mb ?? (dbBytes ? dbBytes / 1048576 : 0));
+  const dbLimitMb = Number(res.db_limit_mb ?? 500);
+  const dbPct = Math.min(100, Math.round(Number(res.db_percent ?? res.db_pct ?? ((dbUsedMb / dbLimitMb) * 100))));
+  const dbSisaMb = Math.max(0, dbLimitMb - dbUsedMb);
 
-  const stUsedMb = Number(res.storage_size_mb ?? res.bucket_mb ?? 0);
-  const stLimitMb = 1024;
-  const stPct = Math.min(100, Math.round((stUsedMb / stLimitMb) * 100));
+  const stBytes = Number(res.storage_bytes ?? res.bucket_bytes ?? 0);
+  const stUsedMb = Number(res.storage_size_mb ?? res.storage_mb ?? res.bucket_mb ?? res.storage_used_mb ?? (stBytes ? stBytes / 1048576 : 0));
+  const stLimitMb = Number(res.storage_limit_mb ?? 1024);
+  const stPct = Math.min(100, Math.round(Number(res.storage_percent ?? res.storage_pct ?? ((stUsedMb / stLimitMb) * 100))));
+  const stSisaMb = Math.max(0, stLimitMb - stUsedMb);
+  const totalFile = Number(res.storage_files ?? res.total_files ?? res.file_count ?? res.jumlah_foto ?? 0);
 
-  if (banner && (dbPct >= 80 || stPct >= 80)) {
-    setBox("storageAlarmBanner", `PERINGATAN: Kapasitas sudah mendekati batas! Database ${dbPct}% · Storage ${stPct}%.`, "err");
+  const warnaBar = pct => (pct >= 85 ? "#dc2626" : pct >= 65 ? "#f59e0b" : "#16a34a");
+  const statusLabel = pct => (pct >= 85 ? "Kritis" : pct >= 65 ? "Waspada" : "Aman");
+  const pillCls = pct => (pct >= 85 ? "p-alfa" : pct >= 65 ? "p-cuti" : "p-l");
+
+  if (banner) {
+    if (dbPct >= 80 || stPct >= 80) {
+      setBox("storageAlarmBanner", `PERINGATAN: Kapasitas sudah mendekati batas! Database ${dbPct}% · Storage ${stPct}%. Segera bersihkan foto lama.`, "err");
+    } else {
+      setBox("storageAlarmBanner", `Status penyimpanan normal & aman. Database terpakai ${dbPct}% · Storage foto terpakai ${stPct}%.`, "ok");
+    }
   }
 
   if (wrap) {
     wrap.innerHTML = `
-      <div class="box" style="margin:0">
-        <div style="font-weight:700;margin-bottom:4px">Database PostgreSQL</div>
-        <div style="font-size:20px;font-weight:800">${dbUsedMb.toFixed(1)} MB <span style="font-size:12px;color:#64748b">/ ${dbLimitMb} MB (${dbPct}%)</span></div>
+      <div class="box" style="margin:0;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-weight:700;font-size:13.5px">Database PostgreSQL</span>
+          <span class="pill ${pillCls(dbPct)}">${statusLabel(dbPct)}</span>
+        </div>
+        <div style="font-size:22px;font-weight:800;margin-bottom:8px">
+          ${dbUsedMb.toFixed(2)} MB <span style="font-size:12px;color:#64748b;font-weight:600">/ ${dbLimitMb} MB (${dbPct}%)</span>
+        </div>
+        <div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:8px">
+          <div style="height:100%;width:${Math.max(dbPct, dbUsedMb > 0 ? 2 : 0)}%;background:${warnaBar(dbPct)};border-radius:999px"></div>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.5">
+          <div>Sisa kuota: <b>${dbSisaMb.toFixed(2)} MB</b> (${100 - dbPct}%)</div>
+          <div>Menampung tabel absensi, jadwal, staf, dan log sistem.</div>
+        </div>
       </div>
-      <div class="box" style="margin:0">
-        <div style="font-weight:700;margin-bottom:4px">Storage Selfie (${BUCKET})</div>
-        <div style="font-size:20px;font-weight:800">${stUsedMb.toFixed(1)} MB <span style="font-size:12px;color:#64748b">/ ${stLimitMb} MB (${stPct}%)</span></div>
+
+      <div class="box" style="margin:0;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-weight:700;font-size:13.5px">Storage Selfie (${escAttr(BUCKET)})</span>
+          <span class="pill ${pillCls(stPct)}">${statusLabel(stPct)}</span>
+        </div>
+        <div style="font-size:22px;font-weight:800;margin-bottom:8px">
+          ${stUsedMb.toFixed(2)} MB <span style="font-size:12px;color:#64748b;font-weight:600">/ ${stLimitMb} MB (${stPct}%)</span>
+        </div>
+        <div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:8px">
+          <div style="height:100%;width:${Math.max(stPct, stUsedMb > 0 ? 2 : 0)}%;background:${warnaBar(stPct)};border-radius:999px"></div>
+        </div>
+        <div style="font-size:12px;color:#475569;line-height:1.5">
+          <div>Sisa kuota: <b>${stSisaMb.toFixed(2)} MB</b> (${100 - stPct}%)</div>
+          ${totalFile > 0 ? `<div>Total foto tersimpan: <b>${totalFile.toLocaleString("id-ID")} file</b></div>` : `<div>Bucket privat khusus foto selfie absen masuk.</div>`}
+        </div>
       </div>
     `;
   }
 }
-
 // ---------- MENU: LOG ERROR & ALERT ----------
 async function muatLogErrorAdmin() {
   const tb = $("tbLogErrorAdmin");
