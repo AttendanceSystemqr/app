@@ -213,6 +213,9 @@ function isAdminBogor() {
 }
 function bolehAksesMenuAdmin(menuKey) {
   const role = getRoleAdmin();
+  if (menuKey === "LogError") {
+    return role === "supermaster";
+  }
   if (["supermaster", "master"].includes(role)) return true;
   if (isAdminJadwalSkj()) return menuKey === "Jadwal";
   if (role === "admin") return menuKey === "Jaringan";
