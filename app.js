@@ -35,6 +35,78 @@ const tglWib = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ja
 const waktuWibSingkat = () => new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
 const setBox = (id, msg, cls="") => { const el=$(id); if(el){ el.style.display="block"; el.className="box "+cls; el.textContent=msg; } };
 
+/**
+ * Helper kirim alert ke Supabase system_alerts -> diteruskan Webhook -> ntfy di HP
+ * Fire-and-forget agar tidak mengganggu proses absensi / UI user.
+ */
+function kirimSystemAlert({
+  event_type,
+  severity = "warning",
+  branch_code = null,
+  staff_name = null,
+  client_ip = null,
+  title = "Alert Sistem Absensi",
+  message = "",
+  metadata = {}
+}) {
+  try {
+    api("system_alerts", {
+      method: "POST",
+      body: JSON.stringify({
+        event_type,
+        severity,
+        branch_code,
+        staff_name,
+        client_ip: client_ip || ipPublik || null,
+        title,
+        message,
+        metadata: {
+          ...metadata,
+          waktu_wib: waktuWibSingkat(),
+          user_agent: navigator.userAgent,
+          url: window.location.pathname
+        }
+      })
+    }).catch(() => {});
+  } catch (err) {
+    console.warn("Gagal kirim system alert:", err);
+  }
+}
+
+/**
+ * Helper khusus: kirim notif ntfy jika user "andri" atau "esa" mengedit jadwal bulanan.
+ * Panggil fungsi ini dari admin-panel.js saat jadwal bulanan disimpan.
+ */
+function kirimNotifEditJadwalJikaAndriEsa({
+  branch_code = "",
+  ym = "",
+  staff_name = "",
+  work_date = "",
+  old_code = "",
+  new_code = "",
+  detail = ""
+} = {}) {
+  const pelaku = String(getPelakuEdit() || "").trim();
+  const pelakuLow = pelaku.toLowerCase();
+  if (!pelakuLow.includes("andri") && !pelakuLow.includes("esa")) return;
+
+  const namaCabang = CAPSUP_CABANG[String(branch_code || "").toUpperCase()] || branch_code || "-";
+  const infoPerubahan = detail
+    ? detail
+    : (work_date ? `Tgl ${work_date}: ${old_code || "-"} -> ${new_code || "-"}` : `Bulan ${ym || "-"}`);
+
+  kirimSystemAlert({
+    event_type: "jadwal_edit_alert",
+    severity: "info",
+    branch_code: branch_code || null,
+    staff_name: staff_name || null,
+    client_ip: ipPublik || null,
+    title: `Edit Jadwal oleh ${pelaku} (${namaCabang})`,
+    message: `${pelaku} mengubah jadwal bulanan${staff_name ? ` untuk ${staff_name}` : ""}. ${infoPerubahan}`,
+    metadata: { pelaku, ym, work_date, old_code, new_code }
+  });
+}
+
 function ucapkanSuaraGagal() {
   if (!("speechSynthesis" in window)) return;
   try {
@@ -601,9 +673,25 @@ function klikCabang(code, label) {
   const norm = normCode(code);
   if (isAdmin && !punyaAksesPenuhAdmin()) {
     if (isAdminJadwalSkj() && norm !== "SKJ") {
+      kirimSystemAlert({
+        event_type: "illegal_access",
+        severity: "urgent",
+        branch_code: norm,
+        staff_name: adminSession?.username || "adminskj",
+        title: "Akses Ilegal Cabang",
+        message: `Akun ${adminSession?.username || "adminskj"} mencoba mengakses cabang ${CAPSUP_CABANG[norm] || label || norm} tanpa izin.`
+      });
       return tampilkanInfo("Akun adminskj hanya memiliki akses ke cabang Kedai SKJ.");
     }
     if (isAdminBogor() && norm !== "MMBC-BGR") {
+      kirimSystemAlert({
+        event_type: "illegal_access",
+        severity: "urgent",
+        branch_code: norm,
+        staff_name: adminSession?.username || "adminbogor",
+        title: "Akses Ilegal Cabang",
+        message: `Akun ${adminSession?.username || "adminbogor"} mencoba mengakses cabang ${CAPSUP_CABANG[norm] || label || norm} tanpa izin.`
+      });
       return tampilkanInfo("Akun adminbogor hanya memiliki akses ke cabang MMBC Bogor.");
     }
   }
@@ -618,6 +706,7 @@ const tutupLoginCabang = () => { pendingCabang = null; resetPassInputs(); $("mod
 async function submitLoginCabang() {
   if (!pendingCabang) return;
   const { code, label } = pendingCabang, u = $("cabUser").value.trim(), p = $("cabPass").value, e = $("cabLoginErr");
+  const namaCabang = CAPSUP_CABANG[normCode(code)] || label || code;
   e.style.display = "none";
   if (!u || !p) { e.style.display = "block"; e.textContent = "Username dan password wajib diisi."; return; }
   const data = await panggilRpcPublik("verifikasi_login_app", { p_username: u, p_password: p, p_scope: "branch", p_branch_code: code });
@@ -631,8 +720,19 @@ async function submitLoginCabang() {
     }));
     perbaruiBadgeCabang(); tutupLoginCabang(); bukaHalamanCabang(code, label);
   } else {
+    const pesanErr = data?.pesan || `Username/password ${namaCabang} salah.`;
     e.style.display = "block";
-    e.textContent = data?.pesan || `Username/password ${label} salah.`;
+    e.textContent = pesanErr;
+
+    kirimSystemAlert({
+      event_type: "branch_login_fail",
+      severity: "warning",
+      branch_code: code,
+      staff_name: u || "-",
+      client_ip: ipPublik || null,
+      title: `Gagal Login Cabang: ${namaCabang}`,
+      message: `Percobaan login gagal di cabang ${namaCabang} dengan username "${u}". Alasan: ${pesanErr}`
+    });
   }
 }
 async function bukaFoto(rawUrlOrPath, caption = "") {
@@ -793,6 +893,24 @@ async function muatInfoWifiCabang(code) {
     if (lblNet) lblNet.textContent = "Belum terhubung ke Wi-Fi kantor";
     if (lblHint) lblHint.textContent = "Ganti ke Wi-Fi kantor di HP Anda, lalu klik Refresh.";
     if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP terdeteksi: ${ipPublik} ` : "IP tidak terdeteksi — ganti ke Wi-Fi kantor lalu klik Refresh Wi-Fi.";
+
+    // Anti-spam: kirim notif IP tidak sesuai max 1x per 10 menit per cabang+IP
+    try {
+      const cdKey = `ntfy_ip_cd_${code}_${ipPublik || "none"}`;
+      const lastSent = Number(sessionStorage.getItem(cdKey) || 0);
+      if (Date.now() - lastSent > 10 * 60 * 1000) {
+        sessionStorage.setItem(cdKey, String(Date.now()));
+        const namaCabang = CAPSUP_CABANG[normCode(code)] || code;
+        kirimSystemAlert({
+          event_type: "ip_mismatch",
+          severity: "warning",
+          branch_code: code,
+          client_ip: ipPublik || "Tidak terdeteksi",
+          title: `IP Tidak Sesuai (${namaCabang})`,
+          message: `Kemungkinan mati lampu / IP Wi-Fi berubah di ${namaCabang}. IP terdeteksi: ${ipPublik || "Tidak terdeteksi"}. Silakan cek & update IP di dashboard admin.`
+        });
+      }
+    } catch {}
   }
 }
 
@@ -999,8 +1117,22 @@ async function prosesAbsenPulangLangsung() {
     if (!bypassAktif && !ipPublik) await ambilIp();
     const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
     const pj = await panggilRpcPublik("proses_absen_pulang", { p_branch_code: cabang, p_staff_code: qrKode, p_client_ip: ipKirim });
-    if (pj?.status) { await muatRekapStaf(); tampilkanNotifSukses("pulang", pj?.pesan); }
-    else tampilkanInfo(pj?.pesan || "Gagal memproses absen pulang.");
+    if (pj?.status) {
+      await muatRekapStaf();
+      tampilkanNotifSukses("pulang", pj?.pesan);
+    } else {
+      const pesanErr = pj?.pesan || "Gagal memproses absen pulang.";
+      tampilkanInfo(pesanErr);
+      kirimSystemAlert({
+        event_type: "absen_pulang_fail",
+        severity: "warning",
+        branch_code: cabang,
+        staff_name: `${namaStafAktif || "-"} (${qrKode})`,
+        client_ip: ipPublik || ipKirim,
+        title: `Gagal Absen Pulang - ${namaStafAktif || qrKode}`,
+        message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: ${pesanErr}`
+      });
+    }
   } finally {
     isProcessingPulang = false;
   }
@@ -1017,14 +1149,49 @@ async function kirimMasuk() {
     const folderCabang = cabang || (qrKode.startsWith("PDG") ? "MMBC-PDG" : qrKode.startsWith("SKJ") ? "SKJ" : "MMBC-BGR");
     const path = `${folderCabang}/${tglWib()}/${qrKode}.jpg`;
     const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method: "POST", headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobFoto });
-    if (!up.ok) return alert("Gagal upload foto selfie.");
+    if (!up.ok) {
+      kirimSystemAlert({
+        event_type: "absen_masuk_fail",
+        severity: "warning",
+        branch_code: cabang,
+        staff_name: `${namaStafAktif || "-"} (${qrKode})`,
+        client_ip: ipPublik || ipKirim,
+        title: `Gagal Absen Masuk - ${namaStafAktif || qrKode}`,
+        message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: Gagal upload foto selfie (HTTP ${up.status}).`
+      });
+      return alert("Gagal upload foto selfie.");
+    }
     const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
     const j = await panggilRpcPublik("proses_absen_masuk", { p_branch_code: cabang, p_staff_code: qrKode, p_location_note: getLokasiAktif(), p_selfie_url: url, p_client_ip: ipKirim });
     if (j?.status) {
       await hentikanKameraSelfie(); blobFoto = null; fotoSudahDiambil = false; $("canvasPreview").style.display = "none";
       await muatRekapStaf(); tampilkanNotifSukses("masuk", j?.pesan);
-    } else tampilkanInfo(j?.pesan || "Absen masuk gagal diproses.");
-  } catch (err) { alert(`Kesalahan jaringan: ${err?.message || "coba lagi"}.`); }
+    } else {
+      const pesanErr = j?.pesan || "Absen masuk gagal diproses.";
+      tampilkanInfo(pesanErr);
+      kirimSystemAlert({
+        event_type: "absen_masuk_fail",
+        severity: "warning",
+        branch_code: cabang,
+        staff_name: `${namaStafAktif || "-"} (${qrKode})`,
+        client_ip: ipPublik || ipKirim,
+        title: `Gagal Absen Masuk - ${namaStafAktif || qrKode}`,
+        message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: ${pesanErr}`
+      });
+    }
+  } catch (err) {
+    const pesanErr = err?.message || "Kesalahan jaringan saat kirim absen masuk.";
+    kirimSystemAlert({
+      event_type: "absen_masuk_fail",
+      severity: "warning",
+      branch_code: cabang,
+      staff_name: `${namaStafAktif || "-"} (${qrKode})`,
+      client_ip: ipPublik || ipKirim,
+      title: `Gagal Absen Masuk - ${namaStafAktif || qrKode}`,
+      message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: ${pesanErr}`
+    });
+    alert(`Kesalahan jaringan: ${err?.message || "coba lagi"}.`);
+  }
   finally { btn.disabled = false; btn.textContent = "Kirim Absen"; }
 }
 
@@ -1463,6 +1630,14 @@ function bindAllEvents() {
     const editBtn = e.target.closest("[data-edit-absen]");
     if (editBtn) {
       if (!bolehEditRekapAbsen()) {
+        kirimSystemAlert({
+          event_type: "illegal_access",
+          severity: "urgent",
+          branch_code: cabang || getBranchAdmin() || null,
+          staff_name: adminSession?.username || getPelakuEdit(),
+          title: "Akses Ilegal Edit Rekap",
+          message: `User "${adminSession?.username || getPelakuEdit()}" mencoba mengedit rekap absen ${editBtn.dataset.nama || "-"} (${editBtn.dataset.tgl || "-"}) tanpa akses supermaster.`
+        });
         return tampilkanInfo("kamu tidak akses.");
       }
       return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
