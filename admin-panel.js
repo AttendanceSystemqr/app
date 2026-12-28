@@ -60,7 +60,7 @@ function terapkanHakAksesUiAdmin() {
         : `Hak akses terbatas: Jaringan & IP (${uname})`;
   }
 
-  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage"].forEach(k => {
+  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage", "LogError"].forEach(k => {
     const card = $(`admCard-${k}`);
     if (!card) return;
     const boleh = bolehAksesMenuAdmin(k);
@@ -137,9 +137,11 @@ async function bukaMenuAdmin(menuKey) {
     await isiFormKredensialCabang();
   } else if (menuKey === "Qr") {
     await buatQrCabang();
-  } else if (menuKey === "Storage") {
-    await muatStatusStorage();
-  }
+ } else if (menuKey === "Storage") {
+  await muatStatusStorage();
+} else if (menuKey === "LogError") {
+  await muatLogErrorAdmin();
+}
 }
 async function togglePublik(bCode, nextAllowPublic) {
   const res = await rpcAdmin("admin_toggle_branch_public", {
@@ -1030,5 +1032,57 @@ async function muatStatusStorage() {
       banner.className = "box err";
       banner.textContent = "Gagal membaca status storage Supabase.";
     }
+  }
+}
+async function muatLogErrorAdmin() {
+  const tb = $("tbLogErrorAdmin");
+  if (!tb) return;
+
+  tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Memuat log error...</span></td></tr>`;
+
+  try {
+    const tipe = $("filterTipeLogError")?.value || "";
+    const filterQuery = tipe ? `&event_type=eq.${encodeURIComponent(tipe)}` : "";
+    const r = await api(
+      `system_alerts?select=created_at,event_type,severity,branch_code,staff_name,client_ip,title,message${filterQuery}&order=created_at.desc&limit=100`,
+      { cache: "no-store" }
+    );
+    const rows = r.ok ? await r.json() : [];
+
+    if (!Array.isArray(rows) || !rows.length) {
+      tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Belum ada log error tercatat.</span></td></tr>`;
+      return;
+    }
+
+    const fmtWaktuWib = (iso) => {
+      try {
+        return new Date(iso).toLocaleString("id-ID", {
+          timeZone: "Asia/Jakarta",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+      } catch {
+        return iso || "-";
+      }
+    };
+
+    tb.innerHTML = rows.map((x, idx) => `
+      <tr>
+        <td class="sticky-no">${idx + 1}</td>
+        <td style="white-space:nowrap">${escAttr(fmtWaktuWib(x.created_at))}</td>
+        <td><span class="pill p-s">${escAttr(x.event_type || "-")}</span></td>
+        <td><span class="pill p-s">${escAttr(x.branch_code || "-")}</span></td>
+        <td>${escAttr(x.staff_name || "-")}</td>
+        <td style="text-align:left;font-weight:600">${escAttr(x.title || "-")}</td>
+        <td style="text-align:left;white-space:normal;min-width:220px">${escAttr(x.message || "-")}${x.client_ip ? `<br><small style="color:#64748b">IP: ${escAttr(x.client_ip)}</small>` : ""}</td>
+      </tr>
+    `).join("");
+  } catch {
+    tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Gagal memuat log error.</span></td></tr>`;
   }
 }
