@@ -1494,10 +1494,6 @@ function bindAllEvents() {
   on("aksesCabangSelect", "change", () => isiFormKredensialCabang());
   on("qrCabang", "change", () => buatQrCabang());
 
-  // Enter di kolom Password Login
-  on("cabPass", "keydown", e => { if (e.key === "Enter") submitLoginCabang(); });
-  on("inPass", "keydown", e => { if (e.key === "Enter") loginAdmin(); });
-
   // Tutup Modal saat klik area luar (backdrop)
   on("modalEditAbsen", "click", e => { if (e.target.id === "modalEditAbsen") tutupEditAbsen(); });
   on("modalCabangLogin", "click", e => { if (e.target.id === "modalCabangLogin") tutupLoginCabang(); });
