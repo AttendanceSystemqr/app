@@ -456,31 +456,26 @@ async function kembalikanJadwalSebelumnya() {
 async function muatLogHariIniDiJadwal() {
   const bCode = $("gridCabang")?.value || "MMBC-BGR";
   const tgl = tglWib();
+  const ymNow = tgl.slice(0, 7);
   if ($("lblTglLogGrid")) $("lblTglLogGrid").textContent = `${CAPSUP_CABANG[bCode] || bCode} · ${tgl}`;
   const tb = $("tbLogHariIniGrid");
   if (!tb) return;
   tb.innerHTML = `<tr><td colspan="6"><span class="pill">Memuat log hari ini...</span></td></tr>`;
 
   try {
-    const r = await api(
-      `v_rekap_absensi?select=id_staf,nama_staf,jam_masuk,jam_pulang,status_shift,lokasi,cabang&tanggal=eq.${tgl}`,
-      { cache: "no-store" }
-    );
+    const r = await api(`rpc/get_log_harian_publik`, {
+      method: "POST",
+      body: JSON.stringify({ p_branch_code: bCode, p_ym: ymNow })
+    });
     if (!r.ok) {
       tb.innerHTML = `<tr><td colspan="6"><span class="pill p-off">Gagal memuat log (HTTP ${r.status}).</span></td></tr>`;
       return;
     }
 
     const raw = await r.json();
-    const validCodes = new Set(
-      (gridAdminCache?.staff || []).map(s => normCode(s.staff_code)).filter(Boolean)
+    const rows = (Array.isArray(raw) ? raw : []).filter(x =>
+      String(x.tanggal || "").slice(0, 10) === tgl
     );
-
-    const rows = (Array.isArray(raw) ? raw : []).filter(x => {
-      const kd = normCode(x.id_staf || x.staff_code);
-      if (validCodes.size > 0 && kd) return validCodes.has(kd);
-      return cocokCabang(x, bCode);
-    });
 
     if (!rows.length) {
       tb.innerHTML = `<tr><td colspan="6"><span class="pill">Belum ada absensi hari ini.</span></td></tr>`;
