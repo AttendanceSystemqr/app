@@ -73,15 +73,13 @@ function tampilkanPanelAdmin() {
   terapkanHakAksesUiAdmin();
   kembaliKeMenuAdmin();
 }
-
 function kembaliKeMenuAdmin() {
   if ($("adminMenuHub")) $("adminMenuHub").style.display = "block";
   if ($("adminDetailStage")) $("adminDetailStage").style.display = "none";
-  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage"].forEach(k => {
+  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage", "LogError"].forEach(k => {
     $(`a-${k}`)?.classList.remove("active");
   });
 }
-
 async function bukaMenuAdmin(menuKey) {
   if (!bolehAksesMenuAdmin(menuKey)) {
     const pesan = isAdminJadwalSkj()
@@ -104,7 +102,7 @@ async function bukaMenuAdmin(menuKey) {
   if ($("adminMenuHub")) $("adminMenuHub").style.display = "none";
   if ($("adminDetailStage")) $("adminDetailStage").style.display = "block";
 
-  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage"].forEach(k => {
+  ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage", "LogError"].forEach(k => {
     $(`a-${k}`)?.classList.toggle("active", k === menuKey);
   });
 
