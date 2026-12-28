@@ -379,7 +379,15 @@ function mulaiDragSel(staffId, workDate, pillEl, e) {
   pendingPaintMap = {};
   masukDragSel(staffId, workDate, pillEl);
 }
-
+function masukDragSel(staffId, workDate, pillEl) {
+  if (!isDraggingKuas || kuasAktif === "LOCK") return;
+  const key = `${staffId}|${workDate}`;
+  pendingPaintMap[key] = { staff_id: staffId, work_date: workDate, shift_code: kuasAktif };
+  if (pillEl) {
+    pillEl.textContent = kuasAktif;
+    pillEl.className = `pill ${getShiftPillClass(kuasAktif)} paint-pending`;
+  }
+}
 function formatTglLogSingkat(ymd) {
   const [y, m, d] = String(ymd || "").split("-").map(Number);
   if (!y || !m || !d) return ymd || "-";
