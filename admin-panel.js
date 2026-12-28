@@ -56,8 +56,8 @@ function terapkanHakAksesUiAdmin() {
   const infoEl = $("infoHakAksesAdmin");
   if (infoEl) {
     const labelRole = role ? role.toUpperCase() : "ADMIN";
-    const labelBranch = branch ? ` · ${branch}` : " · Semua Cabang";
-    infoEl.textContent = `Hak akses aktif: ${labelRole}${labelBranch}`;
+    const labelBranch = branch ? ` · ${branch}` : "";
+    infoEl.textContent = `Aktif: ${labelRole}${labelBranch}`;
   }
 
   ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage", "LogError"].forEach(menuKey => {
