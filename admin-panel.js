@@ -55,11 +55,7 @@ function terapkanHakAksesUiAdmin() {
   const branch = getBranchAdmin();
   const infoEl = $("infoHakAksesAdmin");
   if (infoEl) {
-    const namaAktif =
-      (typeof currentAdminUser !== "undefined" && currentAdminUser?.username) ||
-      (typeof adminUser !== "undefined" && adminUser) ||
-      localStorage.getItem("adminUsername") ||
-      "Admin";
+    const namaAktif = adminSession?.username || "Admin";
     infoEl.textContent = `hallo: ${namaAktif}`;
   }
 
@@ -71,7 +67,6 @@ function terapkanHakAksesUiAdmin() {
     btn.disabled = !boleh;
   });
 }
-
 async function keAdmin() {
   if (isAdmin && adminSession?.username && adminSession?.password) {
     showScr("scrAdmin");
@@ -895,6 +890,26 @@ function bindLogErrorEvents() {
   if (sel && !sel.dataset.boundLogError) {
     sel.dataset.boundLogError = "1";
     sel.addEventListener("change", () => muatLogErrorAdmin());
+  }
+
+  // Biar browser (Firefox/Chrome) mendeteksi form login & munculin popup Save Password
+  const formLoginAdmin = $("formLoginAdmin");
+  if (formLoginAdmin && !formLoginAdmin.dataset.boundSubmit) {
+    formLoginAdmin.dataset.boundSubmit = "1";
+    formLoginAdmin.addEventListener("submit", e => {
+      e.preventDefault();
+      if (typeof loginAdmin === "function") loginAdmin();
+    });
+  }
+
+  const formLoginCabang = $("formLoginCabang");
+  if (formLoginCabang && !formLoginCabang.dataset.boundSubmit) {
+    formLoginCabang.dataset.boundSubmit = "1";
+    formLoginCabang.addEventListener("submit", e => {
+      e.preventDefault();
+      const btn = formLoginCabang.querySelector('[data-action="submit-login-cabang"]');
+      if (btn) btn.click();
+    });
   }
 }
 
