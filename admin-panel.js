@@ -588,8 +588,7 @@ function renderRekapBulanan() {
       </tr>`;
     }).join("") || `<tr><td colspan="${isSkj ? 6 : 5}"><span class="pill">Belum ada data ringkasan.</span></td></tr>`;
   }
-
-  if ($("tbSemuaAbsenBulan")) {
+if ($("tbSemuaAbsenBulan")) {
     $("tbSemuaAbsenBulan").innerHTML = filtRows.map((r, idx) => `<tr>
       <td class="sticky-no">${idx + 1}</td>
       <td><span class="pill p-ket">${escAttr(r.tgl)}</span></td>
@@ -598,9 +597,9 @@ function renderRekapBulanan() {
       <td>${escAttr(r.pulang)}</td>
       <td><span class="pill p-ket-mono">${escAttr(r.durasi)}</span></td>
       <td><span class="pill">${escAttr(r.status)}</span></td>
+      <td>${renderFotoAdminCell(r.foto, r.nama, r.tgl)}</td>
       <td>${escAttr(r.ket)}</td>
       <td>${escAttr(r.oleh)}</td>
-      <td>${renderFotoAdminCell(r.foto, r.nama, r.tgl)}</td>
       <td><button type="button" class="btn btn-xs" data-edit-absen="1" data-kode="${escAttr(r.kode)}" data-tgl="${escAttr(r.tgl)}" data-nama="${escAttr(r.nama)}">Edit</button></td>
     </tr>`).join("") || `<tr><td colspan="11"><span class="pill">Belum ada data absensi.</span></td></tr>`;
 
@@ -610,7 +609,6 @@ function renderRekapBulanan() {
     });
   }
 }
-
 function bukaEditAbsen(kode, tgl, nama) {
   editTarget = { kode, tgl, nama };
   if ($("judulEditAbsen")) $("judulEditAbsen").textContent = `Edit Absensi · ${nama}`;
