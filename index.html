@@ -830,7 +830,6 @@
           <div id="storageCardsWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px"></div>
         </div>
       </div>
-
       <div id="a-LogError" class="panel">
         <div class="card">
           <div class="card-head card-head-nowrap">
@@ -839,7 +838,7 @@
               <div class="card-desc">Pantau gagal login, gagal absen, IP tidak sesuai, akses ilegal &amp; edit jadwal Andri/Esa.</div>
             </div>
             <div class="flex-row" style="margin-left:auto;gap:6px;flex-wrap:wrap">
-              <select id="filterTipeLogError" onchange="muatLogErrorAdmin()" style="width:auto;margin:0;padding:6px 9px;font-size:12.5px">
+              <select id="filterTipeLogError" style="width:auto;margin:0;padding:6px 9px;font-size:12.5px">
                 <option value="">Semua Event</option>
                 <option value="branch_login_fail">Gagal Login Cabang</option>
                 <option value="absen_masuk_fail">Gagal Absen Masuk</option>
@@ -848,7 +847,7 @@
                 <option value="illegal_access">Akses Ilegal</option>
                 <option value="jadwal_edit_alert">Edit Jadwal (Andri/Esa)</option>
               </select>
-              <button type="button" class="btn btn-xs" onclick="muatLogErrorAdmin()">
+              <button type="button" id="btnRefreshLogError" class="btn btn-xs">
                 <svg class="ui-icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
                 <span>Refresh</span>
               </button>
@@ -874,7 +873,6 @@
           </div>
         </div>
       </div>
-
       <div class="card" style="padding:12px 16px">
         <div class="admin-bottom-nav">
           <button type="button" class="btn" data-action="ke-beranda">Beranda</button>
