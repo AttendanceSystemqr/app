@@ -825,7 +825,7 @@ async function muatStatusStorage() {
         </div>
         <div style="font-size:12px;color:#475569;line-height:1.5">
           <div>Sisa kuota: <b>${stSisaMb.toFixed(2)} MB</b> (${100 - stPct}%)</div>
-          ${totalFile > 0 ? `<div>Total foto tersimpan: <b>${totalFile.toLocaleString("id-ID")} file</b></div>
+          <div>Total foto tersimpan: <b>${totalFile.toLocaleString("id-ID")} file</b></div>
         </div>
       </div>
     `;
