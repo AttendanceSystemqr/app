@@ -55,9 +55,12 @@ function terapkanHakAksesUiAdmin() {
   const branch = getBranchAdmin();
   const infoEl = $("infoHakAksesAdmin");
   if (infoEl) {
-    const labelRole = role ? role.toUpperCase() : "ADMIN";
-    const labelBranch = branch ? ` · ${branch}` : "";
-    infoEl.textContent = `Aktif: ${labelRole}${labelBranch}`;
+    const namaAktif =
+      (typeof currentAdminUser !== "undefined" && currentAdminUser?.username) ||
+      (typeof adminUser !== "undefined" && adminUser) ||
+      localStorage.getItem("adminUsername") ||
+      "Admin";
+    infoEl.textContent = `Aktif: ${namaAktif}`;
   }
 
   ["Jaringan", "Jadwal", "Rekap", "Akses", "Qr", "Storage", "LogError"].forEach(menuKey => {
