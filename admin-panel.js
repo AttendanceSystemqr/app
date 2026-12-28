@@ -83,10 +83,20 @@ function kembaliKeMenuAdmin() {
 }
 
 async function bukaMenuAdmin(menuKey) {
- if (!bolehAksesMenuAdmin(menuKey)) {
+  if (!bolehAksesMenuAdmin(menuKey)) {
     const pesan = isAdminJadwalSkj()
       ? "Akun ini hanya memiliki akses ke menu Jadwal Kerja SKJ."
       : "Akun ini hanya memiliki akses ke menu Jaringan & IP.";
+    if (typeof kirimSystemAlert === "function") {
+      kirimSystemAlert({
+        event_type: "illegal_access",
+        severity: "urgent",
+        branch_code: getBranchAdmin() || null,
+        staff_name: adminSession?.username || getPelakuEdit(),
+        title: "Akses Ilegal Menu Admin",
+        message: `User "${adminSession?.username || getPelakuEdit()}" mencoba membuka menu "${menuKey}" tanpa izin.`
+      });
+    }
     alert(pesan);
     return;
   }
@@ -117,7 +127,7 @@ async function bukaMenuAdmin(menuKey) {
         selCab.disabled = false;
       }
     }
-   isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN);
+    isiSelectBulan("blnAdminSelect", $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN);
     renderKuasToolbar();
     await onFilterGridAdminChange();
   } else if (menuKey === "Rekap") {
@@ -355,7 +365,7 @@ async function muatLogHariIniDiJadwal() {
       return cocokCabang(x, bCode);
     });
 
-tb.innerHTML = rows.length
+    tb.innerHTML = rows.length
       ? rows.map((x, i) => `<tr>
           <td class="sticky-no">${i + 1}</td>
           <td style="text-align:left;font-weight:700">${escAttr(x.nama_staf || x.full_name || "-")}</td>
@@ -440,14 +450,26 @@ async function klikSel(staffId, workDate, currentCode) {
   }
   if (kuasAktif) return;
   const bCode = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+  const ym = gridAdminCache.ym || $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
   const opts = getShiftOptionsByBranch(bCode);
   const idx = opts.findIndex(x => x.toUpperCase() === String(currentCode || "").toUpperCase());
   const next = opts[(idx + 1) % opts.length];
   const ok = await simpanSelJadwal(staffId, workDate, next);
   if (!ok) return alert("Gagal menyimpan perubahan jadwal.");
   const sid = normStaffId(staffId);
+  const namaStaf = getNamaStafById(staffId);
   (gridAdminCache.map[sid] ||= {})[workDate] = next;
-  catatAuditJadwal(`${getNamaStafById(staffId)} · ${workDate} diubah ke ${next}`);
+  catatAuditJadwal(`${namaStaf} · ${workDate} diubah ke ${next}`);
+  if (typeof kirimNotifEditJadwalJikaAndriEsa === "function") {
+    kirimNotifEditJadwalJikaAndriEsa({
+      branch_code: bCode,
+      ym,
+      staff_name: namaStaf,
+      work_date: workDate,
+      old_code: currentCode,
+      new_code: next
+    });
+  }
   await onFilterGridAdminChange();
 }
 
@@ -500,6 +522,16 @@ document.addEventListener("mouseup", async () => {
       const detailRingkas = detailLog.length > 120 ? detailLog.slice(0, 120) + "..." : detailLog;
       const labelAksi = items.length === 1 ? "Edit" : `Edit ${items.length} sel`;
       catatAuditJadwal(`${labelAksi} -> ${items[0].shift_code} (${detailRingkas})`);
+      if (typeof kirimNotifEditJadwalJikaAndriEsa === "function") {
+        const bCode = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
+        const ym = gridAdminCache.ym || $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
+        kirimNotifEditJadwalJikaAndriEsa({
+          branch_code: bCode,
+          ym,
+          staff_name: items.length === 1 ? getNamaStafById(items[0].staff_id) : `${items.length} sel`,
+          detail: `${labelAksi} -> ${items[0].shift_code} (${detailRingkas})`
+        });
+      }
       await onFilterGridAdminChange();
     }
   } finally {
@@ -532,13 +564,20 @@ async function isiDefaultBulan() {
     }
   });
 
-const res = await rpcAdmin("admin_upsert_schedules", {
+  const res = await rpcAdmin("admin_upsert_schedules", {
     p_items: payload
   });
 
   if (res?.ok === false) return alert(res.pesan || "Gagal mengisi jadwal default.");
   if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "inline-flex";
   catatAuditJadwal(`Isi default ${namaBulanYm(ym)} (${bCode})`);
+  if (typeof kirimNotifEditJadwalJikaAndriEsa === "function") {
+    kirimNotifEditJadwalJikaAndriEsa({
+      branch_code: bCode,
+      ym,
+      detail: `Isi jadwal default sebulan penuh (${namaBulanYm(ym)})`
+    });
+  }
   await onFilterGridAdminChange();
 }
 
@@ -546,11 +585,20 @@ async function kembalikanJadwalSebelumnya() {
   if (!backupJadwalBulan?.rows?.length) {
     return alert("Tidak ada data backup sebelumnya untuk dikembalikan.");
   }
-const res = await rpcAdmin("admin_upsert_schedules", {
+  const bCode = backupJadwalBulan.branch || $("gridCabang")?.value || "MMBC-BGR";
+  const ym = backupJadwalBulan.ym || $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
+  const res = await rpcAdmin("admin_upsert_schedules", {
     p_items: backupJadwalBulan.rows
   });
   if (res?.ok === false) return alert(res.pesan || "Gagal mengembalikan jadwal sebelumnya.");
   if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "none";
+  if (typeof kirimNotifEditJadwalJikaAndriEsa === "function") {
+    kirimNotifEditJadwalJikaAndriEsa({
+      branch_code: bCode,
+      ym,
+      detail: `Undo / kembalikan jadwal sebelumnya (${namaBulanYm(ym)})`
+    });
+  }
   backupJadwalBulan = null;
   await onFilterGridAdminChange();
 }
