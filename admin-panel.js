@@ -766,7 +766,6 @@ async function muatStatusStorage() {
     if (wrap) wrap.innerHTML = `<span class="pill p-off">${escAttr(res?.pesan || "Gagal membaca kapasitas storage.")}</span>`;
     return;
   }
-
   // Ambil nilai dengan dukungan berbagai format nama field dari RPC
   const dbBytes = Number(res.db_bytes ?? res.database_bytes ?? 0);
   const dbUsedMb = Number(res.db_size_mb ?? res.db_mb ?? res.database_mb ?? res.db_used_mb ?? (dbBytes ? dbBytes / 1048576 : 0));
@@ -779,8 +778,9 @@ async function muatStatusStorage() {
   const stLimitMb = Number(res.storage_limit_mb ?? 1024);
   const stPct = Math.min(100, Math.round(Number(res.storage_percent ?? res.storage_pct ?? ((stUsedMb / stLimitMb) * 100))));
   const stSisaMb = Math.max(0, stLimitMb - stUsedMb);
-  const totalFile = Number(res.storage_files ?? res.total_files ?? res.file_count ?? res.jumlah_foto ?? 0);
-
+  const totalFile = Number(
+  res.total_file ?? res.total_files ?? res.storage_files ?? res.file_count ?? res.jumlah_file ?? res.jumlah_foto ?? 0
+);
   const warnaBar = pct => (pct >= 85 ? "#dc2626" : pct >= 65 ? "#f59e0b" : "#16a34a");
   const statusLabel = pct => (pct >= 85 ? "Kritis" : pct >= 65 ? "Waspada" : "Aman");
   const pillCls = pct => (pct >= 85 ? "p-alfa" : pct >= 65 ? "p-cuti" : "p-l");
@@ -825,7 +825,7 @@ async function muatStatusStorage() {
         </div>
         <div style="font-size:12px;color:#475569;line-height:1.5">
           <div>Sisa kuota: <b>${stSisaMb.toFixed(2)} MB</b> (${100 - stPct}%)</div>
-          ${totalFile > 0 ? `<div>Total foto tersimpan: <b>${totalFile.toLocaleString("id-ID")} file</b></div>` : `<div>Bucket privat khusus foto selfie absen masuk.</div>`}
+          ${totalFile > 0 ? `<div>Total foto tersimpan: <b>${totalFile.toLocaleString("id-ID")} file</b></div>
         </div>
       </div>
     `;
