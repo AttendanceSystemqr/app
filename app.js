@@ -1547,8 +1547,7 @@ function bindAllEvents() {
         case "tutup-modal-info": return tutupModalInfo();
       }
     }
-
-    const fotoBtn = e.target.closest("[data-foto-open]");
+const fotoBtn = e.target.closest("[data-foto-open]");
     if (fotoBtn) return bukaFoto(fotoBtn.dataset.fotoOpen, fotoBtn.dataset.fotoCap);
 
     const toggleBtn = e.target.closest("[data-toggle-publik]");
@@ -1570,17 +1569,12 @@ function bindAllEvents() {
       }
       return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
     }
-if (editBtn) {
-      if (!bolehEditRekapAbsen()) {
-        return tampilkanInfo("kamu tidak akses.");
-      }
-      return bukaEditAbsen(editBtn.dataset.kode, editBtn.dataset.tgl, editBtn.dataset.nama);
-    }
 
     const cellTd = e.target.closest("td[data-grid-cell]");
     if (cellTd) return klikSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.dataset.code);
   });
-    document.addEventListener("mousedown", e => {
+
+  document.addEventListener("mousedown", e => {
     const cellTd = e.target.closest("td[data-grid-cell]");
     if (cellTd) mulaiDragSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.firstElementChild, e);
   });
@@ -1592,4 +1586,5 @@ if (editBtn) {
     }
   });
 }
+
 document.addEventListener("DOMContentLoaded", bindAllEvents);
