@@ -1606,8 +1606,9 @@ function bindAllEvents() {
 
   document.addEventListener("mouseover", e => {
     const cellTd = e.target.closest("td[data-grid-cell]");
-    if (cellTd) masukDragSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.firstElementChild);
+    if (cellTd && typeof masukDragSel === "function") {
+      masukDragSel(cellTd.dataset.staffId, cellTd.dataset.workDate, cellTd.firstElementChild);
+    }
   });
 }
-
 document.addEventListener("DOMContentLoaded", bindAllEvents);
