@@ -1098,7 +1098,16 @@ async function kirimMasuk() {
     const folderCabang = cabang || (qrKode.startsWith("PDG") ? "MMBC-PDG" : qrKode.startsWith("SKJ") ? "SKJ" : "MMBC-BGR");
     const path = `${folderCabang}/${tglWib()}/${qrKode}.jpg`;
     const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method: "POST", headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobFoto });
-    if (!up.ok) {
+      if (!up.ok) {
+      const errTxt = await up.text().catch(() => "");
+      let alasanDetail = `Gagal upload foto selfie (HTTP ${up.status}).`;
+      if (/already exists|duplicate/i.test(errTxt)) {
+        alasanDetail = "Foto selfie untuk hari ini sudah ada di server (duplikat).";
+      } else if (/row-level security|policy/i.test(errTxt)) {
+        alasanDetail = "Izin upload/timpa foto ditolak oleh aturan keamanan (RLS) Supabase.";
+      } else if (errTxt) {
+        alasanDetail = `Gagal upload foto selfie (HTTP ${up.status}): ${errTxt.slice(0, 120)}`;
+      }
       kirimSystemAlert({
         event_type: "absen_masuk_fail",
         severity: "warning",
@@ -1106,9 +1115,9 @@ async function kirimMasuk() {
         staff_name: `${namaStafAktif || "-"} (${qrKode})`,
         client_ip: ipPublik || ipKirim,
         title: `Gagal Absen Masuk - ${namaStafAktif || qrKode}`,
-        message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: Gagal upload foto selfie (HTTP ${up.status}).`
+        message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: ${alasanDetail}`
       });
-      return tampilkanInfo("Gagal upload foto selfie.");
+      return tampilkanInfo(alasanDetail);
     }
     const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
     const j = await panggilRpcPublik("proses_absen_masuk", { p_branch_code: cabang, p_staff_code: qrKode, p_location_note: getLokasiAktif(), p_selfie_url: url, p_client_ip: ipKirim });
