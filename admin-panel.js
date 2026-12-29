@@ -821,7 +821,6 @@ async function muatStatusStorage() {
     `;
   }
 }
-// ---------- MENU: LOG ERROR & ALERT ----------
 async function muatLogErrorAdmin() {
   const tb = $("tbLogErrorAdmin");
   if (!tb) return;
@@ -829,17 +828,16 @@ async function muatLogErrorAdmin() {
   tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Memuat log error &amp; alert...</span></td></tr>`;
 
   try {
-    let url = "system_alerts?select=id,created_at,event_type,severity,branch_code,staff_name,title,message,client_ip&order=created_at.desc&limit=100";
-    if (filterTipe) {
-      url += `&event_type=eq.${encodeURIComponent(filterTipe)}`;
-    }
-    const r = await api(url, { cache: "no-store" });
-    if (!r.ok) {
-      tb.innerHTML = `<tr><td colspan="7"><span class="pill p-off">Gagal memuat log (HTTP ${r.status}).</span></td></tr>`;
+    const res = await rpcAdmin("admin_get_system_alerts", {
+      p_event_type: filterTipe || null,
+      p_limit: 100
+    });
+    if (!res || res.ok === false) {
+      tb.innerHTML = `<tr><td colspan="7"><span class="pill p-off">${escAttr(res?.pesan || "Gagal memuat log error.")}</span></td></tr>`;
       return;
     }
-    const rows = await r.json();
-    if (!Array.isArray(rows) || !rows.length) {
+    const rows = Array.isArray(res.data) ? res.data : [];
+    if (!rows.length) {
       tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Belum ada log error/alert tercatat.</span></td></tr>`;
       return;
     }
