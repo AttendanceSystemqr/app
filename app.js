@@ -1269,19 +1269,20 @@ function renderGridHtml(data, editable, bCode, filterNama) {
   const q = String(filterNama || "").trim().toLowerCase();
   const list = q ? staff.filter(s => String(s.full_name || "").toLowerCase().includes(q)) : staff;
   const isSkj = isSkjCode(bCode);
+  const hideSummaryCols = isSkj || isLebaran;
   const hariIni = tglWib();
   const KODE_MASUK = ["S1", "S2", "S3", "M", "T", "TP", "TLT", "L"];
 
   const startDay = isLebaran ? 8 : 1;
   const endDay = isLebaran ? Math.min(28, days) : days;
   const visibleDaysCount = endDay - startDay + 1;
-  const totalCols = visibleDaysCount + (isSkj ? 2 : 5);
+  const totalCols = visibleDaysCount + (hideSummaryCols ? 2 : 5);
 
   const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
   let h = `<tr>
     <th class="sticky-no">No</th>
     <th class="sticky-n">Nama</th>
-    ${isSkj ? "" : `<th class="col-compact">Sisa<br>Cuti</th><th class="col-compact">Jml<br>Telat</th><th>Uang Makan</th>`}`;
+    ${hideSummaryCols ? "" : `<th class="col-compact">Sisa<br>Cuti</th><th class="col-compact">Jml<br>Telat</th><th>Uang Makan</th>`}`;
 
   for (let d = startDay; d <= endDay; d++) {
     const dt = new Date(y, m - 1, d);
@@ -1298,17 +1299,26 @@ function renderGridHtml(data, editable, bCode, filterNama) {
   }
   h += `</tr>`;
 
+  const formatLabelGrupLebaran = rawGrp => {
+    const grp = String(rawGrp || "").trim();
+    const upBranch = String(bCode || "").toUpperCase();
+    if (grp) return `Jadwal Lebaran ${grp}`;
+    if (upBranch === "MMBC-PDG") return "Jadwal Lebaran MMBC Padang";
+    if (upBranch === "SKJ") return "Jadwal Lebaran SKJ";
+    return "Jadwal Lebaran";
+  };
+
   let lastGroup = "";
   let groupNo = 0;
 
   const body = list.map((s, idx) => {
     let groupBannerHtml = "";
-    const curGroup = s.lebaran_group || "Lainnya";
+    const curGroup = formatLabelGrupLebaran(s.lebaran_group);
     if (isLebaran && !q && curGroup !== lastGroup) {
       lastGroup = curGroup;
       groupNo = 1;
       groupBannerHtml = `<tr>
-        <td colspan="${totalCols}" style="text-align:left;font-weight:800;font-size:12.5px;background:#d1fae5;color:#065f46;padding:6px 12px;border-top:2px solid #059669;border-bottom:1px solid #10b981;letter-spacing:.3px">
+        <td colspan="${totalCols}" style="text-align:center;font-weight:800;font-size:12.5px;background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);color:#1e293b;padding:7px 12px;border-top:2px solid #cbd5e1;border-bottom:1px solid #cbd5e1;letter-spacing:.3px">
           ${escAttr(curGroup)}
         </td>
       </tr>`;
@@ -1332,7 +1342,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
       const up = String(code).trim().toUpperCase();
       const wajibMasuk = KODE_MASUK.includes(up);
 
-      if (!isSkj && wajibMasuk) {
+      if (!hideSummaryCols && wajibMasuk) {
         jmlMasuk += 1;
       }
 
@@ -1352,13 +1362,13 @@ function renderGridHtml(data, editable, bCode, filterNama) {
 
     const sisaCuti = Number(s.leave_balance ?? 0) - Number(cutiTerpakaiPeriode[sid] || 0) + Number(tabungLiburPeriode[sid] || 0);
     const totalTelat = Number(s.late_balance ?? 0) + Number(telatKuasPeriode[sid] || 0);
-    const uangMakan = isSkj ? 0 : jmlMasuk * UANG_MAKAN_HARIAN;
+    const uangMakan = hideSummaryCols ? 0 : jmlMasuk * UANG_MAKAN_HARIAN;
     const isEndGrp = !isLebaran && !q && isAkhirGrupJadwal(s, idx, list.length, bCode);
 
     return `${groupBannerHtml}<tr class="${isEndGrp ? "grp-sep" : ""}">
       <td class="sticky-no">${groupNo}</td>
       <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
-      ${isSkj ? "" : `
+      ${hideSummaryCols ? "" : `
         <td class="col-compact"><span class="pill p-s">${sisaCuti}</span></td>
         <td class="col-compact"><span class="pill p-s">${totalTelat}</span></td>
         <td><span class="pill p-s">${escAttr(rp(uangMakan))}</span></td>
