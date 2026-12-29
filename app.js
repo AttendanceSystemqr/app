@@ -608,7 +608,6 @@ function klikCabang(code, label) {
   $("cabUser").value=""; $("cabPass").value=""; $("cabLoginErr").style.display="none";
   resetPassInputs(); $("modalCabangLogin").classList.add("open"); setTimeout(() => $("cabUser").focus(), 50);
 }
-
 const tutupLoginCabang = () => { pendingCabang = null; resetPassInputs(); $("modalCabangLogin").classList.remove("open"); };
 
 async function submitLoginCabang() {
@@ -628,9 +627,10 @@ async function submitLoginCabang() {
     }));
     perbaruiBadgeCabang(); tutupLoginCabang(); bukaHalamanCabang(code, label);
   } else {
-  const pesanErr = data?.pesan || `Username/password ${namaCabang} salah.`;
-  e.style.display = "block";
-  e.textContent = pesanErr;
+    const pesanErr = data?.pesan || `Username/password ${namaCabang} salah.`;
+    e.style.display = "block";
+    e.textContent = pesanErr;
+  }
 }
 async function bukaFoto(rawUrlOrPath, caption = "") {
   const path = ekstrakPathStorage(rawUrlOrPath);
