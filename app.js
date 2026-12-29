@@ -1015,7 +1015,27 @@ async function verifikasiQrCabang(code) {
   if (!bypassAktif && !ipPublik) await ambilIp();
   const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
   const d = await panggilRpcPublik("cek_status_absensi", { p_branch_code: cabang, p_staff_code: cleanCode, p_client_ip: ipKirim });
-  if (!d?.status) { tampilkanInfo(d?.pesan || "QR tidak valid atau jaringan belum sesuai."); await bukaKamera(); return; }
+  if (!d?.status) {
+    const pesanErr = d?.pesan || "QR tidak valid atau jaringan belum sesuai.";
+    tampilkanInfo(pesanErr);
+
+    if (/ip|wi-?fi|jaringan/i.test(pesanErr)) {
+      const namaCabang = CAPSUP_CABANG[normCode(cabang)] || cabang;
+      const stafInfo = d?.nama ? `${d.nama} (${cleanCode})` : cleanCode;
+      kirimSystemAlert({
+        event_type: "ip_mismatch",
+        severity: "warning",
+        branch_code: cabang,
+        staff_name: stafInfo,
+        client_ip: ipPublik || ipKirim,
+        title: `Gagal Absen - Bukan Wi-Fi Kantor (${namaCabang})`,
+        message: `Staf ${stafInfo} tidak bisa absen di ${namaCabang} bukan Wi-Fi kantor. IP terdeteksi: ${ipPublik || ipKirim}.`
+      });
+    }
+
+    await bukaKamera();
+    return;
+  }
   qrKode = cleanCode; namaStafAktif = String(d.nama || "Staf").slice(0, 80);
   genderStafAktif = String(d.gender || "").toUpperCase();
   siapkanOpsiLokasiCabang(cabang); $("namaStafSaja").textContent = namaStafAktif; setTahapScanner("selfie");
