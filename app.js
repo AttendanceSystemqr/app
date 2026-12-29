@@ -628,22 +628,10 @@ async function submitLoginCabang() {
     }));
     perbaruiBadgeCabang(); tutupLoginCabang(); bukaHalamanCabang(code, label);
   } else {
-    const pesanErr = data?.pesan || `Username/password ${namaCabang} salah.`;
-    e.style.display = "block";
-    e.textContent = pesanErr;
-
-    kirimSystemAlert({
-      event_type: "branch_login_fail",
-      severity: "warning",
-      branch_code: code,
-      staff_name: u || "-",
-      client_ip: ipPublik || null,
-      title: `Gagal Login Cabang: ${namaCabang}`,
-      message: `Percobaan login gagal di cabang ${namaCabang} dengan username "${u}". Alasan: ${pesanErr}`
-    });
-  }
+  const pesanErr = data?.pesan || `Username/password ${namaCabang} salah.`;
+  e.style.display = "block";
+  e.textContent = pesanErr;
 }
-
 async function bukaFoto(rawUrlOrPath, caption = "") {
   const path = ekstrakPathStorage(rawUrlOrPath);
   $("fotoCaption").textContent = `${caption || "Foto Selfie"} · Memuat foto...`;
