@@ -806,7 +806,6 @@ async function muatInfoWifiCabang(code) {
   if (!aktifSemua.length) {
     aktifSemua = daftarWifi.filter(w => w.is_active !== false);
   }
-
   const bId = curBranch?.id;
   const aktifCabang = aktifSemua.filter(w => !bId || String(w.branch_id) === String(bId));
   const poolWifi = aktifCabang.length ? aktifCabang : aktifSemua;
@@ -824,40 +823,8 @@ async function muatInfoWifiCabang(code) {
     if (lblNet) lblNet.textContent = "Belum terhubung ke Wi-Fi kantor";
     if (lblHint) lblHint.textContent = "Ganti ke Wi-Fi kantor di HP Anda, lalu klik Refresh.";
     if (lblIpSub) lblIpSub.textContent = ipPublik ? `IP terdeteksi: ${ipPublik} ` : "IP tidak terdeteksi — ganti ke Wi-Fi kantor lalu klik Refresh Wi-Fi.";
-
-    try {
-      const jamMenitWib = new Date().toLocaleTimeString("en-GB", {
-        timeZone: "Asia/Jakarta",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      });
-      const [hh, mm] = jamMenitWib.split(":").map(Number);
-      const totalMenit = hh * 60 + mm;
-
-      const isJamCek =
-        (totalMenit >= 5 * 60 + 30 && totalMenit <= 9 * 60 + 10) ||
-        (totalMenit >= 17 * 60 + 30 && totalMenit <= 18 * 60 + 40);
-
-      if (isJamCek) {
-        const slot = hh < 12 ? "pagi_0530_0910" : "sore_1730_1840";
-        const cdKey = `alert_ip_slot_${code}_${tglWib()}_${slot}_${ipPublik || "none"}`;
-        if (!sessionStorage.getItem(cdKey)) {
-          sessionStorage.setItem(cdKey, "1");
-          const namaCabang = CAPSUP_CABANG[normCode(code)] || code;
-          kirimSystemAlert({
-            event_type: "ip_mismatch",
-            severity: "warning",
-            branch_code: code,
-            client_ip: ipPublik || "Tidak terdeteksi",
-            title: `IP Tidak Sesuai (${namaCabang})`,
-            message: `Cek ${jamMenitWib} WIB: IP Wi-Fi berubah / tidak sesuai di ${namaCabang}. IP terdeteksi: ${ipPublik || "Tidak terdeteksi"}. Silakan cek & update IP di dashboard admin.`
-          });
-        }
-      }
-    } catch {}
   }
-}
+  }
 
 async function refreshJaringanCabang() {
   if ($("lblJaringanCabang")) $("lblJaringanCabang").textContent = "Mengecek Wi-Fi...";
