@@ -328,12 +328,26 @@ function setKuasJadwal(code) {
 
 async function onFilterGridAdminChange() {
   const bCode = $("gridCabang")?.value || "MMBC-BGR";
-  const ym = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
+  const rawVal = $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
+  const isLebaran = rawVal === "LEBARAN-2027";
+  const ym = isLebaran ? "2027-03" : rawVal;
+
   if ($("gridAdminLogoBadge")) $("gridAdminLogoBadge").innerHTML = renderBranchLogoBadge(bCode);
   renderKuasToolbar(bCode);
+
   gridAdminCache = await ambilGrid(bCode, ym);
   gridAdminCache.branch = bCode;
   gridAdminCache.ym = ym;
+  gridAdminCache.isLebaran = isLebaran;
+
+  if (isLebaran && Array.isArray(gridAdminCache.staff)) {
+    gridAdminCache.staff = [...gridAdminCache.staff].sort((a, b) => {
+      const oa = Number(a.lebaran_order ?? 999);
+      const ob = Number(b.lebaran_order ?? 999);
+      return oa !== ob ? oa - ob : String(a.full_name || "").localeCompare(String(b.full_name || ""));
+    });
+  }
+
   filterBarisJadwalAdmin();
   await muatLogHariIniDiJadwal();
 }
