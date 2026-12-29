@@ -335,7 +335,6 @@ function filterBarisJadwalAdmin() {
   if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${gridAdminCache.days + 5}"><span class="pill">Nama staf "${escAttr(q)}" tidak ditemukan.</span></td></tr>`;
   if ($("infoFilterJadwalAdmin")) $("infoFilterJadwalAdmin").textContent = `${count} staf`;
 }
-
 async function simpanBatchJadwal(items, deskripsiAudit = "") {
   if (!items.length || isSavingGrid) return;
   isSavingGrid = true;
@@ -343,11 +342,6 @@ async function simpanBatchJadwal(items, deskripsiAudit = "") {
     const res = await rpcAdmin("admin_upsert_schedules", { p_items: items });
     if (res?.ok !== false) {
       catatAuditLogJadwal(gridAdminCache.branch, deskripsiAudit || `Update ${items.length} sel jadwal.`);
-      kirimNotifEditJadwalJikaAndriEsa({
-        branch_code: gridAdminCache.branch,
-        ym: gridAdminCache.ym,
-        detail: deskripsiAudit || `Update ${items.length} sel jadwal (${gridAdminCache.ym}).`
-      });
       await onFilterGridAdminChange();
     } else {
       tampilkanInfo(res?.pesan || "Gagal menyimpan perubahan jadwal.");
@@ -356,7 +350,6 @@ async function simpanBatchJadwal(items, deskripsiAudit = "") {
     isSavingGrid = false;
   }
 }
-
 async function klikSel(staffId, workDate, oldCode) {
   if (kuasAktif === "LOCK") return;
   const newCode = kuasAktif;
