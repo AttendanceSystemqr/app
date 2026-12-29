@@ -104,16 +104,9 @@ async function loginAdmin() {
     terapkanHakAksesUiAdmin();
     kembaliKeMenuAdmin();
   } else {
-    e.style.display = "block";
-    e.textContent = data?.pesan || "Username atau password admin salah.";
-    kirimSystemAlert({
-      event_type: "illegal_access",
-      severity: "warning",
-      staff_name: u || "-",
-      title: "Gagal Login Dashboard Admin",
-      message: `Percobaan login admin gagal dengan username "${u}".`
-    });
-  }
+  e.style.display = "block";
+  e.textContent = data?.pesan || "Username atau password admin salah.";
+}
 }
 
 function kembaliKeMenuAdmin() {
