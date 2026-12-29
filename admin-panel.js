@@ -356,8 +356,9 @@ function filterBarisJadwalAdmin() {
   if (!gridAdminCache) return;
   const q = ($("cariJadwalAdminInput")?.value || "").trim();
   const { h, body, count } = renderGridHtml(gridAdminCache, true, gridAdminCache.branch, q);
+  const visibleDays = gridAdminCache.isLebaran ? Math.min(28, gridAdminCache.days) - 7 : gridAdminCache.days;
   if ($("thGridAdmin")) $("thGridAdmin").innerHTML = h;
-  if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${gridAdminCache.days + 5}"><span class="pill">Nama staf "${escAttr(q)}" tidak ditemukan.</span></td></tr>`;
+  if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${visibleDays + 5}"><span class="pill">Nama staf "${escAttr(q)}" tidak ditemukan.</span></td></tr>`;
   if ($("infoFilterJadwalAdmin")) $("infoFilterJadwalAdmin").textContent = `${count} staf`;
 }
 async function simpanBatchJadwal(items, deskripsiAudit = "") {
