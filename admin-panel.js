@@ -436,14 +436,13 @@ async function isiDefaultBulan() {
 
     for (let d = 1; d <= days; d++) {
       const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const dow = new Date(y, m - 1, d).getDay();
-      const shiftVal = (bCode !== "SKJ" && dow === 0) ? "Off" : defShift;
+      const shiftVal = defShift;
       items.push({ staff_id: s.id, work_date: tgl, shift_code: shiftVal });
     }
   });
+
   await simpanBatchJadwal(items, `Isi default sebulan ${bCode} (${namaBulanYm(ym)}).`);
 }
-
 async function kembalikanJadwalSebelumnya() {
   if (!backupJadwalBulan) return;
   const items = [];
