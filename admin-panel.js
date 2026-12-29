@@ -428,8 +428,12 @@ async function isiDefaultBulan() {
   const [y, m] = ym.split("-").map(Number);
   const days = new Date(y, m, 0).getDate();
   const items = [];
+
   (gridAdminCache.staff || []).forEach((s, idx) => {
-    const defShift = bCode === "SKJ" ? "On" : tentukanShiftDefaultPdg(s, idx);
+    const defShift = bCode === "SKJ"
+      ? (s.default_shift || "On")
+      : (s.default_shift || (bCode === "MMBC-PDG" ? tentukanShiftDefaultPdg(s, idx) : "S1"));
+
     for (let d = 1; d <= days; d++) {
       const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const dow = new Date(y, m - 1, d).getDay();
