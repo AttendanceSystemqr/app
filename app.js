@@ -998,17 +998,7 @@ async function prosesAbsenPulangLangsung() {
       await muatRekapStaf();
       tampilkanNotifSukses("pulang", pj?.pesan);
     } else {
-      const pesanErr = pj?.pesan || "Gagal memproses absen pulang.";
-      tampilkanInfo(pesanErr);
-      kirimSystemAlert({
-        event_type: "absen_pulang_fail",
-        severity: "warning",
-        branch_code: cabang,
-        staff_name: `${namaStafAktif || "-"} (${qrKode})`,
-        client_ip: ipPublik || ipKirim,
-        title: `Gagal Absen Pulang - ${namaStafAktif || qrKode}`,
-        message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: ${pesanErr}`
-      });
+      tampilkanInfo(pj?.pesan || "Gagal memproses absen pulang.");
     }
   } finally {
     isProcessingPulang = false;
@@ -1026,8 +1016,12 @@ async function kirimMasuk() {
   try {
     const folderCabang = cabang || (qrKode.startsWith("PDG") ? "MMBC-PDG" : qrKode.startsWith("SKJ") ? "SKJ" : "MMBC-BGR");
     const path = `${folderCabang}/${tglWib()}/${qrKode}.jpg`;
-    const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, { method: "POST", headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobFoto });
-      if (!up.ok) {
+    const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+      method: "POST",
+      headers: { ...hGet, "Content-Type": "image/jpeg", "x-upsert": "true" },
+      body: blobFoto
+    });
+    if (!up.ok) {
       const errTxt = await up.text().catch(() => "");
       let alasanDetail = `Gagal upload foto selfie (HTTP ${up.status}).`;
       if (/already exists|duplicate/i.test(errTxt)) {
@@ -1049,22 +1043,22 @@ async function kirimMasuk() {
       return tampilkanInfo(alasanDetail);
     }
     const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
-    const j = await panggilRpcPublik("proses_absen_masuk", { p_branch_code: cabang, p_staff_code: qrKode, p_location_note: getLokasiAktif(), p_selfie_url: url, p_client_ip: ipKirim });
+    const j = await panggilRpcPublik("proses_absen_masuk", {
+      p_branch_code: cabang,
+      p_staff_code: qrKode,
+      p_location_note: getLokasiAktif(),
+      p_selfie_url: url,
+      p_client_ip: ipKirim
+    });
     if (j?.status) {
-      await hentikanKameraSelfie(); blobFoto = null; fotoSudahDiambil = false; $("canvasPreview").style.display = "none";
-      await muatRekapStaf(); tampilkanNotifSukses("masuk", j?.pesan);
+      await hentikanKameraSelfie();
+      blobFoto = null;
+      fotoSudahDiambil = false;
+      $("canvasPreview").style.display = "none";
+      await muatRekapStaf();
+      tampilkanNotifSukses("masuk", j?.pesan);
     } else {
-      const pesanErr = j?.pesan || "Absen masuk gagal diproses.";
-      tampilkanInfo(pesanErr);
-      kirimSystemAlert({
-        event_type: "absen_masuk_fail",
-        severity: "warning",
-        branch_code: cabang,
-        staff_name: `${namaStafAktif || "-"} (${qrKode})`,
-        client_ip: ipPublik || ipKirim,
-        title: `Gagal Absen Masuk - ${namaStafAktif || qrKode}`,
-        message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: ${pesanErr}`
-      });
+      tampilkanInfo(j?.pesan || "Absen masuk gagal diproses.");
     }
   } catch (err) {
     const pesanErr = err?.message || "Kesalahan jaringan saat kirim absen masuk.";
@@ -1078,10 +1072,11 @@ async function kirimMasuk() {
       message: `Staf: ${namaStafAktif || "-"} (${qrKode})\nAlasan: ${pesanErr}`
     });
     tampilkanInfo(`Kesalahan jaringan: ${err?.message || "coba lagi"}.`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Kirim Absen";
   }
-  finally { btn.disabled = false; btn.textContent = "Kirim Absen"; }
 }
-
 function filterLogHarianStaf() {
   const tgl = tglWib();
   const ymNow = tgl.slice(0, 7);
