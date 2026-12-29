@@ -347,11 +347,26 @@ async function onFilterGridAdminChange() {
       return oa !== ob ? oa - ob : String(a.full_name || "").localeCompare(String(b.full_name || ""));
     });
   }
+    const btnDefault = document.querySelector('[data-action="isi-default-bulan"]');
+  if (btnDefault) {
+    const mapData = gridAdminCache.map || {};
+    let adaJadwalTerisi = false;
+    for (const sid of Object.keys(mapData)) {
+      const rowMap = mapData[sid] || {};
+      if (Object.values(rowMap).some(v => {
+        const s = String(v || "").trim();
+        return s !== "" && s !== "-";
+      })) {
+        adaJadwalTerisi = true;
+        break;
+      }
+    }
+    btnDefault.style.display = (!isLebaran && !adaJadwalTerisi) ? "inline-flex" : "none";
+  }
 
   filterBarisJadwalAdmin();
   await muatLogHariIniDiJadwal();
 }
-
 function filterBarisJadwalAdmin() {
   if (!gridAdminCache) return;
   const q = ($("cariJadwalAdminInput")?.value || "").trim();
