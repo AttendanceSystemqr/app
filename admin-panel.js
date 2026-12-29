@@ -432,9 +432,14 @@ document.addEventListener("mouseup", async () => {
 });
 
 async function isiDefaultBulan() {
+  const rawVal = $("blnAdminSelect")?.value || "";
+  if (rawVal === "LEBARAN-2027") {
+    return tampilkanInfo("Tombol Isi Default dinonaktifkan pada tampilan Jadwal Lebaran 2027 agar tidak menimpa jadwal reguler Maret 2027. Gunakan Kuas Cepat untuk mengedit.");
+  }
   const bCode = gridAdminCache.branch || $("gridCabang")?.value || "MMBC-BGR";
-  const ym = gridAdminCache.ym || $("blnAdminSelect")?.value || BULAN_MULAI_DROPDOWN;
+  const ym = gridAdminCache.ym || rawVal || BULAN_MULAI_DROPDOWN;
   if (!confirm(`Isi jadwal default sebulan untuk ${bCode} (${namaBulanYm(ym)})?`)) return;
+  // ... (sisanya biarkan tetap sama)
 
   backupJadwalBulan = JSON.parse(JSON.stringify(gridAdminCache.map || {}));
   if ($("btnUndoDefaultBulan")) $("btnUndoDefaultBulan").style.display = "inline-flex";
