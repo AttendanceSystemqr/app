@@ -1,4 +1,4 @@
-const CACHE_NAME = 'attendance-system-qr v5';
+const CACHE_NAME = 'attendance-system-qr v6';
 const STATIC_ASSETS = [
   '/app/',
   '/app/index.html',
