@@ -187,12 +187,15 @@ function bolehAksesMenuAdmin(menuKey) {
     return role === "supermaster";
   }
   if (["supermaster", "master"].includes(role)) return true;
-  if (isAdminJadwalSkj()) return menuKey === "Jadwal";
+  if (isAdminJadwalSkj()) return menuKey === "Jadwal" || menuKey === "Rekap";
   if (role === "admin") return menuKey === "Jaringan";
   return false;
 }
+}
 function bolehEditRekapAbsen() {
-  return getRoleAdmin() === "supermaster";
+  return getRoleAdmin() === "supermaster" || isAdminJadwalSkj();
+}
+}
 }
 
 function ekstrakPathStorage(rawVal) {
