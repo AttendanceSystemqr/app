@@ -195,9 +195,6 @@ function bolehAksesMenuAdmin(menuKey) {
 function bolehEditRekapAbsen() {
   return getRoleAdmin() === "supermaster" || isAdminJadwalSkj();
 }
-}
-}
-
 function ekstrakPathStorage(rawVal) {
   const s = String(rawVal || "").trim();
   if (!s || s === "-" || /^(null|undefined)$/i.test(s)) return "";
