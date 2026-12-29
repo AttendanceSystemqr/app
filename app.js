@@ -68,36 +68,6 @@ function kirimSystemAlert({
     console.warn("Gagal kirim system alert:", err);
   }
 }
-function kirimNotifEditJadwalJikaAndriEsa({
-  branch_code = "",
-  ym = "",
-  staff_name = "",
-  work_date = "",
-  old_code = "",
-  new_code = "",
-  detail = ""
-} = {}) {
-  const pelaku = String(getPelakuEdit() || "").trim();
-  const pelakuLow = pelaku.toLowerCase();
-  if (!pelakuLow.includes("andri") && !pelakuLow.includes("esa")) return;
-
-  const namaCabang = CAPSUP_CABANG[String(branch_code || "").toUpperCase()] || branch_code || "-";
-  const infoPerubahan = detail
-    ? detail
-    : (work_date ? `Tgl ${work_date}: ${old_code || "-"} -> ${new_code || "-"}` : `Bulan ${ym || "-"}`);
-
-  kirimSystemAlert({
-    event_type: "jadwal_edit_alert",
-    severity: "info",
-    branch_code: branch_code || null,
-    staff_name: staff_name || null,
-    client_ip: ipPublik || null,
-    title: `Edit Jadwal oleh ${pelaku} (${namaCabang})`,
-    message: `${pelaku} mengubah jadwal bulanan${staff_name ? ` untuk ${staff_name}` : ""}. ${infoPerubahan}`,
-    metadata: { pelaku, ym, work_date, old_code, new_code }
-  });
-}
-
 function ucapkanSuaraGagal() {
   if (!("speechSynthesis" in window)) return;
   try {
@@ -1016,23 +986,7 @@ async function verifikasiQrCabang(code) {
   const ipKirim = bypassAktif ? "BYPASS_CELLULAR" : ipPublik;
   const d = await panggilRpcPublik("cek_status_absensi", { p_branch_code: cabang, p_staff_code: cleanCode, p_client_ip: ipKirim });
   if (!d?.status) {
-    const pesanErr = d?.pesan || "QR tidak valid atau jaringan belum sesuai.";
-    tampilkanInfo(pesanErr);
-
-    if (/ip|wi-?fi|jaringan/i.test(pesanErr)) {
-      const namaCabang = CAPSUP_CABANG[normCode(cabang)] || cabang;
-      const stafInfo = d?.nama ? `${d.nama} (${cleanCode})` : cleanCode;
-      kirimSystemAlert({
-        event_type: "ip_mismatch",
-        severity: "warning",
-        branch_code: cabang,
-        staff_name: stafInfo,
-        client_ip: ipPublik || ipKirim,
-        title: `Gagal Absen - Bukan Wi-Fi Kantor (${namaCabang})`,
-        message: `Staf ${stafInfo} tidak bisa absen di ${namaCabang} bukan Wi-Fi kantor. IP terdeteksi: ${ipPublik || ipKirim}.`
-      });
-    }
-
+    tampilkanInfo(d?.pesan || "QR tidak valid atau jaringan belum sesuai.");
     await bukaKamera();
     return;
   }
