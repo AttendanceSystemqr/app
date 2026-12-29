@@ -365,10 +365,14 @@ function isiSelectBulan(selectId, targetYm = "") {
     if (++m > 12) { m = 1; y += 1; }
   }
   const preferred = targetYm || sel.value || BULAN_MULAI_DROPDOWN;
-  sel.innerHTML = list.map(ym => `<option value="${escAttr(ym)}">${escAttr(namaBulanYm(ym))}</option>`).join("");
-  sel.value = list.includes(preferred) ? preferred : BULAN_MULAI_DROPDOWN;
+  let optsHtml = list.map(ym => `<option value="${escAttr(ym)}">${escAttr(namaBulanYm(ym))}</option>`).join("");
+  if (selectId === "blnAdminSelect") {
+    optsHtml += `<option value="LEBARAN-2027">Jadwal Lebaran 2027</option>`;
+  }
+  sel.innerHTML = optsHtml;
+  const validValues = selectId === "blnAdminSelect" ? [...list, "LEBARAN-2027"] : list;
+  sel.value = validValues.includes(preferred) ? preferred : BULAN_MULAI_DROPDOWN;
 }
-
 const siapkanSemuaDropdownBulan = (targetYm = BULAN_MULAI_DROPDOWN) =>
   ["fBulanSelect", "blnAdminSelect", "blnStafSelect"].forEach(id => isiSelectBulan(id, targetYm));
 
@@ -1156,7 +1160,7 @@ async function ambilGrid(bCode, ym) {
   const cutiStart = "2026-12-21";
 
   try {
-    const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,late_balance,leave_period_start,sort_order,is_group_end,default_shift&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=sort_order.asc,staff_code.asc`, { cache: "no-store" });
+    const stPromise = api(`staff?select=id,staff_code,full_name,leave_balance,late_balance,leave_period_start,sort_order,is_group_end,default_shift,lebaran_group,lebaran_order&is_active=eq.true${bId ? `&branch_id=eq.${bId}` : ""}&order=sort_order.asc,staff_code.asc`, { cache: "no-store" });
     const rkPromise = api(`v_rekap_absensi?select=id_staf,tanggal,status_shift,jam_masuk&tanggal=gte.${d1}&tanggal=lte.${d2}`, { cache: "no-store" });
     const lgPromise = api(`attendance_logs?select=staff_id,attendance_date,is_late,status_mode,result_label&attendance_date=gte.${d1}&attendance_date=lte.${d2}`, { cache: "no-store" });
 
@@ -1260,7 +1264,7 @@ async function ambilGrid(bCode, ym) {
 }
 
 function renderGridHtml(data, editable, bCode, filterNama) {
-  const { y, m, days, staff, map, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {}, telatKuasPeriode = {}, hadirSet } = data;
+  const { y, m, days, staff, map, cutiTerpakaiPeriode = {}, tabungLiburPeriode = {}, telatKuasPeriode = {}, hadirSet, isLebaran = false } = data;
   const cekHadir = hadirSet instanceof Set ? hadirSet : new Set();
   const q = String(filterNama || "").trim().toLowerCase();
   const list = q ? staff.filter(s => String(s.full_name || "").toLowerCase().includes(q)) : staff;
@@ -1268,35 +1272,59 @@ function renderGridHtml(data, editable, bCode, filterNama) {
   const hariIni = tglWib();
   const KODE_MASUK = ["S1", "S2", "S3", "M", "T", "TP", "TLT", "L"];
 
+  const startDay = isLebaran ? 8 : 1;
+  const endDay = isLebaran ? Math.min(28, days) : days;
+  const visibleDaysCount = endDay - startDay + 1;
+  const totalCols = visibleDaysCount + (isSkj ? 2 : 5);
+
   const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
   let h = `<tr>
     <th class="sticky-no">No</th>
     <th class="sticky-n">Nama</th>
     ${isSkj ? "" : `<th class="col-compact">Sisa<br>Cuti</th><th class="col-compact">Jml<br>Telat</th><th>Uang Makan</th>`}`;
 
-  for (let d = 1; d <= days; d++) {
+  for (let d = startDay; d <= endDay; d++) {
     const dt = new Date(y, m - 1, d);
     const dow = dt.getDay();
     const dn = dayNames[dow];
     const isWknd = dow === 0 || dow === 6;
-    const isSeninSep = d > 1 && dow === 1;
+    const isSeninSep = d > startDay && dow === 1;
     const tglHead = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const isToday = tglHead === hariIni;
+    const isLebaranDay = isLebaran && d === 10;
     const thCls = ["col-day", isWknd ? "wknd" : "", isSeninSep ? "wk-sep" : "", isToday ? "th-today" : ""].filter(Boolean).join(" ");
-    h += `<th class="${thCls}">${d}<br><span style="font-size:8.5px;font-weight:500">${dn}</span></th>`;
+    const thStyle = isLebaranDay ? ` style="background:#dc2626;color:#fff"` : "";
+    h += `<th class="${thCls}"${thStyle}>${d}<br><span style="font-size:8.5px;font-weight:500">${dn}</span></th>`;
   }
   h += `</tr>`;
 
+  let lastGroup = "";
+  let groupNo = 0;
+
   const body = list.map((s, idx) => {
+    let groupBannerHtml = "";
+    const curGroup = s.lebaran_group || "Lainnya";
+    if (isLebaran && !q && curGroup !== lastGroup) {
+      lastGroup = curGroup;
+      groupNo = 1;
+      groupBannerHtml = `<tr>
+        <td colspan="${totalCols}" style="text-align:left;font-weight:800;font-size:12.5px;background:#d1fae5;color:#065f46;padding:6px 12px;border-top:2px solid #059669;border-bottom:1px solid #10b981;letter-spacing:.3px">
+          ${escAttr(curGroup)}
+        </td>
+      </tr>`;
+    } else {
+      groupNo = isLebaran ? (groupNo + 1) : (idx + 1);
+    }
+
     const sid = normStaffId(s.id);
     const rowMap = map[sid] || {};
 
     let jmlMasuk = 0;
     let cells = "";
 
-    for (let d = 1; d <= days; d++) {
+    for (let d = startDay; d <= endDay; d++) {
       const dt = new Date(y, m - 1, d);
-      const isSeninSep = d > 1 && dt.getDay() === 1;
+      const isSeninSep = d > startDay && dt.getDay() === 1;
       const tgl = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const isToday = tgl === hariIni;
 
@@ -1325,10 +1353,10 @@ function renderGridHtml(data, editable, bCode, filterNama) {
     const sisaCuti = Number(s.leave_balance ?? 0) - Number(cutiTerpakaiPeriode[sid] || 0) + Number(tabungLiburPeriode[sid] || 0);
     const totalTelat = Number(s.late_balance ?? 0) + Number(telatKuasPeriode[sid] || 0);
     const uangMakan = isSkj ? 0 : jmlMasuk * UANG_MAKAN_HARIAN;
-    const isEndGrp = !q && isAkhirGrupJadwal(s, idx, list.length, bCode);
+    const isEndGrp = !isLebaran && !q && isAkhirGrupJadwal(s, idx, list.length, bCode);
 
-    return `<tr class="${isEndGrp ? "grp-sep" : ""}">
-      <td class="sticky-no">${idx + 1}</td>
+    return `${groupBannerHtml}<tr class="${isEndGrp ? "grp-sep" : ""}">
+      <td class="sticky-no">${groupNo}</td>
       <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
       ${isSkj ? "" : `
         <td class="col-compact"><span class="pill p-s">${sisaCuti}</span></td>
@@ -1341,7 +1369,6 @@ function renderGridHtml(data, editable, bCode, filterNama) {
 
   return { h, body, count: list.length };
 }
-
 function filterBarisJadwalStaf() {
   if (!stafGridDataCache) return;
   const q = ($("cariJadwalStafInput")?.value || "").trim();
