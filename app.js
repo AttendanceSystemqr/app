@@ -191,6 +191,8 @@ function bolehAksesMenuAdmin(menuKey) {
   if (role === "admin") return menuKey === "Jaringan";
   return false;
 }
+function bolehEditRekapAbsen() {
+  return getRoleAdmin() === "supermaster" || isAdminJadwalSkj();
 }
 function bolehEditRekapAbsen() {
   return getRoleAdmin() === "supermaster" || isAdminJadwalSkj();
