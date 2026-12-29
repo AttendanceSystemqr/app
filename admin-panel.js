@@ -47,10 +47,10 @@ function tutupModalLogEdit() {
   $("modalLogEditJadwal")?.classList.remove("open");
 }
 
-// ---------- HAK AKSES UI ADMIN ----------
 function terapkanHakAksesUiAdmin() {
   const role = getRoleAdmin();
   const branch = getBranchAdmin();
+  const isSkjOnly = (role === "admin" && branch === "SKJ") || (typeof isAdminJadwalSkj === "function" && isAdminJadwalSkj());
   const infoEl = $("infoHakAksesAdmin");
   if (infoEl) {
     const namaAktif = adminSession?.username || "Admin";
@@ -63,6 +63,17 @@ function terapkanHakAksesUiAdmin() {
     const boleh = bolehAksesMenuAdmin(menuKey);
     btn.classList.toggle("locked-menu", !boleh);
     btn.disabled = !boleh;
+  });
+
+    ["gridCabang", "fCabang"].forEach(id => {
+    const sel = $(id);
+    if (!sel) return;
+    if (isSkjOnly) {
+      sel.value = "SKJ";
+      sel.disabled = true;
+    } else {
+      sel.disabled = false;
+    }
   });
 }
 async function keAdmin() {
@@ -143,9 +154,16 @@ async function bukaMenuAdmin(menuKey) {
   if (menuKey === "Jaringan") {
     await Promise.all([muatCabang(), muatDaftarWifiCabang(), refreshIpTerdeteksi()]);
   } else if (menuKey === "Jadwal") {
-    if (isAdminJadwalSkj() && $("gridCabang")) $("gridCabang").value = "SKJ";
+    if (isAdminJadwalSkj() && $("gridCabang")) {
+      $("gridCabang").value = "SKJ";
+      $("gridCabang").disabled = true;
+    }
     await onFilterGridAdminChange();
   } else if (menuKey === "Rekap") {
+    if (isAdminJadwalSkj() && $("fCabang")) {
+      $("fCabang").value = "SKJ";
+      $("fCabang").disabled = true;
+    }
     await muatRekapAdmin();
   } else if (menuKey === "Akses") {
     await isiFormKredensialCabang();
@@ -480,9 +498,13 @@ async function muatLogHariIniDiJadwal() {
     tb.innerHTML = `<tr><td colspan="6"><span class="pill p-off">Kesalahan jaringan saat memuat log.</span></td></tr>`;
   }
 }
-// ---------- MENU: REKAP & EXPORT EXCEL ----------
 async function muatRekapAdmin() {
-  const bCode = $("fCabang")?.value || "MMBC-BGR";
+  const selCab = $("fCabang");
+  if (isAdminJadwalSkj() && selCab) {
+    selCab.value = "SKJ";
+    selCab.disabled = true;
+  }
+  const bCode = isAdminJadwalSkj() ? "SKJ" : (selCab?.value || "MMBC-BGR");
   const ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
   const isSkj = isSkjCode(bCode);
   if ($("wrapTarifJam")) $("wrapTarifJam").style.display = isSkj ? "inline-flex" : "none";
