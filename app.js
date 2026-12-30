@@ -21,7 +21,7 @@ const ADMIN_MENU_META = {
   LogError: { title: "Log Error & Alert", desc: "Pantau gagal login, gagal absen, IP tidak sesuai, akses ilegal & edit jadwal." }
 };
 
-let cabang="", labelCabang="", pendingCabang=null, qrKode="", namaStafAktif="", genderStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
+let cabang="", labelCabang="", pendingCabang=null, pendingTabSetelahLogin="", qrKode="", namaStafAktif="", genderStafAktif="", ipPublik="", blobFoto=null, scanner=null, scanning=false, isAdmin=false;
 let adminSession=null, selfieStream=null, fotoSudahDiambil=false, audioCtx=null;
 let mapCabang={}, daftarWifi=[], gridAdminCache={branch:"MMBC-BGR",ym:"",days:31,staff:[],map:{},telat:{},hadirSet:new Set()}, editTarget=null;
 let backupJadwalBulan=null, isSavingGrid=false, kuasAktif="LOCK", isDraggingKuas=false, pendingPaintMap={};
@@ -584,13 +584,11 @@ async function kunciCabangAktif() {
   try { sessionStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`cab_auth_${cabang}`); localStorage.removeItem(`abs_cache_${cabang}`); } catch {}
   perbaruiBadgeCabang(); keBeranda();
 }
-
 function perbaruiBadgeCabang() {
   ["MMBC-BGR","SKJ","MMBC-PDG"].forEach(code => {
     const el = $(`statusCache-${code}`); if (!el) return;
-    const ok = punyaAksesCabang(code);
-    el.textContent = ok ? "Login Aktif" : "Perlu Login";
-    el.className = "badge-lock" + (ok ? " badge-open" : "");
+    el.textContent = punyaAksesCabang(code) ? "Login Aktif" : "Akses Langsung";
+    el.className = "badge-lock badge-open";
   });
 }
 
@@ -598,24 +596,27 @@ function klikCabang(code, label) {
   const norm = normCode(code);
   if (isAdmin && !punyaAksesPenuhAdmin()) {
     if (isAdminJadwalSkj() && norm !== "SKJ") {
-    return tampilkanInfo("Akun adminskj hanya memiliki akses ke cabang Kedai SKJ.");
+      return tampilkanInfo("Akun adminskj hanya memiliki akses ke cabang Kedai SKJ.");
     }
     if (isAdminBogor() && norm !== "MMBC-BGR") {
-    return tampilkanInfo("Akun adminbogor hanya memiliki akses ke cabang MMBC Bogor.");
+      return tampilkanInfo("Akun adminbogor hanya memiliki akses ke cabang MMBC Bogor.");
     }
   }
-  if (punyaAksesCabang(code)) return bukaHalamanCabang(code, label);
-  pendingCabang = { code, label };
-  if ($("cabLoginLogoWrap")) $("cabLoginLogoWrap").innerHTML = renderLogoMark(code, "sm");
-  $("judulLoginCabang").textContent = `Login ${label}`;
-  $("cabUser").value=""; $("cabPass").value=""; $("cabLoginErr").style.display="none";
-  resetPassInputs(); $("modalCabangLogin").classList.add("open"); setTimeout(() => $("cabUser").focus(), 50);
+  return bukaHalamanCabang(code, label);
 }
-const tutupLoginCabang = () => { pendingCabang = null; resetPassInputs(); $("modalCabangLogin").classList.remove("open"); };
+
+const tutupLoginCabang = () => {
+  pendingCabang = null;
+  pendingTabSetelahLogin = "";
+  resetPassInputs();
+  $("modalCabangLogin").classList.remove("open");
+};
 
 async function submitLoginCabang() {
   if (!pendingCabang) return;
-  const { code, label } = pendingCabang, u = $("cabUser").value.trim(), p = $("cabPass").value, e = $("cabLoginErr");
+  const { code, label } = pendingCabang;
+  const targetTab = pendingTabSetelahLogin;
+  const u = $("cabUser").value.trim(), p = $("cabPass").value, e = $("cabLoginErr");
   const namaCabang = CAPSUP_CABANG[normCode(code)] || label || code;
   e.style.display = "none";
   if (!u || !p) { e.style.display = "block"; e.textContent = "Username dan password wajib diisi."; return; }
@@ -628,7 +629,10 @@ async function submitLoginCabang() {
       role: data.role || "staff",
       loginAt: Date.now()
     }));
-    perbaruiBadgeCabang(); tutupLoginCabang(); bukaHalamanCabang(code, label);
+    perbaruiBadgeCabang();
+    tutupLoginCabang();
+    await bukaHalamanCabang(code, label);
+    if (targetTab) await tabStaf(targetTab);
   } else {
     const pesanErr = data?.pesan || `Username/password ${namaCabang} salah.`;
     e.style.display = "block";
@@ -860,6 +864,13 @@ function sinkronkanTombolBawahCabang(inDetailStage = false) {
   if ($("btnStafBackBawah")) $("btnStafBackBawah").style.display = inDetailStage ? "inline-flex" : "none";
 }
 
+function sinkronkanTombolKeluarCabang() {
+  const sudahLogin = Boolean(cabang && punyaAksesCabang(cabang));
+  document.querySelectorAll('[data-action="kunci-cabang"]').forEach(btn => {
+    btn.style.display = sudahLogin ? "inline-flex" : "none";
+  });
+}
+
 async function kembaliKeMenuCabang() {
   await tutupKamera(); await hentikanKameraSelfie();
   ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k)?.classList.remove("active"); $("p-"+k)?.classList.remove("active"); });
@@ -871,11 +882,11 @@ async function kembaliKeMenuCabang() {
   if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "inline-flex";
   if ($("btnStafBack")) $("btnStafBack").style.display = "none";
   sinkronkanTombolBawahCabang(false);
+  sinkronkanTombolKeluarCabang();
   syncMenuCabangIcons();
 }
 
 async function bukaHalamanCabang(code, label) {
-  if (!punyaAksesCabang(code)) return klikCabang(code, label);
   await tutupKamera(); await hentikanKameraSelfie();
   cabang=code; labelCabang=CAPSUP_CABANG[code]||label; qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
   setTema(code); showScr("scrStaf"); sinkronkanInfoPeraturanCuti(code);
@@ -892,6 +903,18 @@ async function bukaHalamanCabang(code, label) {
 
 async function tabStaf(t) {
   if (!cabang) return;
+
+  if (t !== "Scan" && !punyaAksesCabang(cabang)) {
+    pendingCabang = { code: cabang, label: labelCabang || cabang };
+    pendingTabSetelahLogin = t;
+    if ($("cabLoginLogoWrap")) $("cabLoginLogoWrap").innerHTML = renderLogoMark(cabang, "sm");
+    $("judulLoginCabang").textContent = `Login ${labelCabang || cabang}`;
+    $("cabUser").value = ""; $("cabPass").value = ""; $("cabLoginErr").style.display = "none";
+    resetPassInputs(); $("modalCabangLogin").classList.add("open");
+    setTimeout(() => $("cabUser").focus(), 50);
+    return;
+  }
+
   syncMenuCabangIcons();
   if ($("stafMenuSelector")) {
     $("stafMenuSelector").classList.add("hidden");
@@ -901,6 +924,7 @@ async function tabStaf(t) {
   if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "none";
   if ($("btnStafBack")) $("btnStafBack").style.display = "inline-flex";
   sinkronkanTombolBawahCabang(true);
+  sinkronkanTombolKeluarCabang();
   ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k).classList.toggle("active", k===t); $("p-"+k).classList.toggle("active", k===t); });
   if (t === "Scan") {
     qrKode=""; namaStafAktif=""; blobFoto=null; fotoSudahDiambil=false;
@@ -911,7 +935,6 @@ async function tabStaf(t) {
   if (t === "Jadwal") await muatGridStaf();
   if (t === "Cuti") sinkronkanInfoPeraturanCuti(cabang);
 }
-
 async function bukaKamera() {
   if (scanning || !window.Html5Qrcode) return;
   await hentikanKameraSelfie(); scanner ||= new Html5Qrcode("qrReader"); scanning = true;
