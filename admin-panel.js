@@ -761,6 +761,8 @@ function renderRekapBulanan() {
       }).join("");
     }
   }
+  if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${rekapBulanCache.labelBln} · ${sumList.length} staf`;
+  if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${logList.length} baris`;
 }
 function exportExcelRekapBulanan() {
   const { cabang: bCode, ym, isSkj, staffSummary = [], absenRows = [] } = rekapBulanCache;
