@@ -1001,8 +1001,8 @@ async function muatLogErrorAdmin() {
     }
 
       if (String(getRoleAdmin() || "").trim().toLowerCase() === "supermaster") {
-      await rpcAdmin("mark_alerts_read");
-      if ($("notifBellBeranda")) $("notifBellBeranda").style.display = "none";
+    await rpcAdmin("mark_alerts_read");
+    if ($("notifBellBeranda")) $("notifBellBeranda").style.display = "none";
     }
     const rows = Array.isArray(res.data) ? res.data : [];
     if (!rows.length) {
