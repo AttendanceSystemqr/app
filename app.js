@@ -1398,17 +1398,17 @@ h += `</tr>`;
     const uangMakan = hideSummaryCols ? 0 : jmlOn * UANG_MAKAN_HARIAN;
     const isEndGrp = !isLebaran && !q && isAkhirGrupJadwal(s, idx, list.length, bCode);
 
-    return `${groupBannerHtml}<tr class="${isEndGrp ? "grp-sep" : ""}">
+ return `${groupBannerHtml}<tr class="${isEndGrp ? "grp-sep" : ""}">
       <td class="sticky-no">${groupNo}</td>
       <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
       ${hideSummaryCols ? "" : `
-  <td class="col-compact col-sum-start col-cuti"><span class="pill p-cuti">${sisaCuti}</span></td>
-  <td class="col-compact col-telat"><span class="pill ${totalTelat > 0 ? "p-off" : "p-s"}">${totalTelat}</span></td>
-`}
+        <td class="col-compact"><span class="pill p-s">${jmlOn}</span></td>
+        <td><span class="pill p-s">${escAttr(rp(uangMakan))}</span></td>
+      `}
       ${cells}
       ${hideSummaryCols ? "" : `
-        <td class="col-compact"><span class="pill p-cuti">${sisaCuti}</span></td>
-        <td class="col-compact"><span class="pill ${totalTelat > 0 ? "p-off" : "p-s"}">${totalTelat}</span></td>
+        <td class="col-compact col-sum-start col-cuti"><span class="pill p-s">${sisaCuti}</span></td>
+        <td class="col-compact col-telat"><span class="pill p-s">${totalTelat}</span></td>
       `}
     </tr>`;
   }).join("");
