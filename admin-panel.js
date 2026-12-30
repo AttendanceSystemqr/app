@@ -763,6 +763,12 @@ function renderRekapBulanan() {
   }
   if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${rekapBulanCache.labelBln} · ${sumList.length} staf`;
   if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${logList.length} baris`;
+
+  tbAbs?.querySelectorAll("img[data-foto-raw]").forEach(async img => {
+    const raw = img.getAttribute("data-foto-raw");
+    const url = await ambilSignedUrlFoto(raw, 3600);
+    if (url) img.src = url;
+  });
 }
 function exportExcelRekapBulanan() {
   const { cabang: bCode, ym, isSkj, staffSummary = [], absenRows = [] } = rekapBulanCache;
