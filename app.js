@@ -1596,3 +1596,21 @@ const fotoBtn = e.target.closest("[data-foto-open]");
 }
 
 document.addEventListener("DOMContentLoaded", bindAllEvents);
+async function muatBadgeLoncengError() {
+  const wrap = $("notifBellBeranda");
+  const badge = $("notifBellCount");
+  if (!wrap || !badge) return;
+  try {
+    const res = await api("rpc/get_unread_alert_count", { method: "POST", body: "{}" });
+    if (!res.ok) return;
+    const jml = Number(await res.json()) || 0;
+    if (jml > 0 && $("scrCabang")?.classList.contains("active")) {
+      badge.textContent = jml > 99 ? "99+" : String(jml);
+      wrap.style.display = "flex";
+    } else {
+      wrap.style.display = "none";
+    }
+  } catch {
+    wrap.style.display = "none";
+  }
+}
