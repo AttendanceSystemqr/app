@@ -609,52 +609,100 @@ async function muatRekapAdmin() {
   renderRekapBulanan();
 }
 
-function renderRekapBulanan() {
-  const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
-  const { isSkj, tarif, staffSummary, absenRows, labelBln } = rekapBulanCache;
+// Helper format Ringgit Malaysia
+const formatRM = n => `RM ${Number(n || 0).toFixed(2)}`;
 
-  const filtSum = q ? staffSummary.filter(s => s.nama.toLowerCase().includes(q)) : staffSummary;
-  const filtRows = q ? absenRows.filter(r => r.nama.toLowerCase().includes(q)) : absenRows;
+// Fungsi lengkap render Rekapitulasi Bulanan (SKJ pakai pay_type & pay_rate dari Supabase)
+function renderRekapBulanan(data, filterNama = "") {
+  const bCode = String($("fCabang")?.value || "").toUpperCase();
+  const isSkj = isSkjCode(bCode);
+  const q = String(filterNama || "").trim().toLowerCase();
 
-  if ($("infoRingkasanBulan")) $("infoRingkasanBulan").textContent = `${labelBln} · ${filtSum.length} staf`;
-  if ($("infoJumlahAbsenBulan")) $("infoJumlahAbsenBulan").textContent = `${filtRows.length} baris`;
+  const staffList = (data?.staff || []).filter(s =>
+    !q || String(s.full_name || "").toLowerCase().includes(q)
+  );
+  const logs = data?.logs || [];
 
-  if ($("thRekapPerStaf")) {
-    $("thRekapPerStaf").innerHTML = `<tr><th>No</th><th class="sticky-n">Nama Staf</th><th>Hadir</th><th>Telat</th><th>Total Jam</th>${isSkj ? "<th>Estimasi Upah</th>" : ""}</tr>`;
+  const th = $("thRekapPerStaf");
+  const tb = $("tbRekapPerStaf");
+  if (!th || !tb) return;
+
+  // 1. Header tabel ringkasan per staf
+  if (isSkj) {
+    th.innerHTML = `<tr>
+      <th class="sticky-no">No</th>
+      <th class="sticky-n">Nama Staf</th>
+      <th>Hadir</th>
+      <th>Telat</th>
+      <th>Total Jam</th>
+      <th>Skema / Tarif</th>
+      <th>Estimasi Upah</th>
+    </tr>`;
+  } else {
+    th.innerHTML = `<tr>
+      <th class="sticky-no">No</th>
+      <th class="sticky-n">Nama Staf</th>
+      <th>Hadir</th>
+      <th>Telat</th>
+      <th>Total Jam</th>
+    </tr>`;
   }
-  if ($("tbRekapPerStaf")) {
-    $("tbRekapPerStaf").innerHTML = filtSum.map((s, idx) => {
-      const est = isSkj ? rp(Math.round((s.menit / 60) * tarif)) : "";
+
+  // 2. Hitung ringkasan per staf
+  const rowsHtml = staffList.map((s, idx) => {
+    const sid = normStaffId(s.id);
+    const staffLogs = logs.filter(l => normStaffId(l.staff_id) === sid);
+
+    let jmlHadir = 0;
+    let jmlTelat = 0;
+    let totalMenitKerja = 0;
+
+    staffLogs.forEach(l => {
+      if (l.check_in_at) jmlHadir += 1;
+      const statusUp = String(l.status || "").toUpperCase();
+      if (statusUp.includes("TELAT") || statusUp === "TLT") jmlTelat += 1;
+      totalMenitKerja += Number(l.work_minutes || 0);
+    });
+
+    const jam = Math.floor(totalMenitKerja / 60);
+    const mnt = totalMenitKerja % 60;
+    const totalJamStr = `${String(jam).padStart(2, "0")}:${String(mnt).padStart(2, "0")}`;
+
+    if (isSkj) {
+      const payType = String(s.pay_type || "hourly").toLowerCase();
+      const payRate = Number(s.pay_rate || 0);
+      const isDaily = payType === "daily";
+
+      const labelSkema = payRate > 0
+        ? `RM ${payRate} / ${isDaily ? "hari" : "jam"}`
+        : "Belum diset";
+
+      const estimasiUpah = isDaily
+        ? jmlHadir * payRate
+        : (totalMenitKerja / 60) * payRate;
+
       return `<tr>
         <td class="sticky-no">${idx + 1}</td>
-        <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.nama)}</span></td>
-        <td><span class="pill p-l">${s.hadir}</span></td>
-        <td><span class="pill ${s.telat > 0 ? "p-off" : "p-s"}">${s.telat}</span></td>
-        <td><span class="pill p-ket-mono">${fmtDurasi(s.menit)}</span></td>
-        ${isSkj ? `<td><span class="pill p-on">${escAttr(est)}</span></td>` : ""}
+        <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
+        <td><span class="pill p-l">${jmlHadir}</span></td>
+        <td><span class="pill ${jmlTelat > 0 ? "p-off" : "p-s"}">${jmlTelat}</span></td>
+        <td><span class="pill p-s">${totalJamStr}</span></td>
+        <td><span class="pill p-s">${escAttr(labelSkema)}</span></td>
+        <td><span class="pill p-on">${formatRM(estimasiUpah)}</span></td>
       </tr>`;
-    }).join("") || `<tr><td colspan="${isSkj ? 6 : 5}"><span class="pill">Belum ada data ringkasan.</span></td></tr>`;
-  }
-if ($("tbSemuaAbsenBulan")) {
-    $("tbSemuaAbsenBulan").innerHTML = filtRows.map((r, idx) => `<tr>
-      <td class="sticky-no">${idx + 1}</td>
-      <td><span class="pill p-ket">${escAttr(r.tgl)}</span></td>
-      <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(r.nama)}</span></td>
-      <td>${escAttr(r.masuk)}</td>
-      <td>${escAttr(r.pulang)}</td>
-      <td><span class="pill p-ket-mono">${escAttr(r.durasi)}</span></td>
-      <td><span class="pill">${escAttr(r.status)}</span></td>
-      <td>${renderFotoAdminCell(r.foto, r.nama, r.tgl)}</td>
-      <td>${escAttr(r.ket)}</td>
-      <td>${escAttr(r.oleh)}</td>
-      <td><button type="button" class="btn btn-xs" data-edit-absen="1" data-kode="${escAttr(r.kode)}" data-tgl="${escAttr(r.tgl)}" data-nama="${escAttr(r.nama)}">Edit</button></td>
-    </tr>`).join("") || `<tr><td colspan="11"><span class="pill">Belum ada data absensi.</span></td></tr>`;
+    }
 
-    document.querySelectorAll("#tbSemuaAbsenBulan img[data-foto-raw]").forEach(async img => {
-      const url = await ambilSignedUrlFoto(img.dataset.fotoRaw, 3600);
-      if (url) img.src = url;
-    });
-  }
+    return `<tr>
+      <td class="sticky-no">${idx + 1}</td>
+      <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
+      <td><span class="pill p-l">${jmlHadir}</span></td>
+      <td><span class="pill ${jmlTelat > 0 ? "p-off" : "p-s"}">${jmlTelat}</span></td>
+      <td><span class="pill p-s">${totalJamStr}</span></td>
+    </tr>`;
+  }).join("");
+
+  const colSpan = isSkj ? 7 : 5;
+  tb.innerHTML = rowsHtml || `<tr><td colspan="${colSpan}"><span class="pill p-s">Data tidak ditemukan.</span></td></tr>`;
 }
 function bukaEditAbsen(kode, tgl, nama) {
   editTarget = { kode, tgl, nama };
