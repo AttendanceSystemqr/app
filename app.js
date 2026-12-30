@@ -1596,6 +1596,9 @@ const fotoBtn = e.target.closest("[data-foto-open]");
 }
 
 document.addEventListener("DOMContentLoaded", bindAllEvents);
+document.addEventListener("DOMContentLoaded", () => {
+  muatBadgeLoncengError();
+});
 async function muatBadgeLoncengError() {
   const wrap = $("notifBellBeranda");
   const badge = $("notifBellCount");
