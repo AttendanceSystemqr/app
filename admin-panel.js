@@ -856,7 +856,6 @@ async function simpanKredensialCabang() {
   }
 }
 
-// ---------- MENU: QR CODE ----------
 async function buatQrCabang() {
   const bCode = $("qrCabang")?.value || "MMBC-BGR";
   if ($("qrAdminLogoBadge")) $("qrAdminLogoBadge").innerHTML = renderBranchLogoBadge(bCode);
@@ -874,11 +873,29 @@ async function buatQrCabang() {
       grid.innerHTML = `<span class="pill">Belum ada staf aktif di ${escAttr(bCode)}.</span>`;
       return;
     }
-    grid.innerHTML = rows.map(s => `<div class="qr-item">
-      <div style="font-weight:700;font-size:12.5px">${escAttr(s.full_name || "-")}</div>
-      <div id="qrBox-${escAttr(s.staff_code)}"></div>
-      <div class="pill p-ket-mono">${escAttr(s.staff_code)}</div>
-    </div>`).join("");
+    const isSkj = isSkjCode(bCode);
+    const namaCab = CAPSUP_CABANG[bCode] || bCode;
+    const logoHtml = renderLogoMark(bCode, "sm");
+
+    grid.innerHTML = rows.map(s => `
+      <div class="qr-item idcard-item ${isSkj ? "idcard-skj" : "idcard-mmbc"}">
+        <div class="idcard-header">
+          <div class="idcard-logo">${logoHtml}</div>
+          <div class="idcard-brand">
+            <div class="idcard-company">${escAttr(namaCab)}</div>
+            <div class="idcard-sub">KARTU ABSENSI QR</div>
+          </div>
+        </div>
+        <div class="idcard-body">
+          <div class="idcard-qr-wrap">
+            <div id="qrBox-${escAttr(s.staff_code)}"></div>
+          </div>
+          <div class="idcard-name">${escAttr(s.full_name || "-")}</div>
+          <div class="idcard-code">${escAttr(s.staff_code)}</div>
+        </div>
+        <div class="idcard-footer">Scan QR untuk Absen Masuk &amp; Pulang</div>
+      </div>
+    `).join("");
 
     rows.forEach(s => {
       const box = $(`qrBox-${s.staff_code}`);
