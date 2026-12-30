@@ -539,6 +539,37 @@
     border: 1.5px solid #94a3b8 !important;
   }
 }
+    .notif-bell-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  display: none; /* default tersembunyi kalau 0 */
+  align-items: center;
+  justify-content: center;
+  margin-left: auto; /* dorong ke pojok kanan */
+  pointer-events: none; /* tidak bisa diklik */
+  user-select: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .18);
+}
+.notif-bell-badge {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0b80d4;
+}
   </style>
 </head>
 <body>
@@ -579,6 +610,12 @@
         <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
         <span>Beranda</span>
       </button>
+      <div id="notifBellBeranda" class="notif-bell-wrap" aria-hidden="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="#0f172a">
+    <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm6.36-6V11a6.36 6.36 0 0 0-4.86-6.18V4a1.5 1.5 0 0 0-3 0v.82A6.36 6.36 0 0 0 5.64 11v5L4 17.64V19h16v-1.36L18.36 16z"/>
+  </svg>
+  <span id="notifBellCount" class="notif-bell-badge">0</span>
+</div>
     </div>
   </div>
 
