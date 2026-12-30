@@ -1001,9 +1001,13 @@ async function muatLogErrorAdmin() {
     }
 
       if (String(getRoleAdmin() || "").trim().toLowerCase() === "supermaster") {
-    await rpcAdmin("mark_alerts_read");
+  try {
+    await api("rpc/mark_alerts_read", { method: "POST", body: "{}" });
     if ($("notifBellBeranda")) $("notifBellBeranda").style.display = "none";
-    }
+  } catch (e) {
+    console.error("Gagal mark_alerts_read:", e);
+  }
+}
     const rows = Array.isArray(res.data) ? res.data : [];
     if (!rows.length) {
       tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Belum ada log error/alert tercatat.</span></td></tr>`;
