@@ -537,173 +537,7 @@ async function muatLogHariIniDiJadwal() {
     tb.innerHTML = `<tr><td colspan="6"><span class="pill p-off">Kesalahan jaringan saat memuat log.</span></td></tr>`;
   }
 }
-async function muatRekapAdmin() {
-  const selCab = $("fCabang");
-  if (isAdminJadwalSkj() && selCab) {
-    selCab.value = "SKJ";
-    selCab.disabled = true;
-  }
-  const bCode = isAdminJadwalSkj() ? "SKJ" : (selCab?.value || "MMBC-BGR");
-  const ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
-  const isSkj = isSkjCode(bCode);
-  if ($("wrapTarifJam")) $("wrapTarifJam").style.display = isSkj ? "inline-flex" : "none";
-  const tarif = isSkj ? Number($("tarifPerJam")?.value || 0) : 0;
 
-  if ($("rekapAdminMsg")) $("rekapAdminMsg").style.display = "none";
-  const res = await rpcAdmin("rpc_get_rekap_absensi", {
-    p_branch_code: bCode,
-    p_bulan: ym
-  });
-
-  if (!Array.isArray(res)) {
-    setBox("rekapAdminMsg", res?.pesan || "Gagal memuat rekap absensi.", "err");
-    return;
-  }
-
-  const staffMap = {};
-  const absenRows = [];
-
-  res.forEach(row => {
-    const kd = normCode(row.id_staf);
-    const tgl = toYmd(row.tanggal);
-    const jm = fmtJamMenit(row.jam_masuk);
-    const jp = fmtJamMenit(row.jam_pulang);
-    const rehat = Number(row.break_minutes || 0);
-    const menit = hitungMenitKerja(jm === "-" ? "" : jm, jp === "-" ? "" : jp, rehat);
-    const statusRaw = bersihEmojiStatus(row.status_shift || "-");
-    const isHadir = isHadirSahRow(jm === "-" ? "" : jm, statusRaw, row.status_mode || "asli");
-
-    if (!staffMap[kd]) {
-      staffMap[kd] = { kode: kd, nama: row.nama_staf || kd, hadir: 0, telat: 0, menit: 0 };
-    }
-    if (isHadir) staffMap[kd].hadir += 1;
-    if (/terlambat|telat|tlt/i.test(statusRaw) && row.status_mode !== "tidak_terlambat") {
-      staffMap[kd].telat += 1;
-    }
-    staffMap[kd].menit += menit;
-
-    absenRows.push({
-      kode: kd,
-      tgl,
-      nama: row.nama_staf || "-",
-      masuk: jm,
-      pulang: jp,
-      durasi: fmtDurasi(menit),
-      status: statusRaw,
-      ket: row.admin_note || row.keterangan || "-",
-      oleh: row.updated_by || "-",
-      foto: ambilFotoRow(row)
-    });
-  });
-
-  rekapBulanCache = {
-    cabang: bCode,
-    ym,
-    labelBln: namaBulanYm(ym),
-    isSkj,
-    tarif,
-    staffSummary: Object.values(staffMap).sort((a, b) => a.nama.localeCompare(b.nama)),
-    absenRows: absenRows.sort((a, b) => b.tgl.localeCompare(a.tgl) || a.nama.localeCompare(b.nama))
-  };
-
-  renderRekapBulanan();
-}
-
-// Helper format Ringgit Malaysia
-const formatRM = n => `RM ${Number(n || 0).toFixed(2)}`;
-
-// Fungsi lengkap render Rekapitulasi Bulanan (SKJ pakai pay_type & pay_rate dari Supabase)
-function renderRekapBulanan(data, filterNama = "") {
-  const bCode = String($("fCabang")?.value || "").toUpperCase();
-  const isSkj = isSkjCode(bCode);
-  const q = String(filterNama || "").trim().toLowerCase();
-
-  const staffList = (data?.staff || []).filter(s =>
-    !q || String(s.full_name || "").toLowerCase().includes(q)
-  );
-  const logs = data?.logs || [];
-
-  const th = $("thRekapPerStaf");
-  const tb = $("tbRekapPerStaf");
-  if (!th || !tb) return;
-
-  // 1. Header tabel ringkasan per staf
-  if (isSkj) {
-    th.innerHTML = `<tr>
-      <th class="sticky-no">No</th>
-      <th class="sticky-n">Nama Staf</th>
-      <th>Hadir</th>
-      <th>Telat</th>
-      <th>Total Jam</th>
-      <th>Skema / Tarif</th>
-      <th>Estimasi Upah</th>
-    </tr>`;
-  } else {
-    th.innerHTML = `<tr>
-      <th class="sticky-no">No</th>
-      <th class="sticky-n">Nama Staf</th>
-      <th>Hadir</th>
-      <th>Telat</th>
-      <th>Total Jam</th>
-    </tr>`;
-  }
-
-  // 2. Hitung ringkasan per staf
-  const rowsHtml = staffList.map((s, idx) => {
-    const sid = normStaffId(s.id);
-    const staffLogs = logs.filter(l => normStaffId(l.staff_id) === sid);
-
-    let jmlHadir = 0;
-    let jmlTelat = 0;
-    let totalMenitKerja = 0;
-
-    staffLogs.forEach(l => {
-      if (l.check_in_at) jmlHadir += 1;
-      const statusUp = String(l.status || "").toUpperCase();
-      if (statusUp.includes("TELAT") || statusUp === "TLT") jmlTelat += 1;
-      totalMenitKerja += Number(l.work_minutes || 0);
-    });
-
-    const jam = Math.floor(totalMenitKerja / 60);
-    const mnt = totalMenitKerja % 60;
-    const totalJamStr = `${String(jam).padStart(2, "0")}:${String(mnt).padStart(2, "0")}`;
-
-    if (isSkj) {
-      const payType = String(s.pay_type || "hourly").toLowerCase();
-      const payRate = Number(s.pay_rate || 0);
-      const isDaily = payType === "daily";
-
-      const labelSkema = payRate > 0
-        ? `RM ${payRate} / ${isDaily ? "hari" : "jam"}`
-        : "Belum diset";
-
-      const estimasiUpah = isDaily
-        ? jmlHadir * payRate
-        : (totalMenitKerja / 60) * payRate;
-
-      return `<tr>
-        <td class="sticky-no">${idx + 1}</td>
-        <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
-        <td><span class="pill p-l">${jmlHadir}</span></td>
-        <td><span class="pill ${jmlTelat > 0 ? "p-off" : "p-s"}">${jmlTelat}</span></td>
-        <td><span class="pill p-s">${totalJamStr}</span></td>
-        <td><span class="pill p-s">${escAttr(labelSkema)}</span></td>
-        <td><span class="pill p-on">${formatRM(estimasiUpah)}</span></td>
-      </tr>`;
-    }
-
-    return `<tr>
-      <td class="sticky-no">${idx + 1}</td>
-      <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
-      <td><span class="pill p-l">${jmlHadir}</span></td>
-      <td><span class="pill ${jmlTelat > 0 ? "p-off" : "p-s"}">${jmlTelat}</span></td>
-      <td><span class="pill p-s">${totalJamStr}</span></td>
-    </tr>`;
-  }).join("");
-
-  const colSpan = isSkj ? 7 : 5;
-  tb.innerHTML = rowsHtml || `<tr><td colspan="${colSpan}"><span class="pill p-s">Data tidak ditemukan.</span></td></tr>`;
-}
 function bukaEditAbsen(kode, tgl, nama) {
   editTarget = { kode, tgl, nama };
   if ($("judulEditAbsen")) $("judulEditAbsen").textContent = `Edit Absensi · ${nama}`;
@@ -739,7 +573,233 @@ async function simpanEditAbsenAdmin() {
     tampilkanInfo(res?.pesan || "Gagal menyimpan koreksi absensi.");
   }
 }
+async function muatRekapAdmin() {
+  const selCab = $("fCabang");
+  if (isAdminJadwalSkj() && selCab) {
+    selCab.value = "SKJ";
+    selCab.disabled = true;
+  }
+  const bCode = isAdminJadwalSkj() ? "SKJ" : (selCab?.value || "MMBC-BGR");
+  const ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
+  const isSkj = isSkjCode(bCode);
 
+  if ($("rekapAdminMsg")) $("rekapAdminMsg").style.display = "none";
+  const res = await rpcAdmin("rpc_get_rekap_absensi", {
+    p_branch_code: bCode,
+    p_bulan: ym
+  });
+
+  if (!Array.isArray(res)) {
+    setBox("rekapAdminMsg", res?.pesan || "Gagal memuat rekap absensi.", "err");
+    return;
+  }
+
+  // Ambil pay_type & pay_rate khusus SKJ dari tabel staff Supabase
+  const payMap = {};
+  if (isSkj) {
+    try {
+      if (!Object.keys(mapCabang).length) await muatCabang();
+      const bId = mapCabang[bCode]?.id || "";
+      const rStaff = await api(`staff?select=staff_code,pay_type,pay_rate${bId ? `&branch_id=eq.${bId}` : ""}`);
+      if (rStaff.ok) {
+        const sRows = await rStaff.json();
+        (Array.isArray(sRows) ? sRows : []).forEach(st => {
+          payMap[normCode(st.staff_code)] = {
+            pay_type: String(st.pay_type || "hourly").toLowerCase(),
+            pay_rate: Number(st.pay_rate || 0)
+          };
+        });
+      }
+    } catch {}
+  }
+
+  const staffMap = {};
+  const absenRows = [];
+
+  res.forEach(row => {
+    const kd = normCode(row.id_staf);
+    const tgl = toYmd(row.tanggal);
+    const jm = fmtJamMenit(row.jam_masuk);
+    const jp = fmtJamMenit(row.jam_pulang);
+    const rehat = Number(row.break_minutes || 0);
+    const menit = hitungMenitKerja(jm === "-" ? "" : jm, jp === "-" ? "" : jp, rehat);
+    const statusRaw = bersihEmojiStatus(row.status_shift || "-");
+    const isHadir = isHadirSahRow(jm === "-" ? "" : jm, statusRaw, row.status_mode || "asli");
+
+    if (!staffMap[kd]) {
+      const pInfo = payMap[kd] || { pay_type: "hourly", pay_rate: 0 };
+      staffMap[kd] = {
+        kode: kd,
+        nama: row.nama_staf || kd,
+        hadir: 0,
+        telat: 0,
+        menit: 0,
+        pay_type: pInfo.pay_type,
+        pay_rate: pInfo.pay_rate
+      };
+    }
+    if (isHadir) staffMap[kd].hadir += 1;
+    if (/terlambat|telat|tlt/i.test(statusRaw) && row.status_mode !== "tidak_terlambat") {
+      staffMap[kd].telat += 1;
+    }
+    staffMap[kd].menit += menit;
+
+    absenRows.push({
+      kode: kd,
+      tgl,
+      nama: row.nama_staf || "-",
+      masuk: jm,
+      pulang: jp,
+      durasi: fmtDurasi(menit),
+      status: statusRaw,
+      ket: row.admin_note || row.keterangan || "-",
+      oleh: row.updated_by || "-",
+      foto: ambilFotoRow(row)
+    });
+  });
+
+  rekapBulanCache = {
+    cabang: bCode,
+    ym,
+    labelBln: namaBulanYm(ym),
+    isSkj,
+    staffSummary: Object.values(staffMap).sort((a, b) => a.nama.localeCompare(b.nama)),
+    absenRows: absenRows.sort((a, b) => b.tgl.localeCompare(a.tgl) || a.nama.localeCompare(b.nama))
+  };
+
+  renderRekapBulanan();
+}
+
+const formatRM = n => `RM ${Number(n || 0).toFixed(2)}`;
+
+function renderRekapBulanan() {
+  const { isSkj, staffSummary = [], absenRows = [] } = rekapBulanCache || {};
+  const q = ($("cariRekapInput")?.value || "").trim().toLowerCase();
+
+  const sumList = q
+    ? staffSummary.filter(s => String(s.nama || "").toLowerCase().includes(q))
+    : staffSummary;
+  const logList = q
+    ? absenRows.filter(r => String(r.nama || "").toLowerCase().includes(q))
+    : absenRows;
+
+  // --- Tabel 1: Ringkasan staf Per Bulan ---
+  const thSum = $("thRekapPerStaf");
+  const tbSum = $("tbRekapPerStaf");
+  if (thSum) {
+    thSum.innerHTML = isSkj
+      ? `<tr>
+          <th class="sticky-no">No</th>
+          <th class="sticky-n">Nama Staf</th>
+          <th>Hadir</th>
+          <th>Telat</th>
+          <th>Total Jam</th>
+          <th>Skema / Tarif</th>
+          <th>Estimasi Upah</th>
+        </tr>`
+      : `<tr>
+          <th class="sticky-no">No</th>
+          <th class="sticky-n">Nama Staf</th>
+          <th>Hadir</th>
+          <th>Telat</th>
+          <th>Total Jam</th>
+        </tr>`;
+  }
+
+  if (tbSum) {
+    if (!sumList.length) {
+      tbSum.innerHTML = `<tr><td colspan="${isSkj ? 7 : 5}"><span class="pill p-s">Tidak ada data staf.</span></td></tr>`;
+    } else {
+      tbSum.innerHTML = sumList.map((s, idx) => {
+        if (isSkj) {
+          const isDaily = s.pay_type === "daily";
+          const rate = Number(s.pay_rate || 0);
+          const labelSkema = rate > 0 ? `RM ${rate} / ${isDaily ? "hari" : "jam"}` : "Belum diset";
+          const upah = isDaily ? s.hadir * rate : (s.menit / 60) * rate;
+          return `<tr>
+            <td class="sticky-no">${idx + 1}</td>
+            <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.nama)}</span></td>
+            <td><span class="pill p-l">${s.hadir}</span></td>
+            <td><span class="pill ${s.telat > 0 ? "p-off" : "p-s"}">${s.telat}</span></td>
+            <td><span class="pill p-s">${fmtDurasi(s.menit)}</span></td>
+            <td><span class="pill p-s">${escAttr(labelSkema)}</span></td>
+            <td><span class="pill p-on">${formatRM(upah)}</span></td>
+          </tr>`;
+        }
+        return `<tr>
+          <td class="sticky-no">${idx + 1}</td>
+          <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.nama)}</span></td>
+          <td><span class="pill p-l">${s.hadir}</span></td>
+          <td><span class="pill ${s.telat > 0 ? "p-off" : "p-s"}">${s.telat}</span></td>
+          <td><span class="pill p-s">${fmtDurasi(s.menit)}</span></td>
+        </tr>`;
+      }).join("");
+    }
+  }
+
+  // --- Tabel 2: Rekap absensi staf per bulan ---
+  const tbAbs = $("tbRekapBulan");
+  if (tbAbs) {
+    if (!logList.length) {
+      tbAbs.innerHTML = `<tr><td colspan="11"><span class="pill p-s">Belum ada data absensi.</span></td></tr>`;
+    } else {
+      tbAbs.innerHTML = logList.map((r, idx) => {
+        const stCls = /terlambat|telat|tlt/i.test(r.status) ? "p-off" : "p-on";
+        const fotoHtml = r.foto
+          ? `<img src="${escAttr(r.foto)}" alt="Foto" style="width:36px;height:36px;object-fit:cover;border-radius:6px;cursor:pointer" data-foto-url="${escAttr(r.foto)}" />`
+          : "-";
+        return `<tr>
+          <td class="sticky-no">${idx + 1}</td>
+          <td><span class="pill p-ket-mono">${escAttr(r.tgl)}</span></td>
+          <td style="text-align:left;font-weight:600">${escAttr(r.nama)}</td>
+          <td>${escAttr(r.masuk)}</td>
+          <td>${escAttr(r.pulang)}</td>
+          <td><span class="pill p-s">${escAttr(r.durasi)}</span></td>
+          <td><span class="pill ${stCls}">${escAttr(r.status)}</span></td>
+          <td>${fotoHtml}</td>
+          <td style="text-align:left">${escAttr(r.ket)}</td>
+          <td>${escAttr(r.oleh)}</td>
+          <td><button type="button" class="btn btn-xs" data-edit-kode="${escAttr(r.kode)}" data-edit-tgl="${escAttr(r.tgl)}" data-edit-nama="${escAttr(r.nama)}">Edit</button></td>
+        </tr>`;
+      }).join("");
+    }
+  }
+}
+
+function exportExcelRekapBulanan() {
+  const { cabang: bCode, ym, isSkj, staffSummary = [], absenRows = [] } = rekapBulanCache;
+  if (!absenRows.length && !staffSummary.length) return tampilkanInfo("Tidak ada data rekap untuk di-export.");
+
+  let ringkasanHtml = "";
+  if (isSkj && staffSummary.length) {
+    const sumXml = staffSummary.map((s, idx) => {
+      const isDaily = s.pay_type === "daily";
+      const rate = Number(s.pay_rate || 0);
+      const labelSkema = rate > 0 ? `RM ${rate} / ${isDaily ? "hari" : "jam"}` : "Belum diset";
+      const upah = isDaily ? s.hadir * rate : (s.menit / 60) * rate;
+      return `<tr><td>${idx + 1}</td><td>${escExcel(s.nama)}</td><td>${s.hadir}</td><td>${s.telat}</td><td>${escExcel(fmtDurasi(s.menit))}</td><td>${escExcel(labelSkema)}</td><td>${upah.toFixed(2)}</td></tr>`;
+    }).join("");
+    ringkasanHtml = `<h3>Ringkasan Upah SKJ (${escExcel(ym)})</h3><table border="1">
+      <thead><tr><th>No</th><th>Nama Staf</th><th>Hadir</th><th>Telat</th><th>Total Jam</th><th>Skema / Tarif</th><th>Estimasi Upah (RM)</th></tr></thead>
+      <tbody>${sumXml}</tbody>
+    </table><br/>`;
+  }
+
+  const rowsXml = absenRows.map(r =>
+    `<tr><td>${escExcel(r.tgl)}</td><td>${escExcel(r.kode)}</td><td>${escExcel(r.nama)}</td><td>${escExcel(r.masuk)}</td><td>${escExcel(r.pulang)}</td><td>${escExcel(r.durasi)}</td><td>${escExcel(r.status)}</td><td>${escExcel(r.ket)}</td></tr>`
+  ).join("");
+  const html = `<html><head><meta charset="utf-8"></head><body>${ringkasanHtml}<table border="1">
+    <thead><tr><th>Tanggal</th><th>Kode Staf</th><th>Nama Staf</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th></tr></thead>
+    <tbody>${rowsXml}</tbody>
+  </table></body></html>`;
+  const blob = new Blob([html], { type: "application/vnd.ms-excel" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Rekap_${bCode}_${ym}.xls`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 async function hapusEditAbsenAdmin() {
   if (!editTarget) return;
   const res = await rpcAdmin("admin_edit_absen", {
@@ -757,26 +817,6 @@ async function hapusEditAbsenAdmin() {
     tampilkanInfo(res?.pesan || "Gagal reset koreksi absensi.");
   }
 }
-
-function exportExcelRekapBulanan() {
-  const { cabang: bCode, ym, absenRows } = rekapBulanCache;
-  if (!absenRows.length) return tampilkanInfo("Tidak ada data rekap untuk di-export.");
-  const rowsXml = absenRows.map(r =>
-    `<tr><td>${escExcel(r.tgl)}</td><td>${escExcel(r.kode)}</td><td>${escExcel(r.nama)}</td><td>${escExcel(r.masuk)}</td><td>${escExcel(r.pulang)}</td><td>${escExcel(r.durasi)}</td><td>${escExcel(r.status)}</td><td>${escExcel(r.ket)}</td></tr>`
-  ).join("");
-  const html = `<html><head><meta charset="utf-8"></head><body><table border="1">
-    <thead><tr><th>Tanggal</th><th>Kode Staf</th><th>Nama Staf</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Keterangan</th></tr></thead>
-    <tbody>${rowsXml}</tbody>
-  </table></body></html>`;
-  const blob = new Blob([html], { type: "application/vnd.ms-excel" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Rekap_${bCode}_${ym}.xls`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 // ---------- MENU: RESET PASSWORD ----------
 async function isiFormKredensialCabang() {
   const bCode = $("aksesCabangSelect")?.value || "MMBC-BGR";
