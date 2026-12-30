@@ -1326,12 +1326,10 @@ function renderGridHtml(data, editable, bCode, filterNama) {
     h += `<th class="${thCls}"${thStyle}>${d}<br><span style="font-size:8.5px;font-weight:500">${dn}</span></th>`;
   }
 
-  // Sisa Cuti & Jml Telat pindah ke kanan setelah akhir tanggal
-  if (!hideSummaryCols) {
-    h += `<th class="col-compact">Sisa<br>Cuti</th><th class="col-compact">Jml<br>Telat</th>`;
-  }
-  h += `</tr>`;
-
+    // Sisa Cuti & Jml Telat pindah ke kanan setelah akhir tanggal
+if (!hideSummaryCols) {
+  h += `<th class="col-compact col-sum-start col-cuti">Sisa<br>Cuti</th><th class="col-compact col-telat">Jml<br>Telat</th>`;
+}
   const formatLabelGrupLebaran = rawGrp => {
     const grp = String(rawGrp || "").trim();
     const upBranch = String(bCode || "").toUpperCase();
@@ -1403,9 +1401,9 @@ function renderGridHtml(data, editable, bCode, filterNama) {
       <td class="sticky-no">${groupNo}</td>
       <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
       ${hideSummaryCols ? "" : `
-        <td class="col-compact"><span class="pill p-l">${jmlOn}</span></td>
-        <td><span class="pill p-on">${escAttr(rp(uangMakan))}</span></td>
-      `}
+  <td class="col-compact col-sum-start col-cuti"><span class="pill p-cuti">${sisaCuti}</span></td>
+  <td class="col-compact col-telat"><span class="pill ${totalTelat > 0 ? "p-off" : "p-s"}">${totalTelat}</span></td>
+`}
       ${cells}
       ${hideSummaryCols ? "" : `
         <td class="col-compact"><span class="pill p-cuti">${sisaCuti}</span></td>
