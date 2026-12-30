@@ -604,12 +604,20 @@ function klikCabang(code, label) {
   }
   return bukaHalamanCabang(code, label);
 }
-
 const tutupLoginCabang = () => {
+  const dariNotifRekap = pendingTabSetelahLogin === "Rekap";
   pendingCabang = null;
   pendingTabSetelahLogin = "";
   resetPassInputs();
   $("modalCabangLogin").classList.remove("open");
+
+  if (dariNotifRekap) {
+    qrKode = "";
+    namaStafAktif = "";
+    blobFoto = null;
+    fotoSudahDiambil = false;
+    keBeranda();
+  }
 };
 
 async function submitLoginCabang() {
