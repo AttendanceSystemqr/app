@@ -372,7 +372,7 @@ function filterBarisJadwalAdmin() {
   const q = ($("cariJadwalAdminInput")?.value || "").trim();
   const { h, body, count } = renderGridHtml(gridAdminCache, true, gridAdminCache.branch, q);
   const visibleDays = gridAdminCache.isLebaran ? Math.min(28, gridAdminCache.days) - 7 : gridAdminCache.days;
-  const extraCols = (gridAdminCache.isLebaran || isSkjCode(gridAdminCache.branch)) ? 2 : 5;
+  const extraCols = (gridAdminCache.isLebaran || isSkjCode(gridAdminCache.branch)) ? 2 : 6;
   if ($("thGridAdmin")) $("thGridAdmin").innerHTML = h;
   if ($("tbGridAdmin")) $("tbGridAdmin").innerHTML = body || `<tr><td colspan="${visibleDays + extraCols}"><span class="pill">Nama staf "${escAttr(q)}" tidak ditemukan.</span></td></tr>`;
   if ($("infoFilterJadwalAdmin")) $("infoFilterJadwalAdmin").textContent = `${count} staf`;
