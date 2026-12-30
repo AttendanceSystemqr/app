@@ -422,6 +422,123 @@
   color: #0f172a !important;
   font-weight: 700;
 }
+    /* ===== DESAIN ID CARD QR ===== */
+.idcard-item {
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  border: 1.5px solid #cbd5e1 !important;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.idcard-header {
+  width: 100%;
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0b80d4;
+  color: #ffffff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.idcard-skj .idcard-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #facc15 100%);
+  color: #ffffff;
+}
+.idcard-logo .mmbc-svg-wrap,
+.idcard-logo .skj-svg-wrap {
+  width: 34px !important;
+  height: 34px !important;
+  border: 1.5px solid #ffffff;
+  box-shadow: none;
+}
+.idcard-brand {
+  text-align: left;
+  line-height: 1.15;
+}
+.idcard-company {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+.idcard-sub {
+  font-size: 9px;
+  font-weight: 600;
+  opacity: 0.9;
+  letter-spacing: 0.8px;
+  margin-top: 2px;
+}
+.idcard-body {
+  width: 100%;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.idcard-qr-wrap {
+  padding: 8px;
+  background: #ffffff;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+}
+.idcard-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+  text-align: center;
+  line-height: 1.25;
+}
+.idcard-code {
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.idcard-skj .idcard-code {
+  background: #fef9c3;
+  border-color: #facc15;
+  color: #1e293b;
+}
+.idcard-footer {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 9px;
+  font-weight: 600;
+  color: #475569;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+  .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+  #qrInfo, .admin-bottom-nav, .no-print { display: none !important; }
+  .qr-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 12px !important;
+  }
+  .idcard-item {
+    box-shadow: none !important;
+    border: 1.5px solid #94a3b8 !important;
+  }
+}
   </style>
 </head>
 <body>
