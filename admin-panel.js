@@ -999,6 +999,11 @@ async function muatLogErrorAdmin() {
       tb.innerHTML = `<tr><td colspan="7"><span class="pill p-off">${escAttr(res?.pesan || "Gagal memuat log error.")}</span></td></tr>`;
       return;
     }
+
+    if (getRoleAdmin() === "supermaster") {
+      await rpcAdmin("mark_alerts_read");
+      if ($("notifBellBeranda")) $("notifBellBeranda").style.display = "none";
+    }
     const rows = Array.isArray(res.data) ? res.data : [];
     if (!rows.length) {
       tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Belum ada log error/alert tercatat.</span></td></tr>`;
