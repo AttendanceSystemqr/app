@@ -738,34 +738,30 @@ function renderRekapBulanan() {
   }
 
   // --- Tabel 2: Rekap absensi staf per bulan ---
-  const tbAbs = $("tbRekapBulan");
+  const tbAbs = $("tbSemuaAbsenBulan");
   if (tbAbs) {
     if (!logList.length) {
       tbAbs.innerHTML = `<tr><td colspan="11"><span class="pill p-s">Belum ada data absensi.</span></td></tr>`;
     } else {
       tbAbs.innerHTML = logList.map((r, idx) => {
         const stCls = /terlambat|telat|tlt/i.test(r.status) ? "p-off" : "p-on";
-        const fotoHtml = r.foto
-          ? `<img src="${escAttr(r.foto)}" alt="Foto" style="width:36px;height:36px;object-fit:cover;border-radius:6px;cursor:pointer" data-foto-url="${escAttr(r.foto)}" />`
-          : "-";
         return `<tr>
           <td class="sticky-no">${idx + 1}</td>
           <td><span class="pill p-ket-mono">${escAttr(r.tgl)}</span></td>
-          <td style="text-align:left;font-weight:600">${escAttr(r.nama)}</td>
+          <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(r.nama)}</span></td>
           <td>${escAttr(r.masuk)}</td>
           <td>${escAttr(r.pulang)}</td>
           <td><span class="pill p-s">${escAttr(r.durasi)}</span></td>
           <td><span class="pill ${stCls}">${escAttr(r.status)}</span></td>
-          <td>${fotoHtml}</td>
+          <td>${renderFotoAdminCell(r.foto, r.nama, r.tgl)}</td>
           <td style="text-align:left">${escAttr(r.ket)}</td>
           <td>${escAttr(r.oleh)}</td>
-          <td><button type="button" class="btn btn-xs" data-edit-kode="${escAttr(r.kode)}" data-edit-tgl="${escAttr(r.tgl)}" data-edit-nama="${escAttr(r.nama)}">Edit</button></td>
+          <td><button type="button" class="btn btn-xs" data-edit-absen="1" data-kode="${escAttr(r.kode)}" data-tgl="${escAttr(r.tgl)}" data-nama="${escAttr(r.nama)}">Edit</button></td>
         </tr>`;
       }).join("");
     }
   }
 }
-
 function exportExcelRekapBulanan() {
   const { cabang: bCode, ym, isSkj, staffSummary = [], absenRows = [] } = rekapBulanCache;
   if (!absenRows.length && !staffSummary.length) return tampilkanInfo("Tidak ada data rekap untuk di-export.");
