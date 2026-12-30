@@ -494,7 +494,7 @@ function pilihSuaraPerempuanId() {
 
 function ucapkanPengumumanBandara(jenis) {
   const isPulang = jenis === "pulang";
-  const kalimat = isPulang ? "Absen pulang berhasil. Selamat menuju rumah indah dan hati-hati di jalan!" : "Absensi masuk berhasil. Selamat bekerja dan semangat!";
+  const kalimat = isPulang ? "Absen pulang berhasil. hati-hati di jalan yah!" : "Absensi masuk berhasil. Selamat bekerja dan tetap semangat!";
   bunyiChimeBandara();
   if (!("speechSynthesis" in window)) return;
   try {
