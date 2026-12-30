@@ -1330,6 +1330,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
 if (!hideSummaryCols) {
   h += `<th class="col-compact col-sum-start col-cuti">Sisa<br>Cuti</th><th class="col-compact col-telat">Jml<br>Telat</th>`;
 }
+h += `</tr>`;
   const formatLabelGrupLebaran = rawGrp => {
     const grp = String(rawGrp || "").trim();
     const upBranch = String(bCode || "").toUpperCase();
