@@ -1294,18 +1294,23 @@ function renderGridHtml(data, editable, bCode, filterNama) {
   const isSkj = isSkjCode(bCode);
   const hideSummaryCols = isSkj || isLebaran;
   const hariIni = tglWib();
-  const KODE_MASUK = ["S1", "S2", "S3", "M", "T", "TP", "TLT", "L"];
+
+  // 1. Daftar kode ON yang masuk kategori Uang Makan (MMBC Bogor & MMBC Padang)
+  const KODE_MASUK = ["S1", "S2", "S3", "M", "L", "T", "TLT"];
 
   const startDay = isLebaran ? 8 : 1;
   const endDay = isLebaran ? Math.min(28, days) : days;
   const visibleDaysCount = endDay - startDay + 1;
-  const totalCols = visibleDaysCount + (hideSummaryCols ? 2 : 5);
+  // Kolom tambahan: No, Nama (2) + jika summary tampil: Jml On, Uang Makan, Sisa Cuti, Jml Telat (+4 = 6)
+  const totalCols = visibleDaysCount + (hideSummaryCols ? 2 : 6);
 
   const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+  // 2. Header (h): Jml On & Uang Makan di kiri samping Nama
   let h = `<tr>
     <th class="sticky-no">No</th>
     <th class="sticky-n">Nama</th>
-    ${hideSummaryCols ? "" : `<th class="col-compact">Sisa<br>Cuti</th><th class="col-compact">Jml<br>Telat</th><th>Uang Makan</th>`}`;
+    ${hideSummaryCols ? "" : `<th class="col-compact">Jml<br>On</th><th>Uang Makan</th>`}`;
 
   for (let d = startDay; d <= endDay; d++) {
     const dt = new Date(y, m - 1, d);
@@ -1319,6 +1324,11 @@ function renderGridHtml(data, editable, bCode, filterNama) {
     const thCls = ["col-day", isWknd ? "wknd" : "", isSeninSep ? "wk-sep" : "", isToday ? "th-today" : ""].filter(Boolean).join(" ");
     const thStyle = isLebaranDay ? ` style="background:#dc2626;color:#fff"` : "";
     h += `<th class="${thCls}"${thStyle}>${d}<br><span style="font-size:8.5px;font-weight:500">${dn}</span></th>`;
+  }
+
+  // Sisa Cuti & Jml Telat pindah ke kanan setelah akhir tanggal
+  if (!hideSummaryCols) {
+    h += `<th class="col-compact">Sisa<br>Cuti</th><th class="col-compact">Jml<br>Telat</th>`;
   }
   h += `</tr>`;
 
@@ -1334,6 +1344,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
   let lastGroup = "";
   let groupNo = 0;
 
+  // 3. Body (body): Hitung jmlOn & susun kolom <tr> sama persis dengan header
   const body = list.map((s, idx) => {
     let groupBannerHtml = "";
     const curGroup = formatLabelGrupLebaran(s.lebaran_group);
@@ -1352,7 +1363,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
     const sid = normStaffId(s.id);
     const rowMap = map[sid] || {};
 
-    let jmlMasuk = 0;
+    let jmlOn = 0;
     let cells = "";
 
     for (let d = startDay; d <= endDay; d++) {
@@ -1366,7 +1377,7 @@ function renderGridHtml(data, editable, bCode, filterNama) {
       const wajibMasuk = KODE_MASUK.includes(up);
 
       if (!hideSummaryCols && wajibMasuk) {
-        jmlMasuk += 1;
+        jmlOn += 1;
       }
 
       const tidakAdaScan = !isSkj && cekHadir.size > 0 && wajibMasuk && tgl >= "2027-01-01" && tgl <= hariIni && !cekHadir.has(`${sid}|${tgl}`);
@@ -1385,18 +1396,21 @@ function renderGridHtml(data, editable, bCode, filterNama) {
 
     const sisaCuti = Number(s.leave_balance ?? 0) - Number(cutiTerpakaiPeriode[sid] || 0) + Number(tabungLiburPeriode[sid] || 0);
     const totalTelat = Number(s.late_balance ?? 0) + Number(telatKuasPeriode[sid] || 0);
-    const uangMakan = hideSummaryCols ? 0 : jmlMasuk * UANG_MAKAN_HARIAN;
+    const uangMakan = hideSummaryCols ? 0 : jmlOn * UANG_MAKAN_HARIAN;
     const isEndGrp = !isLebaran && !q && isAkhirGrupJadwal(s, idx, list.length, bCode);
 
     return `${groupBannerHtml}<tr class="${isEndGrp ? "grp-sep" : ""}">
       <td class="sticky-no">${groupNo}</td>
       <td class="sticky-n"><span class="pill p-s sticky-n-text">${escAttr(s.full_name || "-")}</span></td>
       ${hideSummaryCols ? "" : `
-        <td class="col-compact"><span class="pill p-s">${sisaCuti}</span></td>
-        <td class="col-compact"><span class="pill p-s">${totalTelat}</span></td>
-        <td><span class="pill p-s">${escAttr(rp(uangMakan))}</span></td>
+        <td class="col-compact"><span class="pill p-l">${jmlOn}</span></td>
+        <td><span class="pill p-on">${escAttr(rp(uangMakan))}</span></td>
       `}
       ${cells}
+      ${hideSummaryCols ? "" : `
+        <td class="col-compact"><span class="pill p-cuti">${sisaCuti}</span></td>
+        <td class="col-compact"><span class="pill ${totalTelat > 0 ? "p-off" : "p-s"}">${totalTelat}</span></td>
+      `}
     </tr>`;
   }).join("");
 
