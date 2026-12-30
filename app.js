@@ -1494,7 +1494,6 @@ function bindAllEvents() {
   on("cariJadwalAdminInput", "input", () => filterBarisJadwalAdmin());
   on("fCabang", "change", () => muatRekapAdmin());
   on("fBulanSelect", "change", () => muatRekapAdmin());
-  on("tarifPerJam", "input", () => muatRekapAdmin());
   on("cariRekapInput", "input", () => renderRekapBulanan());
   on("aksesCabangSelect", "change", () => isiFormKredensialCabang());
   on("qrCabang", "change", () => buatQrCabang());
