@@ -385,6 +385,33 @@
       .btn-log-edit-kuas{margin-left:0}
     }
     @media print{.no-print,.topbar,.subbar,.site-footer{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
+    /* Kolom Ringkasan Kanan: Sisa Cuti & Jml Telat */
+#thGridAdmin th.col-sum-start,
+#tbGridAdmin td.col-sum-start,
+#thGridStaf th.col-sum-start,
+#tbGridStaf td.col-sum-start {
+  border-left: 2px solid #cbd5e1 !important;
+}
+
+#thGridAdmin th.col-cuti,
+#thGridStaf th.col-cuti {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+}
+#tbGridAdmin td.col-cuti,
+#tbGridStaf td.col-cuti {
+  background: #fffbeb !important;
+}
+
+#thGridAdmin th.col-telat,
+#thGridStaf th.col-telat {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+}
+#tbGridAdmin td.col-telat,
+#tbGridStaf td.col-telat {
+  background: #fef2f2 !important;
+}
   </style>
 </head>
 <body>
