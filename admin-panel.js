@@ -1000,7 +1000,7 @@ async function muatLogErrorAdmin() {
       return;
     }
 
-    if (getRoleAdmin() === "supermaster") {
+      if (String(getRoleAdmin() || "").trim().toLowerCase() === "supermaster") {
       await rpcAdmin("mark_alerts_read");
       if ($("notifBellBeranda")) $("notifBellBeranda").style.display = "none";
     }
