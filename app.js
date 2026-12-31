@@ -685,7 +685,7 @@ async function kembaliKeMenuCabang() {
   if ($("stafDetailStage")) $("stafDetailStage").style.display = "none";
   if ($("stafMenuSelector")) { $("stafMenuSelector").classList.remove("hidden"); $("stafMenuSelector").style.display = ""; }
   if ($("btnCabangBerandaBawah")) $("btnCabangBerandaBawah").style.display = "inline-flex";
-  if ($("btnStafBack")) $("btnStafBack").style.display = "none";
+  if ($("btnStafBackBawah")) $("btnStafBackBawah").style.display = "none";
   sinkronkanTombolKeluarCabang(); syncMenuCabangIcons();
 }
 
@@ -718,7 +718,7 @@ async function tabStaf(t) {
   if ($("stafMenuSelector")) { $("stafMenuSelector").classList.add("hidden"); $("stafMenuSelector").style.display = "none"; }
   if ($("stafDetailStage")) $("stafDetailStage").style.display = "block";
   if ($("btnCabangBerandaBawah")) $("btnCabangBerandaBawah").style.display = "none";
-  if ($("btnStafBack")) $("btnStafBack").style.display = "inline-flex";
+  if ($("btnStafBackBawah")) $("btnStafBackBawah").style.display = "inline-flex";
   sinkronkanTombolKeluarCabang();
   ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k).classList.toggle("active", k===t); $("p-"+k).classList.toggle("active", k===t); });
   if (t === "Scan") {
@@ -1024,7 +1024,7 @@ function bindAllEvents() {
   on("btnBack", "click", () => keBeranda());
   on("btnCabangBeranda", "click", () => keBeranda());
   on("btnCabangBerandaBawah", "click", () => keBeranda());
-  on("btnStafBack", "click", () => kembaliKeMenuCabang());
+  on("btnStafBackBawah", "click", () => kembaliKeMenuCabang());
   on("st-Scan", "click", () => tabStaf("Scan"));
   on("st-Rekap", "click", () => tabStaf("Rekap"));
   on("st-Jadwal", "click", () => tabStaf("Jadwal"));
