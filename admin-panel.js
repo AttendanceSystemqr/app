@@ -127,10 +127,12 @@ async function muatDaftarWifiCabang() {
 
 async function simpanWifiBaru() {
   const bCode = $("tambahWifiCabang")?.value || "MMBC-BGR";
+  const bId = mapCabang[bCode]?.id || null;
   const nama = ($("wifiNama")?.value || "").trim();
   const ip = ($("wifiIp")?.value || "").trim();
   if (!nama || !ip) return setBox("tambahWifiMsg", "Nama Wi-Fi dan Nomor IP wajib diisi.", "err");
-  const r = await rpcAdmin("admin_upsert_office_network", { p_id: null, p_branch_code: bCode, p_wifi_name: nama, p_public_ip: ip, p_is_active: true });
+  if (!bId) return setBox("tambahWifiMsg", "ID cabang belum termuat. Klik Refresh terlebih dahulu.", "err");
+  const r = await rpcAdmin("admin_upsert_office_network", { p_id: null, p_branch_id: bId, p_wifi_name: nama, p_public_ip: ip, p_is_active: true });
   if (isAdminPanelError(r)) return setBox("tambahWifiMsg", r?.pesan || "Gagal menyimpan Wi-Fi.", "err");
   if ($("wifiNama")) $("wifiNama").value = "";
   if ($("wifiIp")) $("wifiIp").value = "";
@@ -144,13 +146,11 @@ async function pakaiIpSekarangUntukWifi(wifiId) {
   if (!ipPublik) return tampilkanInfo("IP publik saat ini belum terdeteksi.");
   const w = daftarWifi.find(x => String(x.id) === String(wifiId));
   if (!w) return tampilkanInfo("Data Wi-Fi tidak ditemukan.");
-  const bCode = kodeCabangDariId(w.branch_id) || "MMBC-BGR";
-  const r = await rpcAdmin("admin_upsert_office_network", { p_id: w.id, p_branch_code: bCode, p_wifi_name: w.wifi_name, p_public_ip: ipPublik, p_is_active: true });
+  const r = await rpcAdmin("admin_upsert_office_network", { p_id: w.id, p_branch_id: w.branch_id, p_wifi_name: w.wifi_name, p_public_ip: ipPublik, p_is_active: true });
   if (isAdminPanelError(r)) return setBox("wifiMsg", r?.pesan || "Gagal memperbarui IP Wi-Fi.", "err");
   setBox("wifiMsg", `IP "${w.wifi_name}" berhasil diperbarui ke ${ipPublik}.`, "ok");
   await muatDaftarWifiCabang();
 }
-
 async function hapusWifiItem(wifiId, wifiName) {
   if (!confirm(`Hapus Wi-Fi "${wifiName || wifiId}"?`)) return;
   const r = await rpcAdmin("admin_delete_office_network", { p_id: wifiId });
@@ -229,7 +229,7 @@ async function simpanBatchGrid(items) {
   if (!items.length || isSavingGrid) return;
   isSavingGrid = true;
   try {
-    const r = await rpcAdmin("admin_upsert_schedules", { p_branch_code: gridAdminCache.branch, p_rows: items });
+    const r = await rpcAdmin("admin_upsert_schedules", { p_items: items });
     if (isAdminPanelError(r)) return tampilkanInfo(r?.pesan || "Gagal menyimpan jadwal.");
     items.forEach(it => {
       const sid = normStaffId(it.staff_id);
@@ -321,7 +321,7 @@ async function muatLogHariIniDiJadwal() {
 async function muatRekapAdmin() {
   const bCode = $("fCabang")?.value || "MMBC-BGR", ym = $("fBulanSelect")?.value || BULAN_MULAI_DROPDOWN;
   if ($("rekapAdminMsg")) $("rekapAdminMsg").style.display = "none";
-  const r = await rpcAdmin("rpc_get_rekap_absensi", { p_branch_code: bCode, p_ym: ym });
+  const r = await rpcAdmin("rpc_get_rekap_absensi", { p_branch_code: bCode, p_bulan: ym });
   if (isAdminPanelError(r)) return setBox("rekapAdminMsg", r?.pesan || "Gagal memuat rekap absensi.", "err");
   const rows = Array.isArray(r) ? r : (Array.isArray(r?.rows) ? r.rows : []);
   const isSkj = isSkjCode(bCode), mapStaf = {};
@@ -391,7 +391,7 @@ async function simpanEditAbsenAdmin() {
   const r = await rpcAdmin("admin_edit_absen", {
     p_staff_code: editTarget.kode, p_attendance_date: editTarget.tgl,
     p_status_mode: $("editStatusPilihan")?.value || "tidak_terlambat",
-    p_note: ($("editKeterangan")?.value || "").trim(),
+    p_admin_note: ($("editKeterangan")?.value || "").trim(),
     p_break_minutes: Number($("editRehatMenit")?.value || 0)
   });
   if (isAdminPanelError(r)) return tampilkanInfo(r?.pesan || "Gagal menyimpan koreksi.");
@@ -399,11 +399,13 @@ async function simpanEditAbsenAdmin() {
 }
 async function hapusEditAbsenAdmin() {
   if (!editTarget) return;
-  const r = await rpcAdmin("admin_edit_absen", { p_staff_code: editTarget.kode, p_attendance_date: editTarget.tgl, p_status_mode: "asli", p_note: "", p_break_minutes: 0 });
+  const r = await rpcAdmin("admin_edit_absen", {
+    p_staff_code: editTarget.kode, p_attendance_date: editTarget.tgl,
+    p_status_mode: "asli", p_admin_note: "", p_break_minutes: 0
+  });
   if (isAdminPanelError(r)) return tampilkanInfo(r?.pesan || "Gagal mereset koreksi.");
   tutupEditAbsen(); await muatRekapAdmin();
 }
-
 function exportExcelRekapBulanan() {
   const { cabang: bc, ym, absenRows } = rekapBulanCache;
   if (!absenRows.length) return tampilkanInfo("Tidak ada data rekap untuk diexport.");
@@ -427,7 +429,7 @@ async function simpanKredensialCabang() {
   const bCode = $("aksesCabangSelect")?.value || "MMBC-BGR";
   const u = ($("aksesUserInput")?.value || "").trim(), p = $("aksesPassInput")?.value || "";
   if (!u) return setBox("aksesMsg", "Username wajib diisi.", "err");
-  const r = await rpcAdmin("simpan_user_app", { p_branch_code: bCode, p_username: u, p_password: p || null });
+  const r = await rpcAdmin("simpan_user_app", { p_username: u, p_password: p || null, p_role: "staff", p_branch_code: bCode });
   if (isAdminPanelError(r)) return setBox("aksesMsg", r?.pesan || "Gagal menyimpan kredensial.", "err");
   if ($("aksesPassInput")) $("aksesPassInput").value = "";
   setBox("aksesMsg", `Kredensial ${bCode} (${u}) berhasil diperbarui.`, "ok");
