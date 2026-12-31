@@ -32,23 +32,14 @@
       max-width:1200px;margin:20px auto;padding:0 20px 48px;min-height:100vh;
       background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;
     }
-    .card{
-      background:var(--card);padding:18px 20px;border-radius:12px;
-      box-shadow:0 1px 3px rgba(15,23,42,.04);margin-bottom:16px;border:1px solid var(--border);
-    }
-    .card-head{
-      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
-      gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border);
-    }
+    .card{background:var(--card);padding:18px 20px;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.04);margin-bottom:16px;border:1px solid var(--border)}
+    .card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border)}
     .card-head-nowrap{flex-wrap:nowrap;align-items:flex-start}
     .card-title{margin:0;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-0.01em}
     .card-desc{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
 
-    /* TOPBAR */
-    .topbar{
-      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
-      border-top:none;border-color:#0b80d4;background:#0b80d4;padding:16px 20px;
-    }
+    /* TOPBAR & NOTIF BELL */
+    .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;border-top:none;border-color:#0b80d4;background:#0b80d4;padding:16px 20px}
     body.theme-skj .topbar{background:#1e293b;border-color:#1e293b}
     .brand-left-col{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1 1 auto;min-width:0}
     .brand-hero{display:flex;align-items:center;gap:12px;min-width:0}
@@ -57,12 +48,11 @@
     .cuti-left-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .cuti-left-row .btn{min-height:32px;padding:6px 12px;font-size:12px;border-radius:8px;justify-content:center}
     .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;margin-right:0;align-self:center}
-    .topbar-actions .btn{
-      min-height:32px;padding:6px 12px;font-size:12px;border-radius:8px;justify-content:center;
-      background:#fff;color:#0b80d4;border-color:rgba(255,255,255,.9);font-weight:700;
-    }
+    .topbar-actions .btn{min-height:32px;padding:6px 12px;font-size:12px;border-radius:8px;justify-content:center;background:#fff;color:#0b80d4;border-color:rgba(255,255,255,.9);font-weight:700}
     .topbar-actions .btn:hover{background:#f1f5f9;color:#0369a1;border-color:#fff}
     body.theme-skj .topbar-actions .btn{color:#1e293b}
+    .notif-bell-wrap{position:relative;width:36px;height:36px;border-radius:50%;background:#e2e8f0;display:none;align-items:center;justify-content:center;margin-left:auto;pointer-events:none;user-select:none;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+    .notif-bell-badge{position:absolute;top:-4px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #0b80d4}
 
     /* LOGOS & BADGES */
     .logo-badge{width:44px;height:44px;border-radius:10px;background:#0f172a;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #1e293b}
@@ -124,11 +114,6 @@
     .admin-menu-icon{width:40px;height:40px;border-radius:9px;background:#f1f5f9;border:1px solid var(--border);color:#0f172a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .admin-menu-title{font-size:13.5px;font-weight:700;color:var(--ink)}
     .admin-menu-sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
-    .admin-active-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:12px}
-    .admin-active-info{flex:1 1 auto;min-width:0}
-    .admin-active-title{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
-    .admin-active-desc{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
-    .admin-top-back-btn{flex-shrink:0;padding:6px 12px;font-size:12px;font-weight:600;margin-left:auto}
     .admin-bottom-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .admin-bottom-nav .btn{justify-content:center;padding:9px 12px;font-size:12.5px}
     .qr-toolbar-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
@@ -145,7 +130,7 @@
     .kuas-label{font-size:11.5px;font-weight:700;color:#334155;margin-right:2px}
     .kuas-btn{padding:5px 11px;border-radius:999px;border:1px solid var(--border-strong);background:#fff;color:#334155;font-size:11.5px;font-weight:600;cursor:pointer;transition:.12s;line-height:1.2}
     .kuas-btn:hover{background:#f1f5f9;border-color:#94a3b8;color:var(--ink)}
-    .kuas-btn.kuas-normal,.kuas-btn.kuas-normal.active{border-radius:7px;padding:6px 12px;font-size:12px;font-weight:600;background:#fff;color:#1e293b;border-color:var(--border-strong);box-shadow:none}
+    .kuas-btn.kuas-normal,.kuas-btn.kuas-normal.active{border-radius:7px;padding:6px 12px;font-size:12px;font-weight:600;background:#fff;color:#1e293b;border-color:var(--border-strong)}
     .kuas-btn.kuas-normal:hover,.kuas-btn.kuas-normal.active:hover{background:#f1f5f9;border-color:#94a3b8}
     .kuas-btn.active:not(.kuas-normal){background:#e2e8f0;color:#0f172a;border-color:#64748b}
     .kuas-btn.k-off.active{background:#fee2e2;color:#991b1b;border-color:#f87171}
@@ -187,9 +172,6 @@
     .ket-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
     .ip-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f8fafc;border:1px solid var(--border);font-size:11.5px;font-weight:600;color:#334155}
     .ip-dot{width:7px;height:7px;border-radius:999px;background:#15803d}
-    .wifi-quick-row{display:flex;align-items:flex-end;justify-content:flex-end;gap:10px;margin-top:6px;flex-wrap:wrap}
-    .wifi-quick-field{flex:1 1 240px;min-width:0}
-    .wifi-quick-action{display:flex;align-items:center;justify-content:flex-end;margin-left:auto}
     .wifi-list-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
     .wifi-list-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto}
     .wifi-list-actions .btn{min-width:128px;justify-content:center;padding:6px 12px;font-size:12px}
@@ -207,17 +189,14 @@
     .staf-sys-sub{font-size:12.5px;font-weight:500;color:rgba(255,255,255,.88);line-height:1.25}
     .staf-title-inline{margin:2px 0 0;font-size:15px;font-weight:700;color:#fff;line-height:1.25}
     .staf-right-meta{display:none!important}
-    .staf-nav-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
-    .staf-nav-pair .btn{justify-content:center;padding:6px 11px;font-size:11.5px}
     .staf-marquee-bar{overflow:hidden;white-space:nowrap;margin:0 -20px 14px -20px;padding:8px 0;background:#eff6ff;border-bottom:1px solid #bfdbfe;font-size:12.5px;font-weight:500;color:#475569}
     .staf-marquee-track{display:inline-flex;gap:48px;width:max-content;animation:stafMarquee 26s linear infinite}
     .staf-marquee-bar:hover .staf-marquee-track{animation-play-state:paused}
     @keyframes stafMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-
     .staf-tabs-4{display:grid;grid-template-columns:1fr;gap:10px;margin:16px auto 0 auto;width:100%;max-width:420px}
     .staf-tabs-4 .btn{width:100%;justify-content:center;align-items:center;gap:8px;padding:12px 14px;border-radius:9px;font-weight:600;font-size:13px;text-align:center}
     .staf-menu-logo{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-    .staf-bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;margin:14px auto 0 auto}
+    .staf-bottom-actions{display:flex;gap:10px;justify-content:center;align-items:center;max-width:420px;margin:14px auto 0 auto}
     .staf-bottom-actions .btn{width:100%;justify-content:center;padding:10px 12px;font-size:12.5px}
     #st-Scan{background:#0b80d4;color:#fff;border-color:#0b80d4}
     #st-Scan:hover{background:#0369a1;border-color:#0369a1;color:#fff}
@@ -237,7 +216,7 @@
     body.theme-skj #kontenCabang .card-head{background:#fef9c3;border-bottom-color:#fde047;border-top-color:#1e293b}
     body.theme-skj #kontenCabang .card-head .card-title{color:#1e293b}
 
-    /* CAMERA, BOXES & FOOTER */
+    /* CAMERA, BOXES, TABLES & FOOTER */
     .site-footer{margin-top:24px;padding:16px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
     .staff-loc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;background:#f8fafc;border:1px solid var(--border)}
     .staff-loc-name{font-size:13.5px;font-weight:700;color:var(--ink)}
@@ -251,13 +230,7 @@
     .ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-border)}
     .err{background:var(--err-bg);color:var(--err-ink);border-color:var(--err-border)}
 
-    .tbl-wrap{
-      overflow-x:auto;overflow-y:auto;margin-top:6px;border-radius:8px;
-      border:1px solid var(--border);background:#fff;
-      -webkit-overflow-scrolling:touch;
-      scrollbar-width:auto;
-      scrollbar-color:#64748b #e2e8f0;
-    }
+    .tbl-wrap{overflow-x:auto;overflow-y:auto;margin-top:6px;border-radius:8px;border:1px solid var(--border);background:#fff;-webkit-overflow-scrolling:touch;scrollbar-width:auto;scrollbar-color:#64748b #e2e8f0}
     .tbl-wrap::-webkit-scrollbar{width:14px;height:14px}
     .tbl-wrap::-webkit-scrollbar-track{background:#e2e8f0;border-radius:8px}
     .tbl-wrap::-webkit-scrollbar-thumb{background:#64748b;border-radius:8px;border:2px solid #e2e8f0}
@@ -272,25 +245,21 @@
     tbody tr:nth-child(even){background-color:#f8fafc}
     thead th{background:#f8fafc;color:var(--ink);font-weight:700;border-top:1px solid var(--border);z-index:10}
     thead tr:nth-child(2) th{background:#f1f5f9;color:#334155;border-top:none;z-index:10}
-    .th-wknd{background:#f1f5f9!important;color:var(--ink)!important}
     .th-today{background:#eff6ff!important;color:#1e40af!important;border-left:1.5px solid #93c5fd!important;border-right:1.5px solid #93c5fd!important}
     th.wk-sep,td.wk-sep{border-left:1px solid var(--border-strong)!important}
     tbody tr.grp-sep th,tbody tr.grp-sep td{border-bottom:1px solid var(--border-strong)!important}
     .sticky-no{position:sticky;left:0;min-width:38px;max-width:38px;background-color:#fff;z-index:18;box-shadow:1px 0 0 var(--border)}
     tbody tr:nth-child(even) .sticky-no{background-color:#f8fafc}
     thead th.sticky-no{background:#f8fafc;color:var(--ink);z-index:28}
-    thead tr:nth-child(2) th.sticky-no{background:#f1f5f9;color:#334155;z-index:28}
     .sticky-n{position:sticky;left:38px;background-color:#fff;z-index:20;text-align:left;font-weight:600;box-shadow:2px 0 4px rgba(15,23,42,.06);min-width:130px;max-width:155px}
     tbody tr:nth-child(even) .sticky-n{background-color:#f8fafc}
     thead th.sticky-n{background:#f8fafc;color:var(--ink);z-index:30}
-    thead tr:nth-child(2) th.sticky-n{background:#f1f5f9;color:#334155;z-index:30}
     .sticky-n-text{display:inline-block;max-width:138px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 
     /* PILLS & COMPACT SCHEDULE */
     td.grid-cell-td{min-width:48px;padding:6px 5px}
     .pill{padding:2px 7px;border-radius:999px;font-weight:600;font-size:11px;background:#f8fafc;color:#475569;border:1px solid var(--border-strong);display:inline-block;line-height:1.35}
-    .pill.p-stat-abu,.pill.p-ket,.p-s,.p-priv,.p-on,.pill.p-m,.pill.p-s2{background:#f8fafc;color:#475569;border-color:var(--border-strong);font-weight:600;box-shadow:none}
-    .pill.p-ket-mono{background:#f8fafc;color:#475569;border-color:var(--border-strong);font-family:Consolas,Monaco,monospace;font-size:10.5px}
+    .pill.p-ket-mono{font-family:Consolas,Monaco,monospace;font-size:10.5px}
     .pill.p-l{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
     .pill.p-off{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
     .pill.p-cuti{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
@@ -301,6 +270,12 @@
     #tbGridAdmin td.td-today,#tbGridStaf td.td-today{background-color:#f8fafc!important;border-left:1.5px solid #93c5fd!important;border-right:1.5px solid #93c5fd!important}
     td.cell-no-scan{position:relative;outline:1.5px solid #ef4444!important;outline-offset:-2px;background-color:#fef2f2!important}
     td.cell-no-scan::after{content:"!";position:absolute;top:1px;right:2px;font-size:9px;font-weight:800;color:#b91c1c;line-height:1}
+    #thGridAdmin th.col-sum-start,#tbGridAdmin td.col-sum-start,#thGridStaf th.col-sum-start,#tbGridStaf td.col-sum-start{border-left:2px solid #94a3b8!important}
+    #thGridAdmin th.col-cuti,#thGridStaf th.col-cuti{background:#fef3c7!important;color:#1e293b!important}
+    #tbGridAdmin td.col-cuti,#tbGridStaf td.col-cuti{background:#fffbeb!important}
+    #thGridAdmin th.col-telat,#thGridStaf th.col-telat{background:#fee2e2!important;color:#1e293b!important}
+    #tbGridAdmin td.col-telat,#tbGridStaf td.col-telat{background:#fef2f2!important}
+    #tbGridAdmin td.col-cuti .pill,#tbGridAdmin td.col-telat .pill,#tbGridStaf td.col-cuti .pill,#tbGridStaf td.col-telat .pill{background:transparent!important;border-color:transparent!important;color:#0f172a!important;font-weight:700}
 
     .thumb-btn{padding:0;border:1px solid var(--border-strong);border-radius:7px;overflow:hidden;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;background:#0f172a;cursor:pointer}
     .thumb-btn:hover{border-color:#0f172a}
@@ -308,9 +283,24 @@
     .branch-search-box{margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#f8fafc}
     .jadwal-filter-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
     .jadwal-search-input{max-width:260px;margin:0;padding:6px 10px;font-size:12.5px}
+
+    /* ID CARD QR */
     .qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
     .qr-item{border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
     .qr-item canvas,.qr-item img{margin:4px auto;display:block}
+    .idcard-item{padding:0!important;gap:0!important;border-radius:14px!important;overflow:hidden;border:1.5px solid #cbd5e1!important;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.06);break-inside:avoid;page-break-inside:avoid}
+    .idcard-header{width:100%;padding:12px 10px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0b80d4;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .idcard-skj .idcard-header{background:linear-gradient(135deg,#0f172a 0%,#1e293b 65%,#facc15 100%);color:#fff}
+    .idcard-logo .mmbc-svg-wrap,.idcard-logo .skj-svg-wrap{width:34px!important;height:34px!important;border:1.5px solid #fff;box-shadow:none}
+    .idcard-brand{text-align:left;line-height:1.15}
+    .idcard-company{font-size:12.5px;font-weight:800;letter-spacing:.4px}
+    .idcard-sub{font-size:9px;font-weight:600;opacity:.9;letter-spacing:.8px;margin-top:2px}
+    .idcard-body{width:100%;padding:14px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+    .idcard-qr-wrap{padding:8px;background:#fff;border:1.5px dashed #cbd5e1;border-radius:10px}
+    .idcard-name{font-size:13.5px;font-weight:800;color:#0f172a;text-align:center;line-height:1.25}
+    .idcard-code{padding:3px 12px;border-radius:999px;font-family:Consolas,Monaco,monospace;font-size:11px;font-weight:700;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .idcard-skj .idcard-code{background:#fef9c3;border-color:#facc15;color:#1e293b}
+    .idcard-footer{width:100%;padding:7px 10px;font-size:9px;font-weight:600;color:#475569;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
     /* MODALS & AVATAR */
     .modal,.foto-modal,.sukses-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;align-items:center;justify-content:center;padding:16px}
@@ -323,9 +313,7 @@
     .foto-caption{color:#e2e8f0;font-size:12px;margin-top:10px;text-align:center}
     .sukses-card{background:#fff;border-radius:14px;padding:24px 20px;max-width:400px;width:100%;text-align:center;border:1px solid var(--border);box-shadow:0 16px 36px rgba(15,23,42,.16)}
     .anim-stage{width:132px;height:132px;border-radius:20px;overflow:hidden;padding:0;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:#f8fafc}
-    .anim-stage.masuk-stage{background:#f8fafc;border-color:var(--border)}
     .anim-stage.pulang-stage{width:190px;height:248px;background:#f0fdf4;border-color:#bbf7d0}
-    .anim-stage svg{width:96px;height:96px;display:block}
     @keyframes avatarPopIn{0%{transform:scale(.55) translateY(10px);opacity:0}65%{transform:scale(1.06) translateY(-2px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}
     @keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
     .sukses-avatar-img{width:100%;height:100%;object-fit:cover;display:block;animation:avatarPopIn .45s cubic-bezier(.22,1,.36,1) both,avatarFloat 2.8s ease-in-out .5s infinite}
@@ -356,10 +344,10 @@
       .brand-title{font-size:16px}.brand-sub{font-size:11.5px}
       .cuti-left-row{flex:0 0 auto;min-width:0;display:flex;gap:8px;margin-top:2px}
       .cuti-left-row:empty{display:none!important}
-      .topbar-actions{flex:0 0 auto;min-width:0;margin-left:0!important;margin-right:auto!important;justify-content:flex-start!important;display:flex;gap:8px;margin-top:2px}
+      .topbar-actions{width:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px;margin-top:2px}
+      .notif-bell-wrap,#notifBellBeranda{margin-left:auto!important;margin-right:0!important}
       .cuti-left-row .btn,.topbar-actions .btn{width:auto;min-height:36px;padding:8px 14px;font-size:12px;justify-content:center}
-      .grid-3,.admin-menu-grid{grid-template-columns:1fr}
-      .staf-right-meta{display:none!important}
+      .grid-3,.admin-menu-grid,.wifi-add-grid{grid-template-columns:1fr}
       .staf-header-card{padding:0 12px 14px;overflow:hidden}
       .staf-compact-top{margin:0 -12px 12px -12px;padding:18px 12px 15px}
       .staf-marquee-bar{margin:0 -12px 12px -12px;font-size:12px}
@@ -371,218 +359,21 @@
       .staf-bottom-actions .btn{width:100%;justify-content:center;padding:9px 10px;font-size:12px}
       .qr-toolbar-row{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;margin-left:0}
       .qr-toolbar-row select{width:100%!important;min-width:0}
-      .jadwal-toolbar-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-      .jadwal-toolbar-row select,.jadwal-toolbar-row .btn{width:100%!important;min-width:0}
+      .jadwal-toolbar-row,.rekap-inline-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+      .jadwal-toolbar-row select,.jadwal-toolbar-row .btn,.rekap-inline-controls select,.rekap-inline-controls input,.rekap-inline-controls .btn{width:100%!important;min-width:0;justify-content:center;padding:8px!important;font-size:12px!important}
       .jadwal-toolbar-row .btn-default-full{grid-column:1 / -1}
-      .wifi-add-grid{grid-template-columns:1fr}
-      .wifi-quick-row{flex-direction:column;align-items:stretch;gap:8px}
-      .wifi-quick-field{flex:none;width:100%}
-      .wifi-quick-action{width:100%;margin-left:0}
-      .wifi-quick-action .btn,.wifi-add-actions .btn,.wifi-list-actions .btn{width:100%;justify-content:center}
+      .wifi-add-actions .btn,.wifi-list-actions .btn{width:100%;justify-content:center}
       .wifi-list-actions{align-items:stretch;width:100%;margin-left:0}
-      .rekap-inline-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
-      .rekap-inline-controls select,.rekap-inline-controls input,.rekap-inline-controls .btn{width:100%!important;justify-content:center;padding:8px!important;font-size:12px!important}
       .btn-log-edit-kuas{margin-left:0}
     }
-    @media print{.no-print,.topbar,.subbar,.site-footer{display:none!important}.qr-grid{grid-template-columns:repeat(4,1fr)}}
-    /* Kolom Ringkasan Kanan: Sisa Cuti & Jml Telat */
-#thGridAdmin th.col-sum-start,
-#tbGridAdmin td.col-sum-start,
-#thGridStaf th.col-sum-start,
-#tbGridStaf td.col-sum-start {
-  border-left: 2px solid #94a3b8 !important;
-}
-
-#thGridAdmin th.col-cuti,
-#thGridStaf th.col-cuti {
-  background: #fef3c7 !important;
-  color: #1e293b !important;
-}
-#tbGridAdmin td.col-cuti,
-#tbGridStaf td.col-cuti {
-  background: #fffbeb !important;
-}
-
-#thGridAdmin th.col-telat,
-#thGridStaf th.col-telat {
-  background: #fee2e2 !important;
-  color: #1e293b !important;
-}
-#tbGridAdmin td.col-telat,
-#tbGridStaf td.col-telat {
-  background: #fef2f2 !important;
-}
-
-#tbGridAdmin td.col-cuti .pill,
-#tbGridAdmin td.col-telat .pill,
-#tbGridStaf td.col-cuti .pill,
-#tbGridStaf td.col-telat .pill {
-  background: transparent !important;
-  border-color: transparent !important;
-  color: #0f172a !important;
-  font-weight: 700;
-}
-    /* ===== DESAIN ID CARD QR ===== */
-.idcard-item {
-  padding: 0 !important;
-  gap: 0 !important;
-  border-radius: 14px !important;
-  overflow: hidden;
-  border: 1.5px solid #cbd5e1 !important;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-.idcard-header {
-  width: 100%;
-  padding: 12px 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #0b80d4;
-  color: #ffffff;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
-.idcard-skj .idcard-header {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #facc15 100%);
-  color: #ffffff;
-}
-.idcard-logo .mmbc-svg-wrap,
-.idcard-logo .skj-svg-wrap {
-  width: 34px !important;
-  height: 34px !important;
-  border: 1.5px solid #ffffff;
-  box-shadow: none;
-}
-.idcard-brand {
-  text-align: left;
-  line-height: 1.15;
-}
-.idcard-company {
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-}
-.idcard-sub {
-  font-size: 9px;
-  font-weight: 600;
-  opacity: 0.9;
-  letter-spacing: 0.8px;
-  margin-top: 2px;
-}
-.idcard-body {
-  width: 100%;
-  padding: 14px 12px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-.idcard-qr-wrap {
-  padding: 8px;
-  background: #ffffff;
-  border: 1.5px dashed #cbd5e1;
-  border-radius: 10px;
-}
-.idcard-name {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #0f172a;
-  text-align: center;
-  line-height: 1.25;
-}
-.idcard-code {
-  padding: 3px 12px;
-  border-radius: 999px;
-  font-family: Consolas, Monaco, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  background: #f1f5f9;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
-.idcard-skj .idcard-code {
-  background: #fef9c3;
-  border-color: #facc15;
-  color: #1e293b;
-}
-.idcard-footer {
-  width: 100%;
-  padding: 7px 10px;
-  font-size: 9px;
-  font-weight: 600;
-  color: #475569;
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  text-align: center;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
-
-@media print {
-  @page { size: A4 portrait; margin: 10mm; }
-  body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
-  .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
-  #qrInfo, .admin-bottom-nav, .no-print { display: none !important; }
-  .qr-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 12px !important;
-  }
-  .idcard-item {
-    box-shadow: none !important;
-    border: 1.5px solid #94a3b8 !important;
-  }
-}
-    .notif-bell-wrap {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  display: none; /* default tersembunyi kalau 0 */
-  align-items: center;
-  justify-content: center;
-  margin-left: auto; /* dorong ke pojok kanan */
-  pointer-events: none; /* tidak bisa diklik */
-  user-select: none;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, .18);
-}
-.notif-bell-badge {
-  position: absolute;
-  top: -4px;
-  right: -5px;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #dc2626;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #0b80d4;
-}
-    @media (max-width: 640px) {
-  .topbar-actions {
-    width: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-  }
-  .notif-bell-wrap,
-  #notifBellBeranda {
-    margin-left: auto !important;
-    margin-right: 0 !important;
-  }
-}
+    @media print{
+      @page{size:A4 portrait;margin:10mm}
+      body{background:#fff!important;padding:0!important;margin:0!important}
+      .card{border:none!important;box-shadow:none!important;padding:0!important}
+      .no-print,.topbar,.site-footer,#qrInfo,.admin-bottom-nav{display:none!important}
+      .qr-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:12px!important}
+      .idcard-item{box-shadow:none!important;border:1.5px solid #94a3b8!important}
+    }
   </style>
 </head>
 <body>
@@ -624,11 +415,11 @@
         <span>Beranda</span>
       </button>
       <div id="notifBellBeranda" class="notif-bell-wrap" aria-hidden="true">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="#0f172a">
-    <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm6.36-6V11a6.36 6.36 0 0 0-4.86-6.18V4a1.5 1.5 0 0 0-3 0v.82A6.36 6.36 0 0 0 5.64 11v5L4 17.64V19h16v-1.36L18.36 16z"/>
-  </svg>
-  <span id="notifBellCount" class="notif-bell-badge">0</span>
-</div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#0f172a">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm6.36-6V11a6.36 6.36 0 0 0-4.86-6.18V4a1.5 1.5 0 0 0-3 0v.82A6.36 6.36 0 0 0 5.64 11v5L4 17.64V19h16v-1.36L18.36 16z"/>
+        </svg>
+        <span id="notifBellCount" class="notif-bell-badge">0</span>
+      </div>
     </div>
   </div>
 
@@ -673,18 +464,6 @@
           <div class="staf-sys-sub">Scan QR &amp; Selfie</div>
           <h2 id="judulCabang" class="staf-title-inline">Absensi MMBC BOGOR</h2>
         </div>
-        <div class="staf-right-meta">
-          <div class="staf-nav-pair">
-            <button id="btnCabangBeranda" type="button" class="btn btn-xs">
-              <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-              <span>Beranda</span>
-            </button>
-            <button type="button" class="btn btn-xs" data-action="kunci-cabang">
-              <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              <span>Keluar</span>
-            </button>
-          </div>
-        </div>
       </div>
 
       <div class="staf-marquee-bar" aria-label="Pengumuman berjalan">
@@ -726,7 +505,7 @@
               <div class="flex-row">
                 <button id="btnBukaKamera" class="btn">Buka Kamera</button>
                 <button id="btnTutupKamera" class="btn" disabled>Matikan Kamera</button>
-                 <button id="btnStafBack" type="button" class="btn btn-xs" style="display:none">Kembali</button>
+                <button id="btnStafBack" type="button" class="btn btn-xs" style="display:none">Kembali</button>
               </div>
             </div>
             <div id="qrReader"></div>
@@ -796,14 +575,16 @@
         </div>
       </div>
     </div>
-   <div class="staf-bottom-actions" style="display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px">
-  <button id="btnCabangBerandaBawah" type="button" class="btn">Beranda</button>
-  <button type="button" class="btn" data-action="kunci-cabang">
-    <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-    <span>Keluar</span>
-  </button>
-</div>
+
+    <div class="staf-bottom-actions">
+      <button id="btnCabangBerandaBawah" type="button" class="btn">Beranda</button>
+      <button type="button" class="btn" data-action="kunci-cabang">
+        <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Keluar</span>
+      </button>
+    </div>
   </div>
+
   <div id="modalSuksesAbsen" class="sukses-modal">
     <div class="sukses-card">
       <div class="capsup" id="suksesCabangLabel">Absensi Berhasil</div>
@@ -820,17 +601,10 @@
   <div id="scrAdmin" class="screen">
     <div id="adminMenuHub" class="card">
       <div class="card-head card-head-nowrap">
-        <div style="display:flex; align-items:center; gap:12px;">
-  <img
-    id="admAvatar"
-    src="Rifai.jpeg"
-    alt="Profil Admin"
-    style="width:42px; height:42px; border-radius:50%; object-fit:cover; object-position:center top; border:2px solid #e2e8f0; background:#f1f5f9;"
-  />
-  <div>
-    <h2 style="margin:0; font-size:1.15rem; font-weight:700; color:#0f172a;">Dashboard</h2>
-  </div>
-</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <img id="admAvatar" src="Rifai.jpeg" alt="Profil Admin" style="width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:center top;border:2px solid #e2e8f0;background:#f1f5f9" />
+          <h2 style="margin:0;font-size:1.15rem;font-weight:700;color:#0f172a">Dashboard</h2>
+        </div>
         <div class="flex-row" style="margin-left:auto;flex-shrink:0">
           <button type="button" class="btn btn-xs" data-action="ke-beranda">
             <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
@@ -845,7 +619,7 @@
         </button>
         <button id="admCard-Jadwal" type="button" class="admin-menu-card">
           <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-          <div><div class="admin-menu-title">Jadwal Kerja</div><div class="admin-menu-sub">Jadwal Staff, Sisa Cuti, jumlah Telat & Uang makan</div></div>
+          <div><div class="admin-menu-title">Jadwal Kerja</div><div class="admin-menu-sub">Jadwal Staff, Sisa Cuti, jumlah Telat &amp; Uang makan</div></div>
         </button>
         <button id="admCard-Rekap" type="button" class="admin-menu-card">
           <div class="admin-menu-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
@@ -877,7 +651,6 @@
     </div>
 
     <div id="adminDetailStage" style="display:none">
-    
       <div id="a-Jaringan" class="panel">
         <div class="card">
           <div class="card-head wifi-list-head">
@@ -938,27 +711,17 @@
           </div>
           <div id="wrapGridAdmin" class="tbl-wrap tbl-scroll-y" style="max-height:460px"><table><thead id="thGridAdmin"></thead><tbody id="tbGridAdmin"></tbody></table></div>
         </div>
-
-        <div class="card" style="padding:12px 16px">
-          <div id="kuasToolbar" class="kuas-bar" style="margin-bottom:0"></div>
-        </div>
-
+        <div class="card" style="padding:12px 16px"><div id="kuasToolbar" class="kuas-bar" style="margin-bottom:0"></div></div>
         <div class="card">
           <div class="card-head card-head-nowrap">
-            <div>
-              <h3 class="card-title">Log Absensi Hari Ini</h3>
-              <div class="card-desc" id="lblTglLogGrid">-</div>
-            </div>
+            <div><h3 class="card-title">Log Absensi Hari Ini</h3><div class="card-desc" id="lblTglLogGrid">-</div></div>
             <button type="button" class="btn btn-xs" style="margin-left:auto" data-action="refresh-log-grid-admin">
               <svg class="ui-icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
               <span>Refresh</span>
             </button>
           </div>
           <div class="tbl-wrap tbl-scroll-y" style="max-height:320px">
-            <table>
-              <thead><tr><th class="sticky-no">No</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th></tr></thead>
-              <tbody id="tbLogHariIniGrid"></tbody>
-            </table>
+            <table><thead><tr><th class="sticky-no">No</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Lokasi</th></tr></thead><tbody id="tbLogHariIniGrid"></tbody></table>
           </div>
         </div>
       </div>
@@ -966,16 +729,12 @@
       <div id="a-Rekap" class="panel">
         <div class="card">
           <div class="card-head">
-          <div class="rekap-inline-controls">
-            <select id="fCabang" aria-label="Pilih Cabang">
-              <option value="MMBC-BGR">MMBC Bogor</option>
-              <option value="MMBC-PDG">MMBC Padang</option>
-              <option value="SKJ">SKJ</option>
-            </select>
-            <select id="fBulanSelect" aria-label="Pilih Bulan dan Tahun"></select>
+            <div class="rekap-inline-controls">
+              <select id="fCabang" aria-label="Pilih Cabang"><option value="MMBC-BGR">MMBC Bogor</option><option value="MMBC-PDG">MMBC Padang</option><option value="SKJ">SKJ</option></select>
+              <select id="fBulanSelect" aria-label="Pilih Bulan dan Tahun"></select>
+            </div>
           </div>
-        </div> 
-        <div class="branch-search-box">
+          <div class="branch-search-box">
             <div class="rekap-search-row">
               <input id="cariRekapInput" type="text" placeholder="Cari nama staf..." />
               <button class="btn btn-xs" data-action="export-excel">Export Excel</button>
@@ -1019,10 +778,7 @@
       <div id="a-Storage" class="panel">
         <div class="card">
           <div class="card-head card-head-nowrap">
-            <div>
-              <h3 class="card-title">Status &amp; Alarm Storage Supabase</h3>
-              <div class="card-desc">Pantau sisa kuota penyimpanan foto selfie (1 GB) dan database (500 MB).</div>
-            </div>
+            <div><h3 class="card-title">Status &amp; Alarm Storage Supabase</h3><div class="card-desc">Pantau sisa kuota penyimpanan foto selfie (1 GB) dan database (500 MB).</div></div>
             <button type="button" class="btn btn-xs" style="margin-left:auto" data-action="refresh-storage">
               <svg class="ui-icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
               <span>Refresh</span>
@@ -1032,13 +788,11 @@
           <div id="storageCardsWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px"></div>
         </div>
       </div>
+
       <div id="a-LogError" class="panel">
         <div class="card">
           <div class="card-head card-head-nowrap">
-            <div>
-              <h3 class="card-title">Log Error &amp; Alert Sistem</h3>
-              <div class="card-desc">Pantau gagal login, gagal absen, IP tidak sesuai, &amp; edit jadwal.</div>
-            </div>
+            <div><h3 class="card-title">Log Error &amp; Alert Sistem</h3><div class="card-desc">Pantau gagal login, gagal absen, IP tidak sesuai, &amp; edit jadwal.</div></div>
             <div class="flex-row" style="margin-left:auto;gap:6px;flex-wrap:wrap">
               <select id="filterTipeLogError" style="width:auto;margin:0;padding:6px 9px;font-size:12.5px">
                 <option value="">Semua Event</option>
@@ -1056,34 +810,17 @@
           </div>
           <div class="tbl-wrap tbl-scroll-y" style="max-height:460px">
             <table>
-              <thead>
-                <tr>
-                  <th class="sticky-no">No</th>
-                  <th>Waktu (WIB)</th>
-                  <th>Tipe</th>
-                  <th>Cabang</th>
-                  <th>User / Staf</th>
-                  <th>Judul</th>
-                  <th>Detail</th>
-                </tr>
-              </thead>
-              <tbody id="tbLogErrorAdmin">
-                <tr><td colspan="7"><span class="pill p-s">Belum dimuat.</span></td></tr>
-              </tbody>
+              <thead><tr><th class="sticky-no">No</th><th>Waktu (WIB)</th><th>Tipe</th><th>Cabang</th><th>User / Staf</th><th>Judul</th><th>Detail</th></tr></thead>
+              <tbody id="tbLogErrorAdmin"><tr><td colspan="7"><span class="pill p-s">Belum dimuat.</span></td></tr></tbody>
             </table>
           </div>
         </div>
       </div>
+
       <div class="card" style="padding:12px 16px">
         <div class="admin-bottom-nav">
-          <button type="button" class="btn" data-action="ke-menu-admin">
-            <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            <span>Kembali</span>
-          </button>
-          <button type="button" class="btn" data-action="keluar-admin">
-            <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span>Keluar Admin</span>
-          </button>
+          <button type="button" class="btn" data-action="ke-menu-admin"><svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Kembali</span></button>
+          <button type="button" class="btn" data-action="keluar-admin"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Keluar Admin</span></button>
         </div>
       </div>
     </div>
@@ -1109,7 +846,7 @@
     </div>
   </div>
 
-<div id="modalCabangLogin" class="modal">
+  <div id="modalCabangLogin" class="modal">
     <div class="modal-box">
       <div id="cabLoginLogoWrap" style="margin-bottom:8px"></div>
       <h3 id="judulLoginCabang" style="margin:2px 0 6px">Login</h3>
@@ -1172,14 +909,13 @@
     <div class="modal-box" style="max-width:480px">
       <div class="capsup">Riwayat Sesi</div>
       <h3 style="margin:2px 0 8px">Log Perubahan Jadwal</h3>
-      <div id="isiModalLogEdit" style="max-height:320px;overflow-y:auto;font-size:12px;color:#334155;line-height:1.5;border:1px solid var(--border);border-radius:8px;padding:10px;background:#f8fafc">
-        Belum ada perubahan tercatat pada sesi ini.
-      </div>
+      <div id="isiModalLogEdit" style="max-height:320px;overflow-y:auto;font-size:12px;color:#334155;line-height:1.5;border:1px solid var(--border);border-radius:8px;padding:10px;background:#f8fafc">Belum ada perubahan tercatat pada sesi ini.</div>
       <div class="flex-row" style="margin-top:12px;justify-content:flex-end">
         <button type="button" class="btn full" data-action="tutup-log-edit">Tutup</button>
       </div>
     </div>
   </div>
+
   <script src="./app.js"></script>
   <script src="./admin-panel.js"></script>
 </body>
