@@ -887,8 +887,8 @@ async function kembaliKeMenuCabang() {
     $("stafMenuSelector").classList.remove("hidden");
     $("stafMenuSelector").style.display = "";
   }
-  if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "inline-flex";
-  if ($("btnStafBack")) $("btnStafBack").style.display = "none";
+  if ($("btnCabangBerandaBawah")) $("btnCabangBerandaBawah").style.display = "inline-flex";
+  if ($("btnStafBackBawah")) $("btnStafBackBawah").style.display = "none";
   sinkronkanTombolBawahCabang(false);
   sinkronkanTombolKeluarCabang();
   syncMenuCabangIcons();
@@ -929,8 +929,8 @@ async function tabStaf(t) {
     $("stafMenuSelector").style.display = "none";
   }
   if ($("stafDetailStage")) $("stafDetailStage").style.display = "block";
-  if ($("btnCabangBeranda")) $("btnCabangBeranda").style.display = "none";
-  if ($("btnStafBack")) $("btnStafBack").style.display = "inline-flex";
+  if ($("btnCabangBerandaBawah")) $("btnCabangBerandaBawah").style.display = "none";
+  if ($("btnStafBackBawah")) $("btnStafBackBawah").style.display = "inline-flex";
   sinkronkanTombolBawahCabang(true);
   sinkronkanTombolKeluarCabang();
   ["Scan","Rekap","Jadwal","Cuti"].forEach(k => { $("st-"+k).classList.toggle("active", k===t); $("p-"+k).classList.toggle("active", k===t); });
