@@ -105,7 +105,8 @@ async function loginAdmin() {
     p_username: u,
     p_password: p,
     p_scope: "admin",
-    p_branch_code: null
+    p_branch_code: null,
+    p_client_ip: (typeof ipPublik !== "undefined" && ipPublik) ? ipPublik : ""
   });
   if (data?.ok) {
     isAdmin = true;
@@ -115,11 +116,10 @@ async function loginAdmin() {
     terapkanHakAksesUiAdmin();
     kembaliKeMenuAdmin();
   } else {
-  e.style.display = "block";
-  e.textContent = data?.pesan || "Username atau password admin salah.";
+    e.style.display = "block";
+    e.textContent = data?.pesan || "Username atau password admin salah.";
+  }
 }
-}
-
 function kembaliKeMenuAdmin() {
   $("adminMenuHub").style.display = "block";
   $("adminDetailStage").style.display = "none";
