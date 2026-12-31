@@ -475,37 +475,51 @@ async function muatStatusStorage() {
 }
 
 async function muatLogErrorAdmin() {
-  const tb = $("tbLogErrorAdmin"), tipe = $("filterTipeLogError")?.value || "";
+  const tb = $("tbLogErrorAdmin");
   if (!tb) return;
-  tb.innerHTML = `<tr><td colspan="7"><span class="pill">Memuat log error...</span></td></tr>`;
+  const filterTipe = $("filterTipeLogError")?.value || "";
+  tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Memuat log error &amp; alert...</span></td></tr>`;
 
-  const r = await rpcAdmin("admin_get_system_alerts", { p_event_type: tipe || null, p_limit: 100 });
-  if (isAdminPanelError(r)) {
-    tb.innerHTML = `<tr><td colspan="7"><span class="pill">${escAttr(r?.pesan || "Gagal memuat log error.")}</span></td></tr>`;
-    return;
-  }
+  try {
+    const res = await rpcAdmin("admin_get_system_alerts", {
+      p_event_type: filterTipe || null,
+      p_limit: 100
+    });
+    if (!res || res.ok === false) {
+      tb.innerHTML = `<tr><td colspan="7"><span class="pill p-off">${escAttr(res?.pesan || "Gagal memuat log error.")}</span></td></tr>`;
+      return;
+    }
 
-  // Ambil array dari berbagai kemungkinan format balikan RPC Supabase
-  const rows = Array.isArray(r) ? r
-    : Array.isArray(r?.rows) ? r.rows
-    : Array.isArray(r?.data) ? r.data
-    : Array.isArray(r?.alerts) ? r.alerts
-    : [];
-
-  tb.innerHTML = rows.map((x, i) => `<tr>
-    <td class="sticky-no">${i + 1}</td>
-    <td>${escAttr(x.created_at ? new Date(x.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) : "-")}</td>
-    <td><span class="pill p-off">${escAttr(x.event_type || "-")}</span></td>
-    <td>${escAttr(x.branch_code || "-")}</td>
-    <td>${escAttr(x.staff_name || "-")}</td>
-    <td style="text-align:left;font-weight:600">${escAttr(x.title || "-")}</td>
-    <td style="text-align:left">${escAttr(x.message || "-")}</td>
-  </tr>`).join("") || `<tr><td colspan="7"><span class="pill">Belum ada log error/alert.</span></td></tr>`;
-
-  // Tandai sudah dibaca di server & langsung sembunyikan lonceng
-  const m = await rpcAdmin("mark_alerts_read", {});
-  if (!isAdminPanelError(m)) {
+      if (String(getRoleAdmin() || "").trim().toLowerCase() === "supermaster") {
+  try {
+    await api("rpc/mark_alerts_read", { method: "POST", body: "{}" });
     if ($("notifBellBeranda")) $("notifBellBeranda").style.display = "none";
-    if ($("notifBellCount")) $("notifBellCount").textContent = "0";
+  } catch (e) {
+    console.error("Gagal mark_alerts_read:", e);
+  }
+}
+    const rows = Array.isArray(res.data) ? res.data : [];
+    if (!rows.length) {
+      tb.innerHTML = `<tr><td colspan="7"><span class="pill p-s">Belum ada log error/alert tercatat.</span></td></tr>`;
+      return;
+    }
+
+    tb.innerHTML = rows.map((row, idx) => {
+      const waktu = row.created_at
+        ? new Date(row.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })
+        : "-";
+      const sevCls = row.severity === "urgent" ? "p-alfa" : row.severity === "warning" ? "p-off" : "p-ket";
+      return `<tr>
+        <td class="sticky-no">${idx + 1}</td>
+        <td><span class="pill p-ket-mono">${escAttr(waktu)}</span></td>
+        <td><span class="pill ${sevCls}">${escAttr(row.event_type || "-")}</span></td>
+        <td><span class="pill p-ket">${escAttr(row.branch_code || "-")}</span></td>
+        <td style="text-align:left;font-weight:600">${escAttr(row.staff_name || "-")}</td>
+        <td style="text-align:left;font-weight:600">${escAttr(row.title || "-")}</td>
+        <td style="text-align:left;white-space:normal;min-width:220px;max-width:340px">${escAttr(row.message || "-")}</td>
+      </tr>`;
+    }).join("");
+  } catch {
+    tb.innerHTML = `<tr><td colspan="7"><span class="pill p-off">Kesalahan jaringan saat memuat log.</span></td></tr>`;
   }
 }
