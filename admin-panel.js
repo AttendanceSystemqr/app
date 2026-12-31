@@ -101,13 +101,26 @@ async function loginAdmin() {
     e.textContent = "Username dan password wajib diisi.";
     return;
   }
+  let clientIp = (typeof ipPublik !== "undefined" && ipPublik) ? ipPublik : "";
+  if (!clientIp) {
+    try {
+      const resIp = await fetch("https://api.ipify.org?format=json");
+      const jsonIp = await resIp.json();
+      clientIp = jsonIp?.ip || "";
+      if (typeof ipPublik !== "undefined" && clientIp) ipPublik = clientIp;
+    } catch (_) {
+      clientIp = "";
+    }
+  }
+
   const data = await panggilRpcPublik("verifikasi_login_app", {
     p_username: u,
     p_password: p,
     p_scope: "admin",
     p_branch_code: null,
-    p_client_ip: (typeof ipPublik !== "undefined" && ipPublik) ? ipPublik : ""
+    p_client_ip: clientIp
   });
+
   if (data?.ok) {
     isAdmin = true;
     simpanSesiAdminMemori(data.username || u, p, data.role || "admin", data.branch_code || "");
