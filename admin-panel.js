@@ -478,34 +478,34 @@ async function muatLogErrorAdmin() {
   const tb = $("tbLogErrorAdmin"), tipe = $("filterTipeLogError")?.value || "";
   if (!tb) return;
   tb.innerHTML = `<tr><td colspan="7"><span class="pill">Memuat log error...</span></td></tr>`;
+
   const r = await rpcAdmin("admin_get_system_alerts", { p_event_type: tipe || null, p_limit: 100 });
   if (isAdminPanelError(r)) {
     tb.innerHTML = `<tr><td colspan="7"><span class="pill">${escAttr(r?.pesan || "Gagal memuat log error.")}</span></td></tr>`;
     return;
   }
-  const rows = Array.isArray(r) ? r : (Array.isArray(r?.rows) ? r.rows : []);
-  tb.innerHTML = rows.map((x, i) => `<tr><td class="sticky-no">${i + 1}</td><td>${escAttr(x.created_at ? new Date(x.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) : "-")}</td><td><span class="pill p-off">${escAttr(x.event_type || "-")}</span></td><td>${escAttr(x.branch_code || "-")}</td><td>${escAttr(x.staff_name || "-")}</td><td style="text-align:left;font-weight:600">${escAttr(x.title || "-")}</td><td style="text-align:left">${escAttr(x.message || "-")}</td></tr>`).join("")
-    || `<tr><td colspan="7"><span class="pill">Belum ada log error/alert.</span></td></tr>`;
-  rpcAdmin("mark_alerts_read", {}).catch(() => {});
+
+  // Ambil array dari berbagai kemungkinan format balikan RPC Supabase
+  const rows = Array.isArray(r) ? r
+    : Array.isArray(r?.rows) ? r.rows
+    : Array.isArray(r?.data) ? r.data
+    : Array.isArray(r?.alerts) ? r.alerts
+    : [];
+
+  tb.innerHTML = rows.map((x, i) => `<tr>
+    <td class="sticky-no">${i + 1}</td>
+    <td>${escAttr(x.created_at ? new Date(x.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) : "-")}</td>
+    <td><span class="pill p-off">${escAttr(x.event_type || "-")}</span></td>
+    <td>${escAttr(x.branch_code || "-")}</td>
+    <td>${escAttr(x.staff_name || "-")}</td>
+    <td style="text-align:left;font-weight:600">${escAttr(x.title || "-")}</td>
+    <td style="text-align:left">${escAttr(x.message || "-")}</td>
+  </tr>`).join("") || `<tr><td colspan="7"><span class="pill">Belum ada log error/alert.</span></td></tr>`;
+
+  // Tandai sudah dibaca di server & langsung sembunyikan lonceng
+  const m = await rpcAdmin("mark_alerts_read", {});
+  if (!isAdminPanelError(m)) {
+    if ($("notifBellBeranda")) $("notifBellBeranda").style.display = "none";
+    if ($("notifBellCount")) $("notifBellCount").textContent = "0";
+  }
 }
-
-/* === INIT & FORM GUARDS === */
-document.addEventListener("DOMContentLoaded", () => {
-  $("admCard-LogError")?.addEventListener("click", () => bukaMenuAdmin("LogError"));
-  $("btnRefreshLogError")?.addEventListener("click", () => muatLogErrorAdmin());
-  $("filterTipeLogError")?.addEventListener("change", () => muatLogErrorAdmin());
-
-  let submittingAdmin = false, submittingCabang = false;
-  $("formLoginAdmin")?.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (submittingAdmin) return;
-    submittingAdmin = true;
-    try { await loginAdmin(); } finally { submittingAdmin = false; }
-  });
-  $("formLoginCabang")?.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (submittingCabang) return;
-    submittingCabang = true;
-    try { await submitLoginCabang(); } finally { submittingCabang = false; }
-  });
-});
