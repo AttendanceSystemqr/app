@@ -141,6 +141,11 @@ function kembaliKeMenuAdmin() {
   });
 }
 
+function getBulanBerjalan() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
 async function bukaMenuAdmin(menuKey) {
   if (!bolehAksesMenuAdmin(menuKey)) {
     kirimSystemAlert({
@@ -164,6 +169,8 @@ async function bukaMenuAdmin(menuKey) {
   if ($("adminMenuBannerTitle")) $("adminMenuBannerTitle").textContent = meta.title;
   if ($("adminMenuBannerDesc")) $("adminMenuBannerDesc").textContent = meta.desc;
 
+  const blnSekarang = getBulanBerjalan();
+
   if (menuKey === "Jaringan") {
     await Promise.all([muatCabang(), muatDaftarWifiCabang(), refreshIpTerdeteksi()]);
   } else if (menuKey === "Jadwal") {
@@ -171,11 +178,19 @@ async function bukaMenuAdmin(menuKey) {
       $("gridCabang").value = "SKJ";
       $("gridCabang").disabled = true;
     }
+    const selBlnJadwal = $("blnAdminSelect");
+    if (selBlnJadwal && [...selBlnJadwal.options].some(opt => opt.value === blnSekarang)) {
+      selBlnJadwal.value = blnSekarang;
+    }
     await onFilterGridAdminChange();
   } else if (menuKey === "Rekap") {
     if (isAdminJadwalSkj() && $("fCabang")) {
       $("fCabang").value = "SKJ";
       $("fCabang").disabled = true;
+    }
+    const selBlnRekap = $("fBulanSelect");
+    if (selBlnRekap && [...selBlnRekap.options].some(opt => opt.value === blnSekarang)) {
+      selBlnRekap.value = blnSekarang;
     }
     await muatRekapAdmin();
   } else if (menuKey === "Akses") {
@@ -188,7 +203,6 @@ async function bukaMenuAdmin(menuKey) {
     await muatLogErrorAdmin();
   }
 }
-
 // ---------- MENU: JARINGAN & WI-FI ----------
 async function muatDaftarWifiCabang() {
   const tb = $("tbDaftarWifi");
