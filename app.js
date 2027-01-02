@@ -977,6 +977,7 @@ async function mulaiKameraSelfie() {
     tampilkanInfo("Gagal membuka kamera selfie. Pastikan izin kamera sudah diaktifkan di browser.");
   }
 }
+}
 async function hentikanKameraSelfie() {
   if (selfieStream) { selfieStream.getTracks().forEach(tr => tr.stop()); selfieStream = null; }
   const vid = $("selfieVideo"); if (vid) { vid.pause(); vid.srcObject = null; }
