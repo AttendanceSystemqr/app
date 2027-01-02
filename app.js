@@ -969,7 +969,13 @@ async function mulaiKameraSelfie() {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("Browser tidak mendukung kamera live.");
     selfieStream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:"user",width:{ideal:720},height:{ideal:960}}, audio:false });
     vid.srcObject = selfieStream; await vid.play();
-  } catch (err) { tampilkanInfo(`Gagal membuka kamera selfie: ${err?.message||"izinkan akses kamera"}.`); }
+  } catch (err) {
+  const msg = String(err?.message || "");
+  if (msg.includes("Could not start video source") || err?.name === "NotReadableError") {
+    tampilkanInfo("Kamera sedang dipakai aplikasi/tab lain. Tutup dulu semua tab di hp kamu, lalu refresh halaman ini.");
+  } else {
+    tampilkanInfo("Gagal membuka kamera selfie. Pastikan izin kamera sudah diaktifkan di browser.");
+  }
 }
 async function hentikanKameraSelfie() {
   if (selfieStream) { selfieStream.getTracks().forEach(tr => tr.stop()); selfieStream = null; }
