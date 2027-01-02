@@ -1061,7 +1061,7 @@ async function kirimMasuk() {
       if (/already exists|duplicate/i.test(errTxt)) {
         alasanDetail = "Foto selfie untuk hari ini sudah ada di server (duplikat).";
       } else if (/row-level security|policy/i.test(errTxt)) {
-        alasanDetail = "Izin upload/timpa foto ditolak oleh aturan keamanan (RLS) Supabase.";
+        alasanDetail = "Jadwal kerja kamu Off / Cuti\nsilahkan info terlebih dulu untuk lanjut Absen";
       } else if (errTxt) {
         alasanDetail = `Gagal upload foto selfie (HTTP ${up.status}): ${errTxt.slice(0, 120)}`;
       }
